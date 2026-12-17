@@ -48,3 +48,9 @@ video longo >45s pode ir p/ 20fps) antes de baixar qualidade visual.
 Nunca recomprimir a partir de copia ja comprimida: usar fonte original
 (upload do painel ou rebaixar o reel com yt-dlp). Arquivo novo ganha
 sufixo de versao novo (v3, v4...) p/ TV baixar de novo sem cache velho.
+ROTACAO (v18/2.7, 17/12/2026, Unidade III outra TV Box): alguns firmwares
+IGNORAM portrait e entregam janela paisagem 1920x1080 -- conteudo deitava
+na TV em pe. App gira o stage interno -90 automaticamente se a janela vier
+paisagem (dimensoes trocadas); MENU > Girar tela alterna automatico/-90/+90
+(persistido) se a TV estiver montada pro outro lado. TVs que ja entregam
+retrato nao mudam nada.

@@ -17,3 +17,10 @@ todas as TVs sao fisicamente VERTICAIS (em pe na parede) e o conteudo
 fica na VERTICAL, em pe e inteiro (fit-center, sem esticar/deitar).
 Toda playlist publicada leva orientation=vertical em todas as TVs.
 Video novo: manter 720x1280 sem rotacao nos metadados (nao girar o arquivo).
+LINKS NA TV (v16/2.5, 17/12/2026): item kind=instagram/youtube/vimeo/url
+(ou qualquer src http que nao seja imagem/video direto) abre em WebView
+tela cheia fit-center (reel 9:16 em pe e inteiro na TV vertical), tempo
+= seconds do item ou padrao da TV, minimo 15s. Link nao baixa p/ cache:
+publicar so o item na playlist.json, sem midia .b64. Reel do Instagram:
+src https://www.instagram.com/reel/<codigo>/embed/ (app tenta autoplay
+mudo; se a plataforma barrar, mostra a capa do embed).

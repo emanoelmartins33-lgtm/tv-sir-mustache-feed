@@ -24,3 +24,10 @@ tela cheia fit-center (reel 9:16 em pe e inteiro na TV vertical), tempo
 publicar so o item na playlist.json, sem midia .b64. Reel do Instagram:
 src https://www.instagram.com/reel/<codigo>/embed/ (app tenta autoplay
 mudo; se a plataforma barrar, mostra a capa do embed).
+INSTAGRAM = VIDEO INTEIRO (17/12/2026, Emanoel rejeitou embed/capa/botoes):
+link de Instagram (reel/post) NUNCA vai como embed. Na publicacao, baixar
+o video com ~/workspace/tools/yt-dlp (instalar de github yt-dlp releases se
+sumir), converter crop-fill 720x1280 (scale increase + crop, setsar=1, sem
+deformar, sem bordas laterais), H.264 Main faststart, .b64 <=5,0MB, e
+publicar como kind=video media/reel-<codigo>.mp4.b64 igual aos outros.
+Se o download falhar, reportar erro no painel em vez de publicar embed.

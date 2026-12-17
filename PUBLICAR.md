@@ -38,3 +38,13 @@ atualizar o app via MY_PACKAGE_REPLACED). Se uma box nao abrir:
 abrir o app 1x apos instalar (nunca "forcar parada") e liberar
 "inicializacao automatica/autostart" p/ TV Sir Mustache nas
 configuracoes da box, se existir essa opcao.
+QUALIDADE DE VIDEO (17/12/2026, Emanoel achou ruinzinha e pediu melhorar):
+padrao novo p/ todo video publicado: 2 passes libx264 preset slow, tune
+film, profile Main L4.0, 720x1280 crop-fill lanczos + unsharp leve,
+aq-mode=3, bitrate calculado p/ encher o limite (binario ~3,65MB,
+.b64 ~4,9MB <=5,0MB), faststart. Audio AAC mono 48k (antes 128k stereo
+roubava bitrate do video). FPS: 25 no maximo (fonte 30/60 reduz p/ 25;
+video longo >45s pode ir p/ 20fps) antes de baixar qualidade visual.
+Nunca recomprimir a partir de copia ja comprimida: usar fonte original
+(upload do painel ou rebaixar o reel com yt-dlp). Arquivo novo ganha
+sufixo de versao novo (v3, v4...) p/ TV baixar de novo sem cache velho.

@@ -1,10 +1,10 @@
 {
  "version": 1,
- "publishedAt": "2026-12-17T19:10:21Z",
+ "publishedAt": "2026-12-17T19:14:20Z",
  "tvs": {
   "1": {
    "name": "Unidade I · Vila Operária",
-   "orientation": "horizontal",
+   "orientation": "vertical",
    "style": "fullscreen",
    "fit": "padrao",
    "defaultSeconds": 10,
@@ -75,7 +75,7 @@
   },
   "2": {
    "name": "Unidade II · Vila Operária",
-   "orientation": "horizontal",
+   "orientation": "vertical",
    "style": "fullscreen",
    "fit": "padrao",
    "defaultSeconds": 10,
@@ -146,7 +146,7 @@
   },
   "3": {
    "name": "Unidade III · Cordeiros",
-   "orientation": "horizontal",
+   "orientation": "vertical",
    "style": "fullscreen",
    "fit": "padrao",
    "defaultSeconds": 10,

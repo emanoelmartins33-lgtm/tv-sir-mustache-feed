@@ -12,7 +12,8 @@ Limite real comprovado 17/12/2026: push_files retorna HTTP 413 com arquivo
 16MiB do snapshot. Video: recomprimir ate o .b64 ficar <=5,0MB
 (binario <=~3,7MB; ex. H.264 Main 720x1280 CRF 28-32, maxrate 520-1100k
 conforme duracao, AAC 48-64k, faststart) e 1 video por push.
-PADRAO HORIZONTAL (17/12/2026, Emanoel): todas as TVs sao horizontais.
-Toda playlist publicada leva orientation=horizontal em todas as TVs;
-conteudo 9:16 em pe e inteiro no centro (fit-center, sem esticar/deitar).
+PADRAO VERTICAL (17/12/2026, correcao final do Emanoel, foto confirma):
+todas as TVs sao fisicamente VERTICAIS (em pe na parede) e o conteudo
+fica na VERTICAL, em pe e inteiro (fit-center, sem esticar/deitar).
+Toda playlist publicada leva orientation=vertical em todas as TVs.
 Video novo: manter 720x1280 sem rotacao nos metadados (nao girar o arquivo).

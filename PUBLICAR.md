@@ -31,3 +31,10 @@ sumir), converter crop-fill 720x1280 (scale increase + crop, setsar=1, sem
 deformar, sem bordas laterais), H.264 Main faststart, .b64 <=5,0MB, e
 publicar como kind=video media/reel-<codigo>.mp4.b64 igual aos outros.
 Se o download falhar, reportar erro no painel em vez de publicar embed.
+AUTOSTART (v17/2.6, 17/12/2026): app abre sozinho ao ligar a TV Box
+(BOOT_COMPLETED/QUICKBOOT/LOCKED_BOOT + espera 4s + wake lock +
+notificacao full-screen como plano B no Android 10+; reabre apos
+atualizar o app via MY_PACKAGE_REPLACED). Se uma box nao abrir:
+abrir o app 1x apos instalar (nunca "forcar parada") e liberar
+"inicializacao automatica/autostart" p/ TV Sir Mustache nas
+configuracoes da box, se existir essa opcao.

@@ -1,0 +1,219 @@
+{
+ "version": 1,
+ "publishedAt": "2026-12-17T16:38:44Z",
+ "tvs": {
+  "1": {
+   "name": "Unidade I · Vila Operária",
+   "orientation": "vertical",
+   "style": "fullscreen",
+   "fit": "padrao",
+   "defaultSeconds": 10,
+   "tickerText": "CLUB MUSTACHE — corte ilimitado a partir de R$ 89,99/mês  •  Agende: cashbarber.com.br/sirmustache  •  WhatsApp 47 98418-2253  •  @barbersirmustache",
+   "isOn": true,
+   "items": [
+    {
+     "kind": "image",
+     "title": "Assinatura Club Mustache",
+     "src": "media/assinatura.jpg"
+    },
+    {
+     "kind": "image",
+     "title": "Agendas abertas",
+     "src": "media/agendas-abertas.jpg"
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Segunda — Cone Hindu R$ 30",
+     "src": "media/barato-seg.jpg",
+     "weekday": 1
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Terça — Sobrancelha na Cera R$ 25",
+     "src": "media/barato-ter.jpg",
+     "weekday": 2
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Quarta — Limpeza de Pele R$ 25",
+     "src": "media/barato-qua.jpg",
+     "weekday": 3
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Quinta — Depilação Nariz e Orelha R$ 35",
+     "src": "media/barato-qui.jpg",
+     "weekday": 4
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Sexta — Relaxamento R$ 50",
+     "src": "media/barato-sex.jpg",
+     "weekday": 5
+    },
+    {
+     "kind": "image",
+     "title": "9C588141-1779-4E64-B84E-F51B9EFC9DD7",
+     "src": "media/media-11.jpg"
+    },
+    {
+     "kind": "video",
+     "title": "IMG_3777",
+     "src": "media/media-13v2.mp4"
+    },
+    {
+     "kind": "video",
+     "title": "IMG_3777",
+     "src": "media/media-14v2.mp4"
+    },
+    {
+     "kind": "video",
+     "title": "DEPILAÇÃO",
+     "src": "media/media-15v2.mp4"
+    }
+   ]
+  },
+  "2": {
+   "name": "Unidade II · Vila Operária",
+   "orientation": "vertical",
+   "style": "fullscreen",
+   "fit": "padrao",
+   "defaultSeconds": 10,
+   "tickerText": "CLUB MUSTACHE — corte ilimitado a partir de R$ 89,99/mês  •  Agende: cashbarber.com.br/sirmustache  •  WhatsApp 47 98418-2253  •  @barbersirmustache",
+   "isOn": true,
+   "items": [
+    {
+     "kind": "image",
+     "title": "Assinatura Club Mustache",
+     "src": "media/assinatura.jpg"
+    },
+    {
+     "kind": "image",
+     "title": "Agendas abertas",
+     "src": "media/agendas-abertas.jpg"
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Segunda — Cone Hindu R$ 30",
+     "src": "media/barato-seg.jpg",
+     "weekday": 1
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Terça — Sobrancelha na Cera R$ 25",
+     "src": "media/barato-ter.jpg",
+     "weekday": 2
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Quarta — Limpeza de Pele R$ 25",
+     "src": "media/barato-qua.jpg",
+     "weekday": 3
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Quinta — Depilação Nariz e Orelha R$ 35",
+     "src": "media/barato-qui.jpg",
+     "weekday": 4
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Sexta — Relaxamento R$ 50",
+     "src": "media/barato-sex.jpg",
+     "weekday": 5
+    },
+    {
+     "kind": "image",
+     "title": "9C588141-1779-4E64-B84E-F51B9EFC9DD7",
+     "src": "media/media-11.jpg"
+    },
+    {
+     "kind": "video",
+     "title": "IMG_3777",
+     "src": "media/media-13v2.mp4"
+    },
+    {
+     "kind": "video",
+     "title": "IMG_3777",
+     "src": "media/media-14v2.mp4"
+    },
+    {
+     "kind": "video",
+     "title": "DEPILAÇÃO",
+     "src": "media/media-15v2.mp4"
+    }
+   ]
+  },
+  "3": {
+   "name": "Unidade III · Cordeiros",
+   "orientation": "vertical",
+   "style": "fullscreen",
+   "fit": "padrao",
+   "defaultSeconds": 10,
+   "tickerText": "CLUB MUSTACHE — corte ilimitado a partir de R$ 89,99/mês  •  Agende: cashbarber.com.br/sirmustache  •  WhatsApp 47 98418-2253  •  @barbersirmustache",
+   "isOn": true,
+   "items": [
+    {
+     "kind": "image",
+     "title": "Assinatura Club Mustache",
+     "src": "media/assinatura.jpg"
+    },
+    {
+     "kind": "image",
+     "title": "Agendas abertas",
+     "src": "media/agendas-abertas.jpg"
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Segunda — Cone Hindu R$ 30",
+     "src": "media/barato-seg.jpg",
+     "weekday": 1
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Terça — Sobrancelha na Cera R$ 25",
+     "src": "media/barato-ter.jpg",
+     "weekday": 2
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Quarta — Limpeza de Pele R$ 25",
+     "src": "media/barato-qua.jpg",
+     "weekday": 3
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Quinta — Depilação Nariz e Orelha R$ 35",
+     "src": "media/barato-qui.jpg",
+     "weekday": 4
+    },
+    {
+     "kind": "image",
+     "title": "Barato do Dia · Sexta — Relaxamento R$ 50",
+     "src": "media/barato-sex.jpg",
+     "weekday": 5
+    },
+    {
+     "kind": "image",
+     "title": "9C588141-1779-4E64-B84E-F51B9EFC9DD7",
+     "src": "media/media-11.jpg"
+    },
+    {
+     "kind": "video",
+     "title": "IMG_3777",
+     "src": "media/media-13v2.mp4"
+    },
+    {
+     "kind": "video",
+     "title": "IMG_3777",
+     "src": "media/media-14v2.mp4"
+    },
+    {
+     "kind": "video",
+     "title": "DEPILAÇÃO",
+     "src": "media/media-15v2.mp4"
+    }
+   ]
+  }
+ }
+}

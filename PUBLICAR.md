@@ -54,5 +54,27 @@ na TV em pe. App gira o stage interno -90 automaticamente se a janela vier
 paisagem (dimensoes trocadas); MENU > Girar tela alterna automatico/-90/+90
 (persistido) se a TV estiver montada pro outro lado. TVs que ja entregam
 retrato nao mudam nada.
-
-ARTES 9:16 (17/12/2026, Emanoel): toda arte da playlist e vertical compridinha 1080x1920 tela cheia estilo Instagram Stories, sem arte quadrada/4:5 com bordas. Arte quadrada que subir: refazer/estender p/ 9:16 mantendo logo/identidade/textos exatos antes de publicar (ex.: Indicou Ganhou e Corte Ilimitado refeitas 17/12).
+RADIO SIR MUSTACHE (17/12/2026, pedido do Emanoel): radio sincronizada
+dentro do painel tv-sir-mustache (aba Radio), nao na TV, nao Spotify.
+Grade fixa em radio/radio.json (anchorUtc 2026-12-18T03:00:00Z =
+18/12 00:00 America/Sao_Paulo, loop 4376,322s = 72,9min, 24 musicas
+blues/jazz/rock/pop-rock em ingles/instrumental, licenca PD/CC, +
+4 slots de vinheta com fundo musical: assinatura 2x, Barato do Dia 1x,
+geral rotativa 1x, ~a cada 18min). Audios MP3 em radio/*.mp3.b64
+(base64 texto, mesmo canal das TVs, cada .b64 <=5,0MB).
+Sincronia: posicao=(agora-anchor) mod loopSec; player baixa o .b64 do
+slot atual, decodifica p/ Blob e da play seekado no offset; unidade que
+abre tarde entra no ponto que ja toca. Vinheta Barato: variante pelo dia
+da semana America/Sao_Paulo no inicio do slot (seg Cone Hindu 60->30;
+ter Sobrancelha na Cera 35->25; qua Limpeza de Pele Profunda 50->25;
+qui Combo Depilacao Nariz e Orelha 50->35; sex Relaxamento 80->50;
+sab/dom generica). Vinheta geral rotaciona por loop-index. Assinatura:
+400 assinantes, corte ilimitado, planos a partir de R$89,99/mes, assina
+numa unidade e corta nas 3.
+Trocar/adicionar musica ou vinheta: preparar MP3 normalizado ~-16 LUFS,
+medir duracao exata (ffprobe), gerar radio/<arquivo>.mp3.b64, ajustar
+slots/duracoes/loopSec no radio/radio.json (manter anchor), push em
+lotes <=~12MB (limite 16MiB/push, 413 acima de ~5,2MB/arquivo),
+verificar raw. Creditos CC BY/BY-SA ficam no radio.json (attribution)
+e devem aparecer no painel. Fontes locais: ~/workspace/radio-sir-mustache/
+(musicas/ + vinhetas/ + manifests).

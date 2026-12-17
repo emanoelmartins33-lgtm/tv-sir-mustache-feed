@@ -1,5 +1,5 @@
 {
- "publishedAt": "2026-12-17T22:00:43Z",
+ "publishedAt": "2026-12-17T22:35:52Z",
  "tvs": {
   "1": {
    "defaultSeconds": 10,
@@ -8,7 +8,7 @@
    "items": [
     {
      "kind": "image",
-     "src": "media/assinatura.webp.b64",
+     "src": "media/assinatura-9x16.jpg.b64",
      "title": "Assinatura Club Mustache"
     },
     {
@@ -48,8 +48,8 @@
     },
     {
      "kind": "image",
-     "src": "media/media-11.png.b64",
-     "title": "9C588141-1779-4E64-B84E-F51B9EFC9DD7"
+     "src": "media/indicou-ganhou-9x16.jpg.b64",
+     "title": "Indicou, Ganhou! 50% OFF"
     },
     {
      "kind": "video",
@@ -94,7 +94,7 @@
    "items": [
     {
      "kind": "image",
-     "src": "media/assinatura.webp.b64",
+     "src": "media/assinatura-9x16.jpg.b64",
      "title": "Assinatura Club Mustache"
     },
     {
@@ -134,8 +134,8 @@
     },
     {
      "kind": "image",
-     "src": "media/media-11.png.b64",
-     "title": "9C588141-1779-4E64-B84E-F51B9EFC9DD7"
+     "src": "media/indicou-ganhou-9x16.jpg.b64",
+     "title": "Indicou, Ganhou! 50% OFF"
     },
     {
      "kind": "video",
@@ -180,7 +180,7 @@
    "items": [
     {
      "kind": "image",
-     "src": "media/assinatura.webp.b64",
+     "src": "media/assinatura-9x16.jpg.b64",
      "title": "Assinatura Club Mustache"
     },
     {
@@ -220,8 +220,8 @@
     },
     {
      "kind": "image",
-     "src": "media/media-11.png.b64",
-     "title": "9C588141-1779-4E64-B84E-F51B9EFC9DD7"
+     "src": "media/indicou-ganhou-9x16.jpg.b64",
+     "title": "Indicou, Ganhou! 50% OFF"
     },
     {
      "kind": "video",

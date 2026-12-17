@@ -54,3 +54,5 @@ na TV em pe. App gira o stage interno -90 automaticamente se a janela vier
 paisagem (dimensoes trocadas); MENU > Girar tela alterna automatico/-90/+90
 (persistido) se a TV estiver montada pro outro lado. TVs que ja entregam
 retrato nao mudam nada.
+
+ARTES 9:16 (17/12/2026, Emanoel): toda arte da playlist e vertical compridinha 1080x1920 tela cheia estilo Instagram Stories, sem arte quadrada/4:5 com bordas. Arte quadrada que subir: refazer/estender p/ 9:16 mantendo logo/identidade/textos exatos antes de publicar (ex.: Indicou Ganhou e Corte Ilimitado refeitas 17/12).

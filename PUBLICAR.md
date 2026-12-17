@@ -7,3 +7,8 @@ Repo: emanoelmartins33-lgtm/tv-sir-mustache-feed, branch main.
    playlist+version+README+imagens; depois 1 push por video; APK so em versao nova.
 4. Verificar curl na URL raw (200 + publishedAt novo) e HEAD nas midias.
 5. reportpublishresult no_ar ou erro com causa.
+Limite real comprovado 17/12/2026: push_files retorna HTTP 413 com arquivo
+.b64 acima de ~5,2MB (5,15MB passou, 5,87MB falhou), apesar do teto de
+16MiB do snapshot. Video: recomprimir ate o .b64 ficar <=5,0MB
+(binario <=~3,7MB; ex. H.264 Main 720x1280 CRF 28-32, maxrate 520-1100k
+conforme duracao, AAC 48-64k, faststart) e 1 video por push.

@@ -95,3 +95,10 @@ Exhilarate, Volatile Reaction, Dirt Rhodes, Intractable) -> rock leve
 estilo anos 80/90 em ingles/instrumental (Cool Rock, Wallpaper,
 RetroFuture Clean, Montauk Point, Walking Along, Crinoline Dreams,
 Kevin MacLeod CC BY 4.0). Genero na grade: 'rock leve 80/90'.
+
+VINHETAS ANIMADAS (17/12/2026, Emanoel aprovou e pediu voz mais animada):
+todas as 11 vinhetas regravadas com locutor mais energetico (velocidade
+110), mesmo texto, fundo funk/jazz animado com ducking, duracao EXATA
+igual a anterior (grade/loop/anchor inalterados). Arquivos novos
+radio/vinheta-*-animada.mp3.b64; radio.json version 3 aponta pra eles.
+Fontes locais em ~/workspace/radio-sir-mustache/vinhetas/*-animada.mp3.

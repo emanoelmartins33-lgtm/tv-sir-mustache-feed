@@ -1,404 +1,404 @@
 {
- "name": "Radio Sir Mustache",
- "version": 2,
- "anchorUtc": "2026-12-18T03:00:00Z",
- "anchorNote": "2026-12-18 00:00 America/Sao_Paulo; grade em loop a partir dai",
- "timezone": "America/Sao_Paulo",
- "loopSec": 4586.203,
- "baseUrl": "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/",
- "encoding": "mp3-base64-text (.b64): baixar, decodificar p/ Blob audio/mpeg, tocar com seek",
- "sync": "posicao = (agoraUTC - anchorUtc) mod loopSec; achar slot, offset dentro do slot; variantBy weekday = dia da semana America/Sao_Paulo no inicio do slot (1=seg..5=sex, sab/dom = variante sem weekday/generica); variantBy loop-index = floor((agora-anchor)/loopSec) mod nVariantes",
- "slots": [
-  {
-   "kind": "musica",
-   "title": "The St. Louis Blues (1925)",
-   "artist": "Bessie Smith with Louis Armstrong",
-   "genre": "blues",
-   "file": "radio/01-blues-the-st-louis-blues-1925-bessie-smith-with-louis-armstrong.mp3.b64",
-   "durationSec": 190.1,
-   "slotSec": 190.1,
-   "license": "Public domain (US; recording published 1925)",
-   "attribution": "Bessie Smith with Louis Armstrong, 'The St. Louis Blues' (1925), via Wikimedia Commons - public domain",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bessie_Smith_and_Louis_Armstrong_-_The_St._Louis_Blues_(1925).mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Tiger Rag (1918)",
-   "artist": "Original Dixieland Jazz Band",
-   "genre": "jazz",
-   "file": "radio/02-jazz-tiger-rag-1918-original-dixieland-jazz-band.mp3.b64",
-   "durationSec": 191.3,
-   "slotSec": 191.3,
-   "license": "Public domain (US; recording published 1918; PD Mark 1.0)",
-   "attribution": "Original Dixieland Jazz Band, 'Tiger Rag' (1918), via Internet Archive / Library of Congress - public domain",
-   "sourceUrl": "https://archive.org/details/loc-jukebox-28588-tiger-rag"
-  },
-  {
-   "kind": "musica",
-   "title": "Cool Rock",
-   "artist": "Kevin MacLeod",
-   "genre": "rock leve 80/90",
-   "file": "radio/03-rock-leve-cool-rock-kevin-macleod.mp3.b64",
-   "durationSec": 209.371,
-   "slotSec": 209.371,
-   "license": "CC BY 4.0",
-   "attribution": "\"Cool Rock\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cool%20Rock.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Bad Sign",
-   "artist": "Brad Sucks",
-   "genre": "pop-rock",
-   "file": "radio/04-pop-rock-bad-sign-brad-sucks.mp3.b64",
-   "durationSec": 232.2,
-   "slotSec": 232.2,
-   "license": "CC BY-SA 3.0",
-   "attribution": "'Bad Sign' by Brad Sucks (album 'Out of It'), licensed under CC BY-SA 3.0 - http://creativecommons.org/licenses/by-sa/3.0/",
-   "sourceUrl": "https://archive.org/details/Out_Of_It-3406"
-  },
-  {
-   "kind": "musica",
-   "title": "Crazy Blues (1920)",
-   "artist": "Mamie Smith & Her Jazz Hounds",
-   "genre": "blues",
-   "file": "radio/05-blues-crazy-blues-1920-mamie-smith-her-jazz-hounds.mp3.b64",
-   "durationSec": 210.9,
-   "slotSec": 210.9,
-   "license": "Public domain (US; recording published 1920)",
-   "attribution": "Mamie Smith & Her Jazz Hounds, 'Crazy Blues' (1920), via Internet Archive - public domain",
-   "sourceUrl": "https://archive.org/details/MamieSmithHerJazzHounds"
-  },
-  {
-   "kind": "musica",
-   "title": "Chattanooga Stomp (1923)",
-   "artist": "King Oliver's Jazz Band (with Louis Armstrong)",
-   "genre": "jazz",
-   "file": "radio/06-jazz-chattanooga-stomp-1923-king-oliver-s-jazz-band.mp3.b64",
-   "durationSec": 178.6,
-   "slotSec": 178.6,
-   "license": "Public domain (US; recording published 1923)",
-   "attribution": "King Oliver's Jazz Band, 'Chattanooga Stomp' (1923), via Internet Archive - public domain",
-   "sourceUrl": "https://archive.org/details/king-olivers-jazz-band-chattanooga-stomp-shimmy-one-step-columbia-13003-d-81300-"
-  },
-  {
-   "kind": "vinheta",
-   "vinhetaKind": "assinatura",
-   "title": "Vinheta — Assinatura",
-   "genre": "vinheta",
-   "slotSec": 18.161,
-   "variants": [
+  "name": "Radio Sir Mustache",
+  "version": 3,
+  "anchorUtc": "2026-12-18T03:00:00Z",
+  "anchorNote": "2026-12-18 00:00 America/Sao_Paulo; grade em loop a partir dai",
+  "timezone": "America/Sao_Paulo",
+  "loopSec": 4586.203,
+  "baseUrl": "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/",
+  "encoding": "mp3-base64-text (.b64): baixar, decodificar p/ Blob audio/mpeg, tocar com seek",
+  "sync": "posicao = (agoraUTC - anchorUtc) mod loopSec; achar slot, offset dentro do slot; variantBy weekday = dia da semana America/Sao_Paulo no inicio do slot (1=seg..5=sex, sab/dom = variante sem weekday/generica); variantBy loop-index = floor((agora-anchor)/loopSec) mod nVariantes",
+  "slots": [
     {
-     "file": "radio/vinheta-01-assinatura.mp3.b64",
-     "title": "Assinatura Sir Mustache",
-     "durationSec": 18.161
+      "kind": "musica",
+      "title": "The St. Louis Blues (1925)",
+      "artist": "Bessie Smith with Louis Armstrong",
+      "genre": "blues",
+      "file": "radio/01-blues-the-st-louis-blues-1925-bessie-smith-with-louis-armstrong.mp3.b64",
+      "durationSec": 190.1,
+      "slotSec": 190.1,
+      "license": "Public domain (US; recording published 1925)",
+      "attribution": "Bessie Smith with Louis Armstrong, 'The St. Louis Blues' (1925), via Wikimedia Commons - public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bessie_Smith_and_Louis_Armstrong_-_The_St._Louis_Blues_(1925).mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Tiger Rag (1918)",
+      "artist": "Original Dixieland Jazz Band",
+      "genre": "jazz",
+      "file": "radio/02-jazz-tiger-rag-1918-original-dixieland-jazz-band.mp3.b64",
+      "durationSec": 191.3,
+      "slotSec": 191.3,
+      "license": "Public domain (US; recording published 1918; PD Mark 1.0)",
+      "attribution": "Original Dixieland Jazz Band, 'Tiger Rag' (1918), via Internet Archive / Library of Congress - public domain",
+      "sourceUrl": "https://archive.org/details/loc-jukebox-28588-tiger-rag"
+    },
+    {
+      "kind": "musica",
+      "title": "Cool Rock",
+      "artist": "Kevin MacLeod",
+      "genre": "rock leve 80/90",
+      "file": "radio/03-rock-leve-cool-rock-kevin-macleod.mp3.b64",
+      "durationSec": 209.371,
+      "slotSec": 209.371,
+      "license": "CC BY 4.0",
+      "attribution": "\"Cool Rock\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cool%20Rock.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Bad Sign",
+      "artist": "Brad Sucks",
+      "genre": "pop-rock",
+      "file": "radio/04-pop-rock-bad-sign-brad-sucks.mp3.b64",
+      "durationSec": 232.2,
+      "slotSec": 232.2,
+      "license": "CC BY-SA 3.0",
+      "attribution": "'Bad Sign' by Brad Sucks (album 'Out of It'), licensed under CC BY-SA 3.0 - http://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://archive.org/details/Out_Of_It-3406"
+    },
+    {
+      "kind": "musica",
+      "title": "Crazy Blues (1920)",
+      "artist": "Mamie Smith & Her Jazz Hounds",
+      "genre": "blues",
+      "file": "radio/05-blues-crazy-blues-1920-mamie-smith-her-jazz-hounds.mp3.b64",
+      "durationSec": 210.9,
+      "slotSec": 210.9,
+      "license": "Public domain (US; recording published 1920)",
+      "attribution": "Mamie Smith & Her Jazz Hounds, 'Crazy Blues' (1920), via Internet Archive - public domain",
+      "sourceUrl": "https://archive.org/details/MamieSmithHerJazzHounds"
+    },
+    {
+      "kind": "musica",
+      "title": "Chattanooga Stomp (1923)",
+      "artist": "King Oliver's Jazz Band (with Louis Armstrong)",
+      "genre": "jazz",
+      "file": "radio/06-jazz-chattanooga-stomp-1923-king-oliver-s-jazz-band.mp3.b64",
+      "durationSec": 178.6,
+      "slotSec": 178.6,
+      "license": "Public domain (US; recording published 1923)",
+      "attribution": "King Oliver's Jazz Band, 'Chattanooga Stomp' (1923), via Internet Archive - public domain",
+      "sourceUrl": "https://archive.org/details/king-olivers-jazz-band-chattanooga-stomp-shimmy-one-step-columbia-13003-d-81300-"
+    },
+    {
+      "kind": "vinheta",
+      "vinhetaKind": "assinatura",
+      "title": "Vinheta — Assinatura",
+      "genre": "vinheta",
+      "slotSec": 18.161,
+      "variants": [
+        {
+          "file": "radio/vinheta-01-assinatura-animada.mp3.b64",
+          "title": "Assinatura Sir Mustache",
+          "durationSec": 18.161
+        }
+      ]
+    },
+    {
+      "kind": "musica",
+      "title": "Wallpaper",
+      "artist": "Kevin MacLeod",
+      "genre": "rock leve 80/90",
+      "file": "radio/07-rock-leve-wallpaper-kevin-macleod.mp3.b64",
+      "durationSec": 220.056,
+      "slotSec": 220.056,
+      "license": "CC BY 4.0",
+      "attribution": "\"Wallpaper\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Total Breakdown",
+      "artist": "Brad Sucks",
+      "genre": "pop-rock",
+      "file": "radio/08-pop-rock-total-breakdown-brad-sucks.mp3.b64",
+      "durationSec": 139.0,
+      "slotSec": 139.0,
+      "license": "CC BY-SA 3.0",
+      "attribution": "'Total Breakdown' by Brad Sucks (album 'Out of It'), licensed under CC BY-SA 3.0 - http://creativecommons.org/licenses/by-sa/3.0/",
+      "sourceUrl": "https://archive.org/details/Out_Of_It-3406"
+    },
+    {
+      "kind": "musica",
+      "title": "Porch Blues",
+      "artist": "Kevin MacLeod",
+      "genre": "blues",
+      "file": "radio/09-blues-porch-blues-kevin-macleod.mp3.b64",
+      "durationSec": 115.6,
+      "slotSec": 115.6,
+      "license": "CC BY 4.0",
+      "attribution": "\"Porch Blues\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Porch%20Blues.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Jazz Brunch",
+      "artist": "Kevin MacLeod",
+      "genre": "jazz",
+      "file": "radio/10-jazz-jazz-brunch-kevin-macleod.mp3.b64",
+      "durationSec": 203.2,
+      "slotSec": 203.2,
+      "license": "CC BY 4.0",
+      "attribution": "\"Jazz Brunch\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jazz%20Brunch.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "RetroFuture Clean",
+      "artist": "Kevin MacLeod",
+      "genre": "rock leve 80/90",
+      "file": "radio/11-rock-leve-retrofuture-clean-kevin-macleod.mp3.b64",
+      "durationSec": 206.208,
+      "slotSec": 206.208,
+      "license": "CC BY 4.0",
+      "attribution": "\"RetroFuture Clean\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/RetroFuture%20Clean.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Bags of Water",
+      "artist": "Josh Woodward",
+      "genre": "pop-rock",
+      "file": "radio/12-pop-rock-bags-of-water-josh-woodward.mp3.b64",
+      "durationSec": 200.4,
+      "slotSec": 200.4,
+      "license": "CC BY 3.0",
+      "attribution": "'Bags of Water' by Josh Woodward, licensed under CC BY 3.0 - http://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://archive.org/details/jamendo-130638"
+    },
+    {
+      "kind": "vinheta",
+      "vinhetaKind": "barato",
+      "title": "Vinheta — Barato do Dia",
+      "genre": "vinheta",
+      "slotSec": 12.5,
+      "variants": [
+        {
+          "file": "radio/vinheta-barato-segunda-animada.mp3.b64",
+          "title": "Barato do Dia — Segunda (Cone Hindu)",
+          "durationSec": 9.668,
+          "weekday": 1
+        },
+        {
+          "file": "radio/vinheta-barato-terca-animada.mp3.b64",
+          "title": "Barato do Dia — Terça (Sobrancelha na Cera)",
+          "durationSec": 10.99,
+          "weekday": 2
+        },
+        {
+          "file": "radio/vinheta-barato-quarta-animada.mp3.b64",
+          "title": "Barato do Dia — Quarta (Limpeza de Pele Profunda)",
+          "durationSec": 11.185,
+          "weekday": 3
+        },
+        {
+          "file": "radio/vinheta-barato-quinta-animada.mp3.b64",
+          "title": "Barato do Dia — Quinta (Combo Depilação Nariz e Orelha)",
+          "durationSec": 12.028,
+          "weekday": 4
+        },
+        {
+          "file": "radio/vinheta-barato-sexta-animada.mp3.b64",
+          "title": "Barato do Dia — Sexta (Relaxamento de Cabelo)",
+          "durationSec": 11.132,
+          "weekday": 5
+        },
+        {
+          "file": "radio/vinheta-02-barato-do-dia-animada.mp3.b64",
+          "title": "Barato do Dia (genérica)",
+          "durationSec": 10.87
+        }
+      ],
+      "variantBy": "weekday-america-sao-paulo"
+    },
+    {
+      "kind": "musica",
+      "title": "Guts and Bourbon",
+      "artist": "Kevin MacLeod",
+      "genre": "blues",
+      "file": "radio/13-blues-guts-and-bourbon-kevin-macleod.mp3.b64",
+      "durationSec": 162.7,
+      "slotSec": 162.7,
+      "license": "CC BY 4.0",
+      "attribution": "\"Guts and Bourbon\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Guts%20and%20Bourbon.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Covert Affair",
+      "artist": "Kevin MacLeod",
+      "genre": "jazz",
+      "file": "radio/14-jazz-covert-affair-kevin-macleod.mp3.b64",
+      "durationSec": 144.0,
+      "slotSec": 144.0,
+      "license": "CC BY 4.0",
+      "attribution": "\"Covert Affair\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Covert%20Affair.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Montauk Point",
+      "artist": "Kevin MacLeod",
+      "genre": "rock leve 80/90",
+      "file": "radio/16-rock-leve-montauk-point-kevin-macleod.mp3.b64",
+      "durationSec": 219.716,
+      "slotSec": 219.716,
+      "license": "CC BY 4.0",
+      "attribution": "\"Montauk Point\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Montauk%20Point.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Release",
+      "artist": "Josh Woodward",
+      "genre": "pop-rock",
+      "file": "radio/16-pop-rock-release-josh-woodward.mp3.b64",
+      "durationSec": 230.5,
+      "slotSec": 230.5,
+      "license": "CC BY 3.0",
+      "attribution": "'Release' by Josh Woodward, licensed under CC BY 3.0 - http://creativecommons.org/licenses/by/3.0/",
+      "sourceUrl": "https://archive.org/details/jamendo-158415"
+    },
+    {
+      "kind": "musica",
+      "title": "Boogie Party",
+      "artist": "Kevin MacLeod",
+      "genre": "blues",
+      "file": "radio/17-blues-boogie-party-kevin-macleod.mp3.b64",
+      "durationSec": 252.7,
+      "slotSec": 252.7,
+      "license": "CC BY 4.0",
+      "attribution": "\"Boogie Party\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Boogie%20Party.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Backbay Lounge",
+      "artist": "Kevin MacLeod",
+      "genre": "jazz",
+      "file": "radio/18-jazz-backbay-lounge-kevin-macleod.mp3.b64",
+      "durationSec": 184.2,
+      "slotSec": 184.2,
+      "license": "CC BY 4.0",
+      "attribution": "\"Backbay Lounge\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Backbay%20Lounge.mp3"
+    },
+    {
+      "kind": "vinheta",
+      "vinhetaKind": "geral",
+      "title": "Vinheta — Sir Mustache",
+      "genre": "vinheta",
+      "slotSec": 13.0,
+      "variants": [
+        {
+          "file": "radio/vinheta-03-agendamento-animada.mp3.b64",
+          "title": "Agendamento",
+          "durationSec": 11.031
+        },
+        {
+          "file": "radio/vinheta-04-produtos-animada.mp3.b64",
+          "title": "Produtos e adicionais",
+          "durationSec": 10.665
+        },
+        {
+          "file": "radio/vinheta-05-boas-vindas-animada.mp3.b64",
+          "title": "Boas-vindas / marca",
+          "durationSec": 9.805
+        },
+        {
+          "file": "radio/vinheta-06-identificacao-animada.mp3.b64",
+          "title": "Identificação Rádio Sir Mustache",
+          "durationSec": 12.463
+        }
+      ],
+      "variantBy": "loop-index"
+    },
+    {
+      "kind": "musica",
+      "title": "Walking Along",
+      "artist": "Kevin MacLeod",
+      "genre": "rock leve 80/90",
+      "file": "radio/21-rock-leve-walking-along-kevin-macleod.mp3.b64",
+      "durationSec": 143.491,
+      "slotSec": 143.491,
+      "license": "CC BY 4.0",
+      "attribution": "\"Walking Along\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Walking%20Along.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Carefree",
+      "artist": "Kevin MacLeod",
+      "genre": "pop-rock",
+      "file": "radio/20-pop-rock-carefree-kevin-macleod.mp3.b64",
+      "durationSec": 167.9,
+      "slotSec": 167.9,
+      "license": "CC BY 4.0",
+      "attribution": "\"Carefree\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Blue Sizzle",
+      "artist": "Kevin MacLeod",
+      "genre": "blues",
+      "file": "radio/21-blues-blue-sizzle-kevin-macleod.mp3.b64",
+      "durationSec": 146.1,
+      "slotSec": 146.1,
+      "license": "CC BY 4.0",
+      "attribution": "\"Blue Sizzle\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Blue%20Sizzle.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Five Card Shuffle",
+      "artist": "Kevin MacLeod",
+      "genre": "jazz",
+      "file": "radio/22-jazz-five-card-shuffle-kevin-macleod.mp3.b64",
+      "durationSec": 129.0,
+      "slotSec": 129.0,
+      "license": "CC BY 4.0",
+      "attribution": "\"Five Card Shuffle\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Five%20Card%20Shuffle.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Crinoline Dreams",
+      "artist": "Kevin MacLeod",
+      "genre": "rock leve 80/90",
+      "file": "radio/25-rock-leve-crinoline-dreams-kevin-macleod.mp3.b64",
+      "durationSec": 246.439,
+      "slotSec": 246.439,
+      "license": "CC BY 4.0",
+      "attribution": "\"Crinoline Dreams\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crinoline%20Dreams.mp3"
+    },
+    {
+      "kind": "musica",
+      "title": "Life of Riley",
+      "artist": "Kevin MacLeod",
+      "genre": "pop-rock",
+      "file": "radio/24-pop-rock-life-of-riley-kevin-macleod.mp3.b64",
+      "durationSec": 200.7,
+      "slotSec": 200.7,
+      "license": "CC BY 4.0",
+      "attribution": "\"Life of Riley\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+      "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Life%20of%20Riley.mp3"
+    },
+    {
+      "kind": "vinheta",
+      "vinhetaKind": "assinatura",
+      "title": "Vinheta — Assinatura",
+      "genre": "vinheta",
+      "slotSec": 18.161,
+      "variants": [
+        {
+          "file": "radio/vinheta-01-assinatura-animada.mp3.b64",
+          "title": "Assinatura Sir Mustache",
+          "durationSec": 18.161
+        }
+      ]
     }
-   ]
-  },
-  {
-   "kind": "musica",
-   "title": "Wallpaper",
-   "artist": "Kevin MacLeod",
-   "genre": "rock leve 80/90",
-   "file": "radio/07-rock-leve-wallpaper-kevin-macleod.mp3.b64",
-   "durationSec": 220.056,
-   "slotSec": 220.056,
-   "license": "CC BY 4.0",
-   "attribution": "\"Wallpaper\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Total Breakdown",
-   "artist": "Brad Sucks",
-   "genre": "pop-rock",
-   "file": "radio/08-pop-rock-total-breakdown-brad-sucks.mp3.b64",
-   "durationSec": 139.0,
-   "slotSec": 139.0,
-   "license": "CC BY-SA 3.0",
-   "attribution": "'Total Breakdown' by Brad Sucks (album 'Out of It'), licensed under CC BY-SA 3.0 - http://creativecommons.org/licenses/by-sa/3.0/",
-   "sourceUrl": "https://archive.org/details/Out_Of_It-3406"
-  },
-  {
-   "kind": "musica",
-   "title": "Porch Blues",
-   "artist": "Kevin MacLeod",
-   "genre": "blues",
-   "file": "radio/09-blues-porch-blues-kevin-macleod.mp3.b64",
-   "durationSec": 115.6,
-   "slotSec": 115.6,
-   "license": "CC BY 4.0",
-   "attribution": "\"Porch Blues\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Porch%20Blues.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Jazz Brunch",
-   "artist": "Kevin MacLeod",
-   "genre": "jazz",
-   "file": "radio/10-jazz-jazz-brunch-kevin-macleod.mp3.b64",
-   "durationSec": 203.2,
-   "slotSec": 203.2,
-   "license": "CC BY 4.0",
-   "attribution": "\"Jazz Brunch\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Jazz%20Brunch.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "RetroFuture Clean",
-   "artist": "Kevin MacLeod",
-   "genre": "rock leve 80/90",
-   "file": "radio/11-rock-leve-retrofuture-clean-kevin-macleod.mp3.b64",
-   "durationSec": 206.208,
-   "slotSec": 206.208,
-   "license": "CC BY 4.0",
-   "attribution": "\"RetroFuture Clean\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/RetroFuture%20Clean.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Bags of Water",
-   "artist": "Josh Woodward",
-   "genre": "pop-rock",
-   "file": "radio/12-pop-rock-bags-of-water-josh-woodward.mp3.b64",
-   "durationSec": 200.4,
-   "slotSec": 200.4,
-   "license": "CC BY 3.0",
-   "attribution": "'Bags of Water' by Josh Woodward, licensed under CC BY 3.0 - http://creativecommons.org/licenses/by/3.0/",
-   "sourceUrl": "https://archive.org/details/jamendo-130638"
-  },
-  {
-   "kind": "vinheta",
-   "vinhetaKind": "barato",
-   "title": "Vinheta — Barato do Dia",
-   "genre": "vinheta",
-   "slotSec": 12.5,
-   "variants": [
-    {
-     "file": "radio/vinheta-barato-segunda.mp3.b64",
-     "title": "Barato do Dia — Segunda (Cone Hindu)",
-     "durationSec": 9.668,
-     "weekday": 1
-    },
-    {
-     "file": "radio/vinheta-barato-terca.mp3.b64",
-     "title": "Barato do Dia — Terça (Sobrancelha na Cera)",
-     "durationSec": 10.99,
-     "weekday": 2
-    },
-    {
-     "file": "radio/vinheta-barato-quarta.mp3.b64",
-     "title": "Barato do Dia — Quarta (Limpeza de Pele Profunda)",
-     "durationSec": 11.185,
-     "weekday": 3
-    },
-    {
-     "file": "radio/vinheta-barato-quinta.mp3.b64",
-     "title": "Barato do Dia — Quinta (Combo Depilação Nariz e Orelha)",
-     "durationSec": 12.028,
-     "weekday": 4
-    },
-    {
-     "file": "radio/vinheta-barato-sexta.mp3.b64",
-     "title": "Barato do Dia — Sexta (Relaxamento de Cabelo)",
-     "durationSec": 11.132,
-     "weekday": 5
-    },
-    {
-     "file": "radio/vinheta-02-barato-do-dia.mp3.b64",
-     "title": "Barato do Dia (genérica)",
-     "durationSec": 10.87
-    }
-   ],
-   "variantBy": "weekday-america-sao-paulo"
-  },
-  {
-   "kind": "musica",
-   "title": "Guts and Bourbon",
-   "artist": "Kevin MacLeod",
-   "genre": "blues",
-   "file": "radio/13-blues-guts-and-bourbon-kevin-macleod.mp3.b64",
-   "durationSec": 162.7,
-   "slotSec": 162.7,
-   "license": "CC BY 4.0",
-   "attribution": "\"Guts and Bourbon\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Guts%20and%20Bourbon.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Covert Affair",
-   "artist": "Kevin MacLeod",
-   "genre": "jazz",
-   "file": "radio/14-jazz-covert-affair-kevin-macleod.mp3.b64",
-   "durationSec": 144.0,
-   "slotSec": 144.0,
-   "license": "CC BY 4.0",
-   "attribution": "\"Covert Affair\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Covert%20Affair.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Montauk Point",
-   "artist": "Kevin MacLeod",
-   "genre": "rock leve 80/90",
-   "file": "radio/16-rock-leve-montauk-point-kevin-macleod.mp3.b64",
-   "durationSec": 219.716,
-   "slotSec": 219.716,
-   "license": "CC BY 4.0",
-   "attribution": "\"Montauk Point\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Montauk%20Point.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Release",
-   "artist": "Josh Woodward",
-   "genre": "pop-rock",
-   "file": "radio/16-pop-rock-release-josh-woodward.mp3.b64",
-   "durationSec": 230.5,
-   "slotSec": 230.5,
-   "license": "CC BY 3.0",
-   "attribution": "'Release' by Josh Woodward, licensed under CC BY 3.0 - http://creativecommons.org/licenses/by/3.0/",
-   "sourceUrl": "https://archive.org/details/jamendo-158415"
-  },
-  {
-   "kind": "musica",
-   "title": "Boogie Party",
-   "artist": "Kevin MacLeod",
-   "genre": "blues",
-   "file": "radio/17-blues-boogie-party-kevin-macleod.mp3.b64",
-   "durationSec": 252.7,
-   "slotSec": 252.7,
-   "license": "CC BY 4.0",
-   "attribution": "\"Boogie Party\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Boogie%20Party.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Backbay Lounge",
-   "artist": "Kevin MacLeod",
-   "genre": "jazz",
-   "file": "radio/18-jazz-backbay-lounge-kevin-macleod.mp3.b64",
-   "durationSec": 184.2,
-   "slotSec": 184.2,
-   "license": "CC BY 4.0",
-   "attribution": "\"Backbay Lounge\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Backbay%20Lounge.mp3"
-  },
-  {
-   "kind": "vinheta",
-   "vinhetaKind": "geral",
-   "title": "Vinheta — Sir Mustache",
-   "genre": "vinheta",
-   "slotSec": 13.0,
-   "variants": [
-    {
-     "file": "radio/vinheta-03-agendamento.mp3.b64",
-     "title": "Agendamento",
-     "durationSec": 11.031
-    },
-    {
-     "file": "radio/vinheta-04-produtos.mp3.b64",
-     "title": "Produtos e adicionais",
-     "durationSec": 10.665
-    },
-    {
-     "file": "radio/vinheta-05-boas-vindas.mp3.b64",
-     "title": "Boas-vindas / marca",
-     "durationSec": 9.805
-    },
-    {
-     "file": "radio/vinheta-06-identificacao.mp3.b64",
-     "title": "Identificação Rádio Sir Mustache",
-     "durationSec": 12.463
-    }
-   ],
-   "variantBy": "loop-index"
-  },
-  {
-   "kind": "musica",
-   "title": "Walking Along",
-   "artist": "Kevin MacLeod",
-   "genre": "rock leve 80/90",
-   "file": "radio/21-rock-leve-walking-along-kevin-macleod.mp3.b64",
-   "durationSec": 143.491,
-   "slotSec": 143.491,
-   "license": "CC BY 4.0",
-   "attribution": "\"Walking Along\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Walking%20Along.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Carefree",
-   "artist": "Kevin MacLeod",
-   "genre": "pop-rock",
-   "file": "radio/20-pop-rock-carefree-kevin-macleod.mp3.b64",
-   "durationSec": 167.9,
-   "slotSec": 167.9,
-   "license": "CC BY 4.0",
-   "attribution": "\"Carefree\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Carefree.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Blue Sizzle",
-   "artist": "Kevin MacLeod",
-   "genre": "blues",
-   "file": "radio/21-blues-blue-sizzle-kevin-macleod.mp3.b64",
-   "durationSec": 146.1,
-   "slotSec": 146.1,
-   "license": "CC BY 4.0",
-   "attribution": "\"Blue Sizzle\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Blue%20Sizzle.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Five Card Shuffle",
-   "artist": "Kevin MacLeod",
-   "genre": "jazz",
-   "file": "radio/22-jazz-five-card-shuffle-kevin-macleod.mp3.b64",
-   "durationSec": 129.0,
-   "slotSec": 129.0,
-   "license": "CC BY 4.0",
-   "attribution": "\"Five Card Shuffle\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Five%20Card%20Shuffle.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Crinoline Dreams",
-   "artist": "Kevin MacLeod",
-   "genre": "rock leve 80/90",
-   "file": "radio/25-rock-leve-crinoline-dreams-kevin-macleod.mp3.b64",
-   "durationSec": 246.439,
-   "slotSec": 246.439,
-   "license": "CC BY 4.0",
-   "attribution": "\"Crinoline Dreams\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crinoline%20Dreams.mp3"
-  },
-  {
-   "kind": "musica",
-   "title": "Life of Riley",
-   "artist": "Kevin MacLeod",
-   "genre": "pop-rock",
-   "file": "radio/24-pop-rock-life-of-riley-kevin-macleod.mp3.b64",
-   "durationSec": 200.7,
-   "slotSec": 200.7,
-   "license": "CC BY 4.0",
-   "attribution": "\"Life of Riley\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Life%20of%20Riley.mp3"
-  },
-  {
-   "kind": "vinheta",
-   "vinhetaKind": "assinatura",
-   "title": "Vinheta — Assinatura",
-   "genre": "vinheta",
-   "slotSec": 18.161,
-   "variants": [
-    {
-     "file": "radio/vinheta-01-assinatura.mp3.b64",
-     "title": "Assinatura Sir Mustache",
-     "durationSec": 18.161
-    }
-   ]
-  }
- ]
+  ]
 }

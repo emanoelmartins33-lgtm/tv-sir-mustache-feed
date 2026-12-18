@@ -163,3 +163,16 @@ anti-cache); os antigos ficam no repo sem uso. Fontes originais em
 ~/workspace/radio-sir-mustache/fontes-originais-hq/, HQ em musicas-hq/
 (+ encode-report.json), script encode-hq.py, manifest atualizado.
 Hits comerciais continuam fora: sem licenca p/ hospedar.
+
+VINHETAS ANIMADA-DIRETA (17/12/2026 noite, Emanoel aprovou com fogo a
+vinheta-01-assinatura-animada.mp3 -- aquela voz/pronuncia estava boa;
+emenda nome-certo e grafias foneticas foram rejeitadas): as 11 vinhetas
+voltam a ser o audio EXATO *-animada (locutor animado pt-BR velocidade
+110, texto puro "Sir Mustache", fundo funk/jazz com ducking), so com a
+duracao ajustada ao slot atual (assinatura 16,591s; Barato 10,409s;
+geral 11,5s) via atempo sem mudar pitch, groove final emendado nas
+curtas, nenhum silencio >=0,4s (silencedetect -45dB), -16 LUFS.
+Arquivos radio/vinheta-*-animada-direta.mp3.b64; radio.json version 8,
+loop/anchor/sincronia inalterados. Script:
+~/workspace/radio-sir-mustache/vinhetas/build-animada-direta.py.
+Nao voltar pra emenda/grafia fonetica sem ele pedir.

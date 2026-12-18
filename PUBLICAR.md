@@ -112,3 +112,12 @@ Correcao: no texto enviado ao TTS, "Sir Mustache" vai grafado foneticamente
 manifest continua "Sir Mustache". Arquivos novos
 radio/vinheta-*-pronuncia.mp3.b64; radio.json version 4 aponta pra eles.
 Fontes locais em ~/workspace/radio-sir-mustache/vinhetas/*-pronuncia.mp3.
+
+TRANSICAO DIRETA VINHETA->MUSICA (17/12/2026, Emanoel: acabou a voz ja
+troca pra musica, sem tempo parado/silencio): slots de vinheta encurtados
+pra maior variante do grupo (assinatura 16,591s; Barato 10,409s; geral
+11,5s; loop 4579,472s, anchor mantido, sincronia igual). Todo arquivo de
+vinheta agora dura exatamente o slot: intro 0,25s, voz, e ao acabar a voz
+o fundo funk/jazz sobe em volume cheio ate emendar na proxima musica --
+nenhum silencio entre vinheta e musica (conferido silencedetect -45dB).
+Arquivos radio/vinheta-*-pronuncia-direta.mp3.b64; radio.json version 5.

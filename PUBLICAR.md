@@ -57,8 +57,8 @@ retrato nao mudam nada.
 RADIO SIR MUSTACHE (17/12/2026, pedido do Emanoel): radio sincronizada
 dentro do painel tv-sir-mustache (aba Radio), nao na TV, nao Spotify.
 Grade fixa em radio/radio.json (anchorUtc 2026-12-18T03:00:00Z =
-18/12 00:00 America/Sao_Paulo, loop 4376,322s = 72,9min, 24 musicas
-blues/jazz/rock/pop-rock em ingles/instrumental, licenca PD/CC, +
+18/12 00:00 America/Sao_Paulo, loop 4586,203s = 76,4min, 24 musicas
+blues/jazz/rock leve 80/90/pop-rock em ingles/instrumental, licenca PD/CC, +
 4 slots de vinheta com fundo musical: assinatura 2x, Barato do Dia 1x,
 geral rotativa 1x, ~a cada 18min). Audios MP3 em radio/*.mp3.b64
 (base64 texto, mesmo canal das TVs, cada .b64 <=5,0MB).
@@ -89,3 +89,9 @@ primeira, indicou apos Barato sexta), selecao por TV intacta
 compridinhas media/assinatura-9x16-v2.jpg.b64 e
 media/media-11-9x16-v2.jpg.b64; proxima publicacao pelo painel exporta
 media 21/22 (tambem 9:16) -- nunca voltar pras versoes pequenas.
+
+Ajuste 17/12/2026 noite: rock pesado fora (Big Rock, Cut and Run,
+Exhilarate, Volatile Reaction, Dirt Rhodes, Intractable) -> rock leve
+estilo anos 80/90 em ingles/instrumental (Cool Rock, Wallpaper,
+RetroFuture Clean, Montauk Point, Walking Along, Crinoline Dreams,
+Kevin MacLeod CC BY 4.0). Genero na grade: 'rock leve 80/90'.

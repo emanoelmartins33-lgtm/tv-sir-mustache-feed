@@ -1,10 +1,10 @@
 {
  "name": "Radio Sir Mustache",
- "version": 1,
+ "version": 2,
  "anchorUtc": "2026-12-18T03:00:00Z",
  "anchorNote": "2026-12-18 00:00 America/Sao_Paulo; grade em loop a partir dai",
  "timezone": "America/Sao_Paulo",
- "loopSec": 4376.322,
+ "loopSec": 4586.203,
  "baseUrl": "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/",
  "encoding": "mp3-base64-text (.b64): baixar, decodificar p/ Blob audio/mpeg, tocar com seek",
  "sync": "posicao = (agoraUTC - anchorUtc) mod loopSec; achar slot, offset dentro do slot; variantBy weekday = dia da semana America/Sao_Paulo no inicio do slot (1=seg..5=sex, sab/dom = variante sem weekday/generica); variantBy loop-index = floor((agora-anchor)/loopSec) mod nVariantes",
@@ -35,15 +35,15 @@
   },
   {
    "kind": "musica",
-   "title": "Big Rock",
+   "title": "Cool Rock",
    "artist": "Kevin MacLeod",
-   "genre": "rock",
-   "file": "radio/03-rock-big-rock-kevin-macleod.mp3.b64",
-   "durationSec": 204.1,
-   "slotSec": 204.1,
+   "genre": "rock leve 80/90",
+   "file": "radio/03-rock-leve-cool-rock-kevin-macleod.mp3.b64",
+   "durationSec": 209.371,
+   "slotSec": 209.371,
    "license": "CC BY 4.0",
-   "attribution": "\"Big Rock\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Big%20Rock.mp3"
+   "attribution": "\"Cool Rock\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cool%20Rock.mp3"
   },
   {
    "kind": "musica",
@@ -97,15 +97,15 @@
   },
   {
    "kind": "musica",
-   "title": "Cut and Run",
+   "title": "Wallpaper",
    "artist": "Kevin MacLeod",
-   "genre": "rock",
-   "file": "radio/07-rock-cut-and-run-kevin-macleod.mp3.b64",
-   "durationSec": 136.2,
-   "slotSec": 136.2,
+   "genre": "rock leve 80/90",
+   "file": "radio/07-rock-leve-wallpaper-kevin-macleod.mp3.b64",
+   "durationSec": 220.056,
+   "slotSec": 220.056,
    "license": "CC BY 4.0",
-   "attribution": "\"Cut and Run\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Cut%20and%20Run.mp3"
+   "attribution": "\"Wallpaper\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Wallpaper.mp3"
   },
   {
    "kind": "musica",
@@ -145,15 +145,15 @@
   },
   {
    "kind": "musica",
-   "title": "Exhilarate",
+   "title": "RetroFuture Clean",
    "artist": "Kevin MacLeod",
-   "genre": "rock",
-   "file": "radio/11-rock-exhilarate-kevin-macleod.mp3.b64",
-   "durationSec": 145.5,
-   "slotSec": 145.5,
+   "genre": "rock leve 80/90",
+   "file": "radio/11-rock-leve-retrofuture-clean-kevin-macleod.mp3.b64",
+   "durationSec": 206.208,
+   "slotSec": 206.208,
    "license": "CC BY 4.0",
-   "attribution": "\"Exhilarate\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Exhilarate.mp3"
+   "attribution": "\"RetroFuture Clean\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/RetroFuture%20Clean.mp3"
   },
   {
    "kind": "musica",
@@ -238,15 +238,15 @@
   },
   {
    "kind": "musica",
-   "title": "Volatile Reaction",
+   "title": "Montauk Point",
    "artist": "Kevin MacLeod",
-   "genre": "rock",
-   "file": "radio/15-rock-volatile-reaction-kevin-macleod.mp3.b64",
-   "durationSec": 161.4,
-   "slotSec": 161.4,
+   "genre": "rock leve 80/90",
+   "file": "radio/16-rock-leve-montauk-point-kevin-macleod.mp3.b64",
+   "durationSec": 219.716,
+   "slotSec": 219.716,
    "license": "CC BY 4.0",
-   "attribution": "\"Volatile Reaction\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3"
+   "attribution": "\"Montauk Point\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Montauk%20Point.mp3"
   },
   {
    "kind": "musica",
@@ -316,15 +316,15 @@
   },
   {
    "kind": "musica",
-   "title": "Dirt Rhodes",
+   "title": "Walking Along",
    "artist": "Kevin MacLeod",
-   "genre": "rock",
-   "file": "radio/19-rock-dirt-rhodes-kevin-macleod.mp3.b64",
-   "durationSec": 120.1,
-   "slotSec": 120.1,
+   "genre": "rock leve 80/90",
+   "file": "radio/21-rock-leve-walking-along-kevin-macleod.mp3.b64",
+   "durationSec": 143.491,
+   "slotSec": 143.491,
    "license": "CC BY 4.0",
-   "attribution": "\"Dirt Rhodes\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dirt%20Rhodes.mp3"
+   "attribution": "\"Walking Along\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Walking%20Along.mp3"
   },
   {
    "kind": "musica",
@@ -364,15 +364,15 @@
   },
   {
    "kind": "musica",
-   "title": "Intractable",
+   "title": "Crinoline Dreams",
    "artist": "Kevin MacLeod",
-   "genre": "rock",
-   "file": "radio/23-rock-intractable-kevin-macleod.mp3.b64",
-   "durationSec": 268.1,
-   "slotSec": 268.1,
+   "genre": "rock leve 80/90",
+   "file": "radio/25-rock-leve-crinoline-dreams-kevin-macleod.mp3.b64",
+   "durationSec": 246.439,
+   "slotSec": 246.439,
    "license": "CC BY 4.0",
-   "attribution": "\"Intractable\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
-   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Intractable.mp3"
+   "attribution": "\"Crinoline Dreams\" Kevin MacLeod (incompetech.com) - Licensed under Creative Commons: By Attribution 4.0 License - http://creativecommons.org/licenses/by/4.0/",
+   "sourceUrl": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Crinoline%20Dreams.mp3"
   },
   {
    "kind": "musica",

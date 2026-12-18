@@ -78,3 +78,14 @@ lotes <=~12MB (limite 16MiB/push, 413 acima de ~5,2MB/arquivo),
 verificar raw. Creditos CC BY/BY-SA ficam no radio.json (attribution)
 e devem aparecer no painel. Fontes locais: ~/workspace/radio-sir-mustache/
 (musicas/ + vinhetas/ + manifests).
+ARTES PEQUENAS REMOVIDAS (17/12/2026, Emanoel: "as artes que estao
+pequenas pode tirar, deixa so as que voce arrumou"): Assinatura 4:5
+(media 1 bundled assinatura.webp) e Indicou Ganhou quadrada (media 11
+blob PNG 1254x1254) foram APAGADAS da biblioteca do painel. No lugar,
+media 21 = Assinatura Club Mustache 1080x1920 e media 22 = Indicou,
+Ganhou! 50% OFF 1080x1920, nas 3 TVs nas posicoes originais (assinatura
+primeira, indicou apos Barato sexta), selecao por TV intacta
+(TV1 13, TV2 15, TV3 15 itens). Playlist publicada aponta pras
+compridinhas media/assinatura-9x16-v2.jpg.b64 e
+media/media-11-9x16-v2.jpg.b64; proxima publicacao pelo painel exporta
+media 21/22 (tambem 9:16) -- nunca voltar pras versoes pequenas.

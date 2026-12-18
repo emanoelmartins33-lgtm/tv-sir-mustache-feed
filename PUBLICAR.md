@@ -211,3 +211,23 @@ Transcricao de conferencia: agendamento/segunda/quarta leem "Sir Mustache";
 generica "Sarmustache" e terca "Ser Mustache" no whisper (mesmo trecho
 aprovado emendado; variacao do transcritor). Aprovacao final e do Emanoel
 ouvindo.
+
+RADIO V11 JAZZ/BLUES ANIMADOS + GROOVE (18/12/2026, Emanoel: jazz/blues
+monotonos fora, animados 2000+, blues com hip hop e pegada Michael
+Jackson): MJ original NAO entra (comercial sem licenca). Saem Slow Burn,
+Bass Walker, Fretless, Porch Blues, Jazz Brunch, Guts and Bourbon,
+Covert Affair, Backbay Lounge, Blue Sizzle, Five Card Shuffle. Entram
+CC BY 4.0 Kevin MacLeod: Happy Happy Game Show (2016), Hustle (2011),
+Whiskey on the Mississippi (2010), OctoBlues (2015, corte fade 210s),
+Rocket Power (2016, blues groove/hip hop, funky drum machines),
+Rollin at 5 (2014), Deuces (2017), Mining by Moonlight (2012),
+Faster Does It (2011), Sidewalk Shade (2012) e, na pegada MJ,
+Funky Chunk (2015, corte fade 210s) + Aces High (2010) funk/pop groove.
+Mantidas George Street Shuffle e Boogie Party (animadas); rock leve
+80/90, pop-rock e vinhetas aprovadas inalterados. Grade v11, 26 musicas
++ 4 slots vinheta, loop 5007,919s (83,5min), anchor inalterado
+2026-12-18T03:00:00Z. HQ loudnorm ~-16 LUFS, .b64 <=5,0MB.
+Pagina separada radio-sir-mustache tem grade/audios embutidos: atualizar
+e republicar (share) a cada troca de grade; painel tv-sir-mustache idem
+creditos. Tentativa Ketsa/Who da Illest (jazz hip hop CC BY FMA) nao
+entrou: download FMA exigiu login; ficou o groove legal mais proximo.

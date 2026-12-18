@@ -176,3 +176,20 @@ Arquivos radio/vinheta-*-animada-direta.mp3.b64; radio.json version 8,
 loop/anchor/sincronia inalterados. Script:
 ~/workspace/radio-sir-mustache/vinhetas/build-animada-direta.py.
 Nao voltar pra emenda/grafia fonetica sem ele pedir.
+
+VINHETA IDENTIFICACAO NOME APROVADO (17/12/2026 noite, Emanoel: identificacao
+ficou errada, assinatura animada ficou correta): SO a identificacao foi
+corrigida -- trecho "Sir Mustache" emendado do audio aprovado
+vinheta-01-assinatura-animada-direta.mp3 (2.50-3.32s) nas duas ocorrencias
+da identificacao (1.76-2.58s com +2dB e 9.72-10.58s esticado 0.82->0.86s),
+crossfade 60ms, mesma voz animada/fundo funk/jazz, slot exato 11.5s, nenhum
+silencio >=0.4s, -15,9 LUFS. Arquivo
+radio/vinheta-06-identificacao-nome-aprovado.mp3.b64; radio.json version 9,
+loop/anchor/sincronia inalterados. Script:
+~/workspace/radio-sir-mustache/vinhetas/build-identificacao-nome-aprovado.py.
+Conferencia das outras vinhetas vs assinatura aprovada (transcricao whisper
+word-timestamps): boas-vindas, quinta e sexta leem "Sir Mustache" igual a
+assinatura; produtos nao fala o nome; generica e agendamento leem "Ser
+Mustache", segunda "Sermostash", terca "Surmustache", quarta "Sermoustache"
+-- suspeitas, NAO alteradas (ele pediu so a identificacao); aguardar ele
+ouvir/aprovar corrigir essas com a mesma emenda.

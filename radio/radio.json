@@ -1,6 +1,6 @@
 {
   "name": "Radio Sir Mustache",
-  "version": 8,
+  "version": 9,
   "anchorUtc": "2026-12-18T03:00:00Z",
   "anchorNote": "2026-12-18 00:00 America/Sao_Paulo; grade em loop a partir dai",
   "timezone": "America/Sao_Paulo",
@@ -307,7 +307,7 @@
           "durationSec": 11.5
         },
         {
-          "file": "radio/vinheta-06-identificacao-animada-direta.mp3.b64",
+          "file": "radio/vinheta-06-identificacao-nome-aprovado.mp3.b64",
           "title": "Identificação Rádio Sir Mustache",
           "durationSec": 11.5
         }

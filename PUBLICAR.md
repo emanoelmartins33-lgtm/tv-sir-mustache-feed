@@ -138,3 +138,28 @@ version 6. Amostras de teste p/ aprovacao dele (nao publicadas):
 (a emenda mesma voz = escolhida; b emenda voz en animada; c grafia
 "Sar Mastech"; d grafia "Ser Masteche"). Script:
 vinhetas/build-nome-certo.py. Aprovacao final e do Emanoel ouvindo.
+
+QUALIDADE MUSICAS HQ (17/12/2026, Emanoel: musicas antigas pareciam
+vitrola, qualidade ruim): causa dupla -- as 24 musicas estavam a
+80kbps MP3 (Walking Along 93kbps) e 4 eram gravacoes PD 1918-1925 de
+78rpm (chiado/mono). radio.json version 7 (sobre a v6 das vinhetas
+nome-certo, sem reverter vinheta nenhuma; anchor mantido, playlist TV
+intacta): TODAS as gravacoes pre-1950/78rpm fora da grade, substituidas
+por Kevin MacLeod CC BY 4.0 modernos -- Slow Burn (blues, inteira
+228,78s), Bass Walker (jazz, inteira 161,544s), Fretless (blues,
+original 336,1s cortado p/ 210,9s fade-out 4s), George Street Shuffle
+(jazz, original 268,3s cortado p/ 178,6s fade-out 4s). Loop novo
+4588,396s (so as 2 faixas inteiras mudaram duracao de slot; demais
+slots e vinhetas identicos). As 20 mantidas foram REBAIXADAS das fontes
+originais (incompetech/archive.org direto; originais 128-327kbps,
+nunca re-encodar da copia 80kbps; onde o original era mais longo que o
+slot, corte na duracao do slot com fade-out 3s, como ja era) e todas
+re-encodadas MP3 stereo 44,1k ABR calculado p/ encher o canal
+(binario ~3,4-3,65MB, .b64 <=4,87MB, teto 192kbps; medido
+110-191kbps conforme duracao -- faixa longa nao cabe 320kbps no teto
+de 5,0MB do .b64), loudnorm 2 passes medido ~-16 LUFS
+(-16,5 a -15,8 medido). Arquivos novos radio/*-hq.mp3.b64 (sufixo
+anti-cache); os antigos ficam no repo sem uso. Fontes originais em
+~/workspace/radio-sir-mustache/fontes-originais-hq/, HQ em musicas-hq/
+(+ encode-report.json), script encode-hq.py, manifest atualizado.
+Hits comerciais continuam fora: sem licenca p/ hospedar.

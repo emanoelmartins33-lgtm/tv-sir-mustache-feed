@@ -193,3 +193,21 @@ assinatura; produtos nao fala o nome; generica e agendamento leem "Ser
 Mustache", segunda "Sermostash", terca "Surmustache", quarta "Sermoustache"
 -- suspeitas, NAO alteradas (ele pediu so a identificacao); aguardar ele
 ouvir/aprovar corrigir essas com a mesma emenda.
+
+PADRAO NOME APROVADO NAS VINHETAS (17/12/2026 noite, Emanoel aprovou a
+identificacao corrigida: "Isso mantem esse padrao"): PADRAO PERMANENTE --
+toda vinheta que fala o nome usa o trecho "Sir Mustache" emendado do audio
+aprovado vinheta-01-assinatura-animada-direta.mp3 (2.50-3.32s), crossfade
+60ms, ganho casado pelo RMS do trecho original, mesma voz animada/fundo
+funk/jazz, slot exato, nenhum silencio >=0.4s (sem pausa vinheta->musica),
+~-15.9 LUFS. Nunca grafia fonetica nem emenda em ingles (rejeitadas).
+Aplicado tambem nas 5 suspeitas: Barato generica (nome 0.90-1.80s),
+agendamento (3.92-4.94s), segunda (2.30-3.26s), terca (2.16-3.06s),
+quarta (1.98-2.80s) -- tempos whisper word-timestamps. Arquivos
+radio/vinheta-*-nome-aprovado.mp3.b64; radio.json version 10,
+loop/anchor/sincronia inalterados. Script:
+~/workspace/radio-sir-mustache/vinhetas/build-padrao-nome-aprovado.py.
+Transcricao de conferencia: agendamento/segunda/quarta leem "Sir Mustache";
+generica "Sarmustache" e terca "Ser Mustache" no whisper (mesmo trecho
+aprovado emendado; variacao do transcritor). Aprovacao final e do Emanoel
+ouvindo.

@@ -1,6 +1,6 @@
 {
   "name": "Radio Sir Mustache",
-  "version": 3,
+  "version": 4,
   "anchorUtc": "2026-12-18T03:00:00Z",
   "anchorNote": "2026-12-18 00:00 America/Sao_Paulo; grade em loop a partir dai",
   "timezone": "America/Sao_Paulo",
@@ -89,7 +89,7 @@
       "slotSec": 18.161,
       "variants": [
         {
-          "file": "radio/vinheta-01-assinatura-animada.mp3.b64",
+          "file": "radio/vinheta-01-assinatura-pronuncia.mp3.b64",
           "title": "Assinatura Sir Mustache",
           "durationSec": 18.161
         }
@@ -175,37 +175,37 @@
       "slotSec": 12.5,
       "variants": [
         {
-          "file": "radio/vinheta-barato-segunda-animada.mp3.b64",
+          "file": "radio/vinheta-barato-segunda-pronuncia.mp3.b64",
           "title": "Barato do Dia — Segunda (Cone Hindu)",
           "durationSec": 9.668,
           "weekday": 1
         },
         {
-          "file": "radio/vinheta-barato-terca-animada.mp3.b64",
+          "file": "radio/vinheta-barato-terca-pronuncia.mp3.b64",
           "title": "Barato do Dia — Terça (Sobrancelha na Cera)",
           "durationSec": 10.99,
           "weekday": 2
         },
         {
-          "file": "radio/vinheta-barato-quarta-animada.mp3.b64",
+          "file": "radio/vinheta-barato-quarta-pronuncia.mp3.b64",
           "title": "Barato do Dia — Quarta (Limpeza de Pele Profunda)",
           "durationSec": 11.185,
           "weekday": 3
         },
         {
-          "file": "radio/vinheta-barato-quinta-animada.mp3.b64",
+          "file": "radio/vinheta-barato-quinta-pronuncia.mp3.b64",
           "title": "Barato do Dia — Quinta (Combo Depilação Nariz e Orelha)",
           "durationSec": 12.028,
           "weekday": 4
         },
         {
-          "file": "radio/vinheta-barato-sexta-animada.mp3.b64",
+          "file": "radio/vinheta-barato-sexta-pronuncia.mp3.b64",
           "title": "Barato do Dia — Sexta (Relaxamento de Cabelo)",
           "durationSec": 11.132,
           "weekday": 5
         },
         {
-          "file": "radio/vinheta-02-barato-do-dia-animada.mp3.b64",
+          "file": "radio/vinheta-02-barato-do-dia-pronuncia.mp3.b64",
           "title": "Barato do Dia (genérica)",
           "durationSec": 10.87
         }
@@ -292,22 +292,22 @@
       "slotSec": 13.0,
       "variants": [
         {
-          "file": "radio/vinheta-03-agendamento-animada.mp3.b64",
+          "file": "radio/vinheta-03-agendamento-pronuncia.mp3.b64",
           "title": "Agendamento",
           "durationSec": 11.031
         },
         {
-          "file": "radio/vinheta-04-produtos-animada.mp3.b64",
+          "file": "radio/vinheta-04-produtos-pronuncia.mp3.b64",
           "title": "Produtos e adicionais",
           "durationSec": 10.665
         },
         {
-          "file": "radio/vinheta-05-boas-vindas-animada.mp3.b64",
+          "file": "radio/vinheta-05-boas-vindas-pronuncia.mp3.b64",
           "title": "Boas-vindas / marca",
           "durationSec": 9.805
         },
         {
-          "file": "radio/vinheta-06-identificacao-animada.mp3.b64",
+          "file": "radio/vinheta-06-identificacao-pronuncia.mp3.b64",
           "title": "Identificação Rádio Sir Mustache",
           "durationSec": 12.463
         }
@@ -394,7 +394,7 @@
       "slotSec": 18.161,
       "variants": [
         {
-          "file": "radio/vinheta-01-assinatura-animada.mp3.b64",
+          "file": "radio/vinheta-01-assinatura-pronuncia.mp3.b64",
           "title": "Assinatura Sir Mustache",
           "durationSec": 18.161
         }

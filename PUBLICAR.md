@@ -102,3 +102,13 @@ todas as 11 vinhetas regravadas com locutor mais energetico (velocidade
 igual a anterior (grade/loop/anchor inalterados). Arquivos novos
 radio/vinheta-*-animada.mp3.b64; radio.json version 3 aponta pra eles.
 Fontes locais em ~/workspace/radio-sir-mustache/vinhetas/*-animada.mp3.
+
+VINHETAS PRONUNCIA (17/12/2026, Emanoel: pronuncia saiu errada, quer bem
+certinho "Radio Sir Mustache"): todas as 11 vinhetas regravadas com a
+mesma voz animada (velocidade 110), mesmos textos e duracao de slot
+(grade/loop/anchor inalterados), fundo funk/jazz animado com ducking.
+Correcao: no texto enviado ao TTS, "Sir Mustache" vai grafado foneticamente
+"Sâr Mâstéchi" pra voz falar o nome certinho e separado; texto exibido/
+manifest continua "Sir Mustache". Arquivos novos
+radio/vinheta-*-pronuncia.mp3.b64; radio.json version 4 aponta pra eles.
+Fontes locais em ~/workspace/radio-sir-mustache/vinhetas/*-pronuncia.mp3.

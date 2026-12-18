@@ -121,3 +121,20 @@ vinheta agora dura exatamente o slot: intro 0,25s, voz, e ao acabar a voz
 o fundo funk/jazz sobe em volume cheio ate emendar na proxima musica --
 nenhum silencio entre vinheta e musica (conferido silencedetect -45dB).
 Arquivos radio/vinheta-*-pronuncia-direta.mp3.b64; radio.json version 5.
+
+VINHETAS NOME CERTO (17/12/2026, Emanoel: nome ainda errado, quer bem
+certinho "Sir Mustache"): grafia fonetica na voz pt-BR nao resolveu.
+Nova tecnica: frase em pt-BR (locutor animado, velocidade 110; assinatura
+118, quinta 120, identificacao 128 p/ caber no slot) com o nome EMENDADO
+de TTS em INGLES ("Sir Mustache!", language en, velocidade 105-115) da
+MESMA voz-base (vdc_12430 pt-BR + en americano) p/ casar timbre, crossfade
+35ms, nivel casado. Fundo jazz (Jazz Brunch) com ducking sidechain, voz
+entra 0,25s, fundo sobe ao fim da voz e emenda na musica, sem silencio
+(silencedetect -45dB), -16 LUFS, TP ~-2,1. Duracao EXATA dos slots
+(assinatura 16,591s; Barato 10,409s; geral 11,5s; grade/loop/anchor
+inalterados). Arquivos radio/vinheta-*-nome-certo.mp3.b64; radio.json
+version 6. Amostras de teste p/ aprovacao dele (nao publicadas):
+~/workspace/radio-sir-mustache/vinhetas/teste-pronuncia-*.mp3
+(a emenda mesma voz = escolhida; b emenda voz en animada; c grafia
+"Sar Mastech"; d grafia "Ser Masteche"). Script:
+vinhetas/build-nome-certo.py. Aprovacao final e do Emanoel ouvindo.

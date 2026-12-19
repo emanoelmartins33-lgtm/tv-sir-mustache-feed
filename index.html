@@ -109,7 +109,7 @@ a.btn{display:block;text-align:center;text-decoration:none}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:,">
-<title>Sir Mustache — Gestão completa</title>
+<title>Dashboard Sir Mustache</title>
 <style>
 :root{
   --orange:#FF6634; --orange-d:#e04e22;
@@ -422,7 +422,7 @@ button.rank{width:100%;background:none;border:0;border-bottom:1px solid var(--li
       <button data-theme-btn="light"><span class="sw light"></span>Laranja e branco</button>
     </div>
   </div>
-  <p class="pin-note">Cada líder vê só a sua unidade. A visão completa das 3 unidades é só do Emanoel.<br>Dados de 19/12/2026 às 07:00.</p>
+  <p class="pin-note">Cada líder vê só a sua unidade. A visão completa das 3 unidades é só do Emanoel.<br>Dados do Cash Barber extraídos em 19/12/2026 às 18:46 — foto, não é ao vivo. Semana 14–19/12 fechada (comandas de sábado zeradas às 18:38).</p>
 </section>
 
 <!-- ============ APP ============ -->
@@ -435,16 +435,15 @@ button.rank{width:100%;background:none;border:0;border-bottom:1px solid var(--li
     </div>
     <nav class="tabs" id="tabs" aria-label="Unidades"></nav>
   </header>
-  <div class="data-banner" role="note"><b>Dados de 19/12/2026 às 07:00</b> — foto do Cash Barber, não é ao vivo.
-    A semana está em andamento até 18/12 fechado (19/12 ainda não fechado), então o comparativo com a semana passada usa ritmo por dia.</div>
+  <div class="data-banner" role="note"><b>Dados do Cash Barber extraídos em 19/12/2026 às 18:46 — foto, não é ao vivo. Semana 14–19/12 fechada (comandas de sábado zeradas às 18:38).</b><br>Serviços contados unitariamente (cabelo + barba + sobrancelha = 3). Clientes distintos e atendimentos/comandas são números separados; totais de clientes por unidade/rede são a soma dos clientes distintos de cada barbeiro (não deduplicados entre barbeiros). Extras = etapa “Produtos e serviços extras”, fora corte, barba, acabamento e corte navalhado. Produtos = só categoria PRODUTOS, fora bebidas. Conversão de extras = extras ÷ atendimentos do período.</div>
   <div class="controls">
     <div class="row">
       <span class="lbl">Período</span>
       <div class="seg" id="periodSeg" role="group" aria-label="Período">
-        <button data-p="ontem">Ontem · 18/12</button>
-        <button data-p="semana">Semana · 14–18/12</button>
+        <button data-p="ontem">Sábado · 19/12</button>
+        <button data-p="semana" class="active">Semana fechada · 14–19/12</button>
         <button data-p="passada">Semana passada · 07–12/12</button>
-        <button data-p="mes" class="active">Mês · 01–18/12</button>
+        <button data-p="mes">Mês · 01–19/12</button>
         <button data-p="custom" id="customBtn">Escolher datas</button>
       </div>
     </div>
@@ -473,13 +472,13 @@ button.rank{width:100%;background:none;border:0;border-bottom:1px solid var(--li
   </div>
   <main id="view"></main>
   <footer>
-    Cash Barber · extraído em 19/12/2026 às 07:00 · comissão é <b>prévia — nada oficial</b>
+    Dados do Cash Barber extraídos em 19/12/2026 às 18:46 — foto, não é ao vivo. Semana 14–19/12 fechada (comandas de sábado zeradas às 18:38). Pace de dezembro e agenda continuam sendo a foto de 19/12/2026 às 07:00, rotulados assim. Cadeira/comissão: não registrado neste fechamento (comissão, quando aparecer de período antigo, é <b>prévia — nada oficial</b>).
   </footer>
 </div>
 
 <script>
 "use strict";
-/* ================= DADOS REAIS — Cash Barber, extraídos 19/12/2026 ~07:00 ================= */
+/* ===== DADOS REAIS — Cash Barber, fechamento 19/12/2026 18:46 (Pace/agenda: foto das 07:00) ===== */
 var PACE = {
   rede:{valor:60260.85, meta:86086, pct:70.0},
   I:{valor:31887.99, meta:44111, pct:72.3},
@@ -496,143 +495,99 @@ var QUINZENA = { /* comandas 2ª quinzena */
   III:{valor:271.40, pct:5.2, hojePede:864}
 };
 var UNITS = {
-  I:{nome:"Unidade I", status:"g", statusLabel:"Verde · bom",
-     why:"72,3% da meta de dezembro, produtos em 83% da meta e extras em 56% da meta.",
-     extrasMes:{n:214, meta:381, pct:56}, produtosMes:{n:35, meta:42, pct:83},
+  I:{nome:"Unidade I", status:"g", statusLabel:"Verde · dezembro (foto 07:00)",
+     why:"Pace de dezembro em 72,3% (foto de 19/12 às 07:00); no mês 01–19/12, extras 239/381 (63%) e produtos 36/42 (86%).",
+     extrasMes:{n:239, meta:381, pct:63}, produtosMes:{n:36, meta:42, pct:86},
      agendaHoje:{total:30, clube:25, semClube:5}},
   II:{nome:"Unidade II", status:"y", statusLabel:"Amarelo · atenção",
-     why:"78,4% da meta de dezembro — o melhor % da rede — mas produtos em 66% da meta e agenda de hoje fraca fora o líder.",
-     extrasMes:{n:134, meta:221, pct:61, nota:"inclui 3 extras do Gabriel Lima antes de ele sair"},
-     produtosMes:{n:21, meta:32, pct:66},
+     why:"Pace de dezembro em 78,4% (foto de 19/12 às 07:00) — o melhor % da rede — mas no mês 01–19/12 produtos em 22/32 (69%).",
+     extrasMes:{n:141, meta:221, pct:64, nota:"sem o Gabriel Lima, que saiu em 16/12"},
+     produtosMes:{n:22, meta:32, pct:69},
      agendaHoje:{total:15, clube:12, semClube:3}},
   III:{nome:"Unidade III", status:"r", statusLabel:"Vermelho · gargalo",
-     why:"Só 49,1% da meta de dezembro, produtos em 17% da meta e comandas da 2ª quinzena em apenas 5,2%.",
-     extrasMes:{n:46, meta:103, pct:45}, produtosMes:{n:2, meta:12, pct:17},
+     why:"Pace de dezembro em só 49,1% (foto de 19/12 às 07:00) e, no mês 01–19/12, extras 54/103 (52%) e produtos 4/12 (33%).",
+     extrasMes:{n:54, meta:103, pct:52}, produtosMes:{n:4, meta:12, pct:33},
      agendaHoje:{total:16, clube:12, semClube:4},
-     plan:{titulo:"Plano de ação da Unidade III — semana de 22 a 27/12",
-       diagnostico:"49,1% da meta de dezembro e comandas da 2ª quinzena em só 5,2% (R$ 271,40). É o gargalo da rede.",
-       meta:"Comandas de pelo menos R$ 864 por dia (o “hoje pede” do Pace).",
-       acoes:["Foco total em extra + produto em cada cliente que sentar na cadeira.",
-              "Chamar os clientes de recompra vencida para voltar.",
-              "Vender assinatura a quem ainda paga avulso."],
-       acompanha:"Emanoel acompanha (a Unidade III ainda não tem líder). Semana curta: 24/12 até 12h e 25/12 fechado."}}
+     plan:{titulo:"Plano de ação da Unidade III — semana curta de 21 a 26/12 (24/12 até 12h, 25/12 fechado)",
+       diagnostico:"Semana fechada vermelha: extras 21/30 (70%) e produtos 2/3 (67%), menor volume da rede e Pace de dezembro em 49,1% (foto das 07:00).",
+       meta:"Rubilar 15 extras (10 até quarta) e 2 produtos; Ozzy pelo menos 10 extras e 1 produto até quarta. Unidade: pelo menos 25 extras e 3 produtos na semana curta (metas cheias de referência: 30 extras e 3 produtos).",
+       acoes:["Rubilar: sobrancelha/bigode oferecidos em todo corte de segunda a quarta, para não depender do sábado; manter produto no pós-barba.",
+              "Ozzy: primeiro produto da semana até quarta (balm/pomada apresentado a todo cliente de barba) e sobrancelha/bigode em todo corte.",
+              "Recompra devida por barbeiro: não registrado (a fonte não cruza atendimento com recompra vencida) — não cobrar número que não existe."],
+       acompanha:"Emanoel acompanha Rubilar e Ozzy direto, todo dia (a Unidade III ainda não tem líder)."}}
 };
-/* período: clientes, serviços, extras (semana/mês preenchidos abaixo com a contagem fechada), produtos qtd, produtos R$,
-   fat. serviços, fat. cadeira, comissão serviços (prévia) */
+/* Fechamento 19/12/2026 18:46 — ontem = sábado 19/12 isolado; semana = fechada 14–19/12;
+   mes = 01–19/12. clientes = distintos; atendimentos = comandas. Cadeira/comissão e
+   valores em R$ de produtos/serviços: não registrado neste fechamento (null). */
 var BARBERS = [
- {id:"murilo", nome:"Murilo", unidade:"I", lider:true, status:"g", statusLabel:"Verde · bom",
-  why:"Produtos em 127% da meta do mês e cadeira em 112% da meta Bronze.",
+ {id:"murilo", nome:"Murilo", unidade:"I", lider:true, status:"g", statusLabel:"Verde · semana fechada",
+  why:"Semana fechada: extras 43/40 (108%) e produtos 7/3 (233%), com 80 atendimentos.",
   agenda:{n:15, pct:100},
-  ontem:{clientes:20, servicos:38, extras:11, produtos:2, produtosRs:81.00, fatServ:383.00, cadeira:667.80, comissao:191.50},
-  semana:{clientes:62, servicos:120, extras:null, produtos:7, produtosRs:454.50, fatServ:1406.50, cadeira:2878.56, comissao:703.25},
-  mes:{clientes:114, servicos:403, extras:null, produtos:19, produtosRs:1229.50, prodMeta:15, prodMetaPct:127,
-       assinaturas:3, assinConv:2.6, fatServ:5033.00, cadeira:9613.49, bronzePct:112, bronzeRs:8568.98, comissao:2516.50}},
- {id:"samuel", nome:"Samuel", unidade:"I", status:"y", statusLabel:"Amarelo · atenção",
-  why:"Produtos em só 43% da meta do mês e 0 produtos ontem.",
+  ontem:{clientes:14, atendimentos:14, servicos:32, extras:11, produtos:0, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:72, atendimentos:80, servicos:152, extras:43, produtos:7, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:40, produtosMeta:3, extrasDetalhe:"sobrancelha 19, dep. nariz 9, hidratação 8, bigode 2, dep. orelha 2, camuflagem 1, limpeza 1, luzes 1", produtosDetalhe:"tônico minoxidil 2, balm 1, esponja 1, óleo 1, pomada matte 1, shampoo 1"},
+  mes:{clientes:118, atendimentos:230, servicos:435, extras:117, produtos:19, assinaturas:3, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:174, produtosMeta:15}},
+ {id:"samuel", nome:"Samuel", unidade:"I", status:"g", statusLabel:"Verde · semana fechada",
+  why:"Semana fechada: extras 33/30 (110%), produtos 3/3 (100%) e conversão de 63%, a melhor da rede.",
   agenda:{n:8, pct:74},
-  ontem:{clientes:15, servicos:31, extras:9, produtos:0, produtosRs:0, fatServ:415.00, cadeira:567.45, comissao:166.00},
-  semana:{clientes:40, servicos:83, extras:null, produtos:2, produtosRs:157.50, fatServ:1420.00, cadeira:2198.78, comissao:568.00},
-  mes:{clientes:69, servicos:265, extras:null, produtos:6, produtosRs:418.50, prodMeta:14, prodMetaPct:43,
-       assinaturas:1, assinConv:1.4, fatServ:3090.00, cadeira:5615.52, bronzePct:113, comissao:1236.00},
-  plan:{diagnostico:"O gargalo é produto: 6 de 14 no mês (43% da meta) e 0 ontem, mesmo com 15 clientes.",
-        meta:"3 produtos na semana (a meta semanal dele) e manter extras em pelo menos 50% dos clientes.",
-        acoes:["Seg a qua: oferecer pomada/balm no acabamento de toda barba.",
-               "Qui e sáb: indicar shampoo a quem fez hidratação ou luzes."],
-        acompanha:"Murilo confere no fim de cada dia quantos produtos ele vendeu."}},
+  ontem:{clientes:11, atendimentos:11, servicos:27, extras:10, produtos:1, assinaturas:1, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:47, atendimentos:52, servicos:110, extras:33, produtos:3, assinaturas:2, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:30, produtosMeta:3, extrasDetalhe:"sobrancelha 14, bigode 5, dep. nariz 4, hidratação 4, dep. orelha 1, limpeza 1, pigmentação barba 1, pigmentação global 1, platinado 1, relaxamento 1", produtosDetalhe:"pomada efeito molhado 1, shampoo 1, tônico GHK 1"},
+  mes:{clientes:72, atendimentos:142, servicos:292, extras:73, produtos:7, assinaturas:2, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:107, produtosMeta:14}},
  {id:"simas", nome:"Simas", unidade:"I", status:"y", statusLabel:"Amarelo · atenção",
-  why:"Produtos em 44% da meta do mês (4 de 9).",
+  why:"Semana fechada: extras 12/15 (80%, faltaram 3) e nenhum produto (0/2).",
   agenda:{n:6, pct:45},
-  ontem:{clientes:9, servicos:15, extras:5, produtos:0, produtosRs:0, fatServ:225.00, cadeira:300.79, comissao:90.00},
-  semana:{clientes:22, servicos:36, extras:null, produtos:0, produtosRs:0, fatServ:412.50, cadeira:719.08, comissao:165.00},
-  mes:{clientes:57, servicos:149, extras:null, produtos:4, produtosRs:292.50, prodMeta:9, prodMetaPct:44,
-       assinaturas:1, assinConv:1.8, fatServ:2268.00, cadeira:3687.04, bronzePct:100, comissao:907.20},
-  plan:{diagnostico:"O gargalo é produto: 4 de 9 no mês (44% da meta).",
-        meta:"2 produtos na semana (a meta semanal dele).",
-        acoes:["Apresentar 1 produto para cada cliente de barba.",
-               "Usar a recompra de sobrancelha como ponte para vender o produto."],
-        acompanha:"Murilo acompanha a contagem de produtos todo dia."}},
- {id:"redy", nome:"Redy", unidade:"I", status:"y", statusLabel:"Amarelo · atenção",
-  why:"0 extras ontem em 6 clientes e agenda de hoje com só 1 cliente (5% de ocupação) — mas produtos em 150% da meta e 4 assinaturas, a melhor conversão de assinatura da rede.",
+  ontem:{clientes:9, atendimentos:9, servicos:12, extras:4, produtos:0, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:30, atendimentos:33, servicos:48, extras:12, produtos:0, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:15, produtosMeta:2, extrasDetalhe:"sobrancelha 6, dep. nariz 2, luzes 2, bigode 1, limpeza 1", produtosDetalhe:"nenhum produto na semana"},
+  mes:{clientes:60, atendimentos:95, servicos:161, extras:42, produtos:4, assinaturas:1, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:50, produtosMeta:9}},
+ {id:"redy", nome:"Redy", unidade:"I", status:"r", statusLabel:"Vermelho · semana fechada",
+  why:"Semana fechada: extras 1/15 (7%, faltaram 14) — mas produtos 3/1 (300%) e 3 assinaturas, a melhor da semana.",
   agenda:{n:1, pct:5},
-  ontem:{clientes:6, servicos:9, extras:0, produtos:2, produtosRs:135.00, fatServ:0, cadeira:207.21, comissao:0},
-  semana:{clientes:18, servicos:29, extras:null, produtos:3, produtosRs:202.50, fatServ:162.50, cadeira:679.25, comissao:65.00},
-  mes:{clientes:32, servicos:77, extras:null, produtos:6, produtosRs:370.00, prodMeta:4, prodMetaPct:150,
-       assinaturas:4, assinConv:12.5, fatServ:1278.50, cadeira:2330.72, bronzePct:106, comissao:511.40},
-  plan:{diagnostico:"O gargalo é extra + agenda vazia: 0 extras ontem e só 1 cliente agendado hoje.",
-        meta:"Extra em pelo menos 1 de cada 3 clientes e encher a agenda.",
-        acoes:["Oferecer sobrancelha ou depilação em todo corte.",
-               "O líder ajuda a puxar clientes da recompra vencida para a cadeira dele."],
-        acompanha:"Murilo acompanha a agenda do dia seguinte toda noite."}},
+  ontem:{clientes:3, atendimentos:4, servicos:6, extras:0, produtos:0, assinaturas:1, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:20, atendimentos:24, servicos:35, extras:1, produtos:3, assinaturas:3, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:15, produtosMeta:1, extrasDetalhe:"sobrancelha 1", produtosDetalhe:"shampoo 2, balm 1"},
+  mes:{clientes:34, atendimentos:57, servicos:83, extras:7, produtos:6, assinaturas:5, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:50, produtosMeta:4}},
  {id:"gabriel", nome:"Gabriel Nogueira", unidade:"II", lider:true, status:"y", statusLabel:"Amarelo · atenção",
-  why:"0 produtos na semana e produtos em 50% da meta do mês.",
+  why:"Semana fechada: extras 26/25 (104%), mas nenhum produto (0/3) sendo o líder da unidade.",
   agenda:{n:11, pct:80},
-  ontem:{clientes:13, servicos:27, extras:9, produtos:0, produtosRs:0, fatServ:380.50, cadeira:484.81, comissao:171.23},
-  semana:{clientes:43, servicos:80, extras:null, produtos:0, produtosRs:0, fatServ:917.00, cadeira:1576.40, comissao:412.65},
-  mes:{clientes:78, servicos:266, extras:null, produtos:7, produtosRs:486.00, prodMeta:14, prodMetaPct:50,
-       assinaturas:2, assinConv:2.6, fatServ:3471.00, cadeira:5867.45, bronzePct:109, comissao:1561.95},
-  plan:{diagnostico:"O gargalo é produto: 0 produtos na semana inteira, mesmo sendo o líder da unidade.",
-        meta:"3 produtos na semana (a meta semanal dele) e puxar a unidade pelo exemplo.",
-        acoes:["Oferecer produto no fechamento de cada atendimento de assinatura.",
-               "Segunda: revisar estoque e vitrine de produtos da unidade."],
-        acompanha:"Emanoel acompanha."}},
- {id:"juan", nome:"Juan", unidade:"II", status:"g", statusLabel:"Verde · bom",
-  why:"Extras em 89% dos clientes ontem e produtos em 93% da meta do mês.",
+  ontem:{clientes:11, atendimentos:11, servicos:19, extras:4, produtos:0, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:51, atendimentos:56, servicos:99, extras:26, produtos:0, assinaturas:1, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:25, produtosMeta:3, extrasDetalhe:"sobrancelha 10, bigode 6, dep. nariz 4, dep. orelha 4, limpeza 1, luzes 1", produtosDetalhe:"nenhum produto na semana"},
+  mes:{clientes:79, atendimentos:154, servicos:285, extras:83, produtos:7, assinaturas:2, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:99, produtosMeta:14}},
+ {id:"juan", nome:"Juan", unidade:"II", status:"g", statusLabel:"Verde · semana fechada",
+  why:"Semana fechada: extras 20/20 (100%) e produtos 5/3 (167%) — carregou os produtos da Unidade II.",
   agenda:{n:2, pct:16},
-  ontem:{clientes:9, servicos:18, extras:8, produtos:0, produtosRs:0, fatServ:456.50, cadeira:534.19, comissao:182.60},
-  semana:{clientes:31, servicos:60, extras:null, produtos:4, produtosRs:292.50, fatServ:854.00, cadeira:1620.21, comissao:341.60},
-  mes:{clientes:67, servicos:188, extras:null, produtos:13, produtosRs:957.00, prodMeta:14, prodMetaPct:93,
-       assinaturas:1, assinConv:1.5, fatServ:2217.50, cadeira:4730.35, bronzePct:120, comissao:887.00}},
- {id:"alexandre", nome:"Alexandre", unidade:"II", status:"r", statusLabel:"Vermelho · pouca conversão",
-  why:"Cadeira em só 55% da meta Bronze, produtos em 25% da meta, só 17 clientes no mês e agenda de hoje com 2 clientes (11% de ocupação).",
+  ontem:{clientes:6, atendimentos:7, servicos:12, extras:4, produtos:1, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:35, atendimentos:43, servicos:72, extras:20, produtos:5, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:20, produtosMeta:3, extrasDetalhe:"sobrancelha 7, bigode 3, dep. nariz 3, dep. orelha 2, luzes 2, pigmentação global 2, hidratação 1", produtosDetalhe:"leave-in 2, cera 1, pomada efeito molhado 1, tônico 1"},
+  mes:{clientes:71, atendimentos:119, servicos:200, extras:50, produtos:14, assinaturas:1, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:72, produtosMeta:14}},
+ {id:"alexandre", nome:"Alexandre", unidade:"II", status:"r", statusLabel:"Vermelho · semana fechada",
+  why:"Semana fechada: só 10 clientes distintos e 12 atendimentos; extras 7/10 (70%) e nenhum produto (0/1).",
   agenda:{n:2, pct:11},
-  ontem:{clientes:6, servicos:10, extras:2, produtos:0, produtosRs:0, fatServ:220.00, cadeira:268.14, comissao:88.00},
-  semana:{clientes:9, servicos:18, extras:null, produtos:0, produtosRs:0, fatServ:287.50, cadeira:428.12, comissao:115.00},
-  mes:{clientes:17, servicos:42, extras:null, produtos:1, produtosRs:45.00, prodMeta:4, prodMetaPct:25,
-       assinaturas:1, assinConv:5.9, fatServ:704.50, cadeira:1100.97, bronzePct:55, comissao:281.80},
-  plan:{diagnostico:"O gargalo é volume + conversão: só 17 clientes no mês inteiro e cadeira em 55% da meta Bronze.",
-        meta:"Dobrar os clientes por dia vs. a semana passada, 1 produto na semana e extras em pelo menos 40% dos clientes.",
-        acoes:["Segunda: o líder revisa a agenda e distribui os encaixes para ele.",
-               "Todo cliente sem clube ouve a proposta da assinatura.",
-               "Oferta de extra em 100% dos atendimentos, sem exceção."],
-        acompanha:"Gabriel Nogueira acompanha agenda e extras dele todo dia."}},
+  ontem:{clientes:2, atendimentos:3, servicos:6, extras:2, produtos:0, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:10, atendimentos:12, servicos:24, extras:7, produtos:0, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:10, produtosMeta:1, extrasDetalhe:"sobrancelha 3, dep. nariz 2, hidratação 1, relaxamento 1", produtosDetalhe:"nenhum produto na semana"},
+  mes:{clientes:18, atendimentos:26, servicos:48, extras:8, produtos:1, assinaturas:1, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:50, produtosMeta:4}},
  {id:"rubilar", nome:"Rubilar", unidade:"III", status:"y", statusLabel:"Amarelo · atenção",
-  why:"Extras em só 14% dos clientes ontem e produtos em 25% da meta — mas 4 assinaturas vendidas e agenda de hoje cheia: 12 clientes (84%).",
+  why:"Semana fechada: extras 13/15 (87%, faltaram 2) e produtos 2/2 (100%), os únicos da Unidade III.",
   agenda:{n:12, pct:84},
-  ontem:{clientes:7, servicos:9, extras:1, produtos:0, produtosRs:0, fatServ:85.50, cadeira:143.27, comissao:34.20},
-  semana:{clientes:26, servicos:40, extras:null, produtos:0, produtosRs:0, fatServ:381.50, cadeira:759.75, comissao:152.60},
-  mes:{clientes:56, servicos:178, extras:null, produtos:2, produtosRs:135.00, prodMeta:8, prodMetaPct:25,
-       assinaturas:4, assinConv:7.1, fatServ:1325.50, cadeira:3150.37, bronzePct:101, comissao:530.20},
-  plan:{diagnostico:"O gargalo é extra (14% ontem) e produto (2 de 8 no mês). Assinatura ele vende bem: 4 no mês.",
-        meta:"Extras em pelo menos 40% dos clientes, 2 produtos na semana e manter o ritmo de assinatura.",
-        acoes:["Oferecer sobrancelha em todo corte — é o extra que ele mais vende.",
-               "Apresentar produto no pós-barba de cada cliente."],
-        acompanha:"Emanoel acompanha (a Unidade III ainda não tem líder)."}},
- {id:"ozzy", nome:"Ozzy", unidade:"III", status:"r", statusLabel:"Vermelho · pouca conversão",
-  why:"0 produtos no mês inteiro, cadeira em 67% da meta Bronze e agenda de hoje com 4 clientes (26%) — os extras de ontem foram 100%, mas em só 4 clientes.",
+  ontem:{clientes:9, atendimentos:9, servicos:20, extras:6, produtos:2, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:33, atendimentos:36, servicos:60, extras:13, produtos:2, assinaturas:2, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:15, produtosMeta:2, extrasDetalhe:"sobrancelha 6, bigode 5, luzes 1, matização 1", produtosDetalhe:"pomada 1, shampoo 1"},
+  mes:{clientes:56, atendimentos:122, servicos:198, extras:43, produtos:4, assinaturas:4, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:53, produtosMeta:8}},
+ {id:"ozzy", nome:"Ozzy", unidade:"III", status:"r", statusLabel:"Vermelho · semana fechada",
+  why:"Semana fechada: extras 8/15 (53%, faltaram 7) e nenhum produto (0/1; 0/4 no mês inteiro).",
   agenda:{n:4, pct:26},
-  ontem:{clientes:4, servicos:8, extras:4, produtos:0, produtosRs:0, fatServ:37.50, cadeira:71.20, comissao:15.00},
-  semana:{clientes:17, servicos:29, extras:null, produtos:0, produtosRs:0, fatServ:156.00, cadeira:388.19, comissao:62.40},
-  mes:{clientes:30, servicos:74, extras:null, produtos:0, produtosRs:0, prodMeta:4, prodMetaPct:0,
-       assinaturas:2, assinConv:6.7, fatServ:673.50, cadeira:1334.24, bronzePct:67, comissao:269.40},
-  plan:{diagnostico:"O gargalo é produto (0 no mês inteiro) e volume de clientes.",
-        meta:"Primeiro produto da semana até quarta, pelo menos 1 no total, e encher a agenda.",
-        acoes:["Apresentar balm ou pomada a todo cliente de barba.",
-               "Emanoel puxa clientes da recompra vencida da Unidade III para a cadeira dele."],
-        acompanha:"Emanoel acompanha todo dia."}}
+  ontem:{clientes:3, atendimentos:4, servicos:7, extras:2, produtos:0, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+  semana:{clientes:19, atendimentos:23, servicos:36, extras:8, produtos:0, assinaturas:1, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:15, produtosMeta:1, extrasDetalhe:"bigode 5, sobrancelha 3", produtosDetalhe:"nenhum produto na semana"},
+  mes:{clientes:32, atendimentos:59, servicos:81, extras:11, produtos:0, assinaturas:2, produtosRs:null, fatServ:null, cadeira:null, comissao:null, extrasMeta:50, produtosMeta:4}}
 ];
 var SUBTOTAL = {
- ontem:{I:{clientes:50,servicos:93,extras:25,produtos:4,produtosRs:216.00,fatServ:1023.00,cadeira:1743.25,comissao:447.50},
-        II:{clientes:28,servicos:55,extras:19,produtos:0,produtosRs:0,fatServ:1057.00,cadeira:1287.14,comissao:441.83},
-        III:{clientes:11,servicos:17,extras:5,produtos:0,produtosRs:0,fatServ:123.00,cadeira:214.47,comissao:49.20},
-        rede:{clientes:89,servicos:165,extras:49,produtos:4,produtosRs:216.00,fatServ:2203.00,cadeira:3244.86,comissao:938.53}},
- semana:{I:{clientes:142,servicos:268,extras:64,produtos:12,produtosRs:814.50,fatServ:3401.50,cadeira:6475.67,comissao:1501.25},
-        II:{clientes:83,servicos:158,extras:43,produtos:4,produtosRs:292.50,fatServ:2058.50,cadeira:3624.73,comissao:869.25},
-        III:{clientes:43,servicos:69,extras:13,produtos:0,produtosRs:0,fatServ:537.50,cadeira:1147.94,comissao:215.00},
-        rede:{clientes:268,servicos:495,extras:120,produtos:16,produtosRs:1107.00,fatServ:5997.50,cadeira:11248.34,comissao:2585.50}},
- mes:{I:{clientes:272,servicos:894,extras:214,produtos:35,produtosRs:2310.50,fatServ:11669.50,cadeira:21246.77,comissao:5171.10},
-        II:{clientes:180,servicos:525,extras:134,produtos:21,produtosRs:1488.00,fatServ:6983.00,cadeira:12504.67,comissao:2966.75},
-        III:{clientes:86,servicos:252,extras:46,produtos:2,produtosRs:135.00,fatServ:1999.00,cadeira:4484.61,comissao:799.60},
-        rede:{clientes:538,servicos:1671,extras:394,produtos:58,produtosRs:3933.50,fatServ:20651.50,cadeira:38236.05,comissao:8937.45}}
+ ontem:{I:{clientes:37, atendimentos:38, servicos:77, extras:25, produtos:1, assinaturas:2, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        II:{clientes:19, atendimentos:21, servicos:37, extras:10, produtos:1, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        III:{clientes:12, atendimentos:13, servicos:27, extras:8, produtos:2, assinaturas:0, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        rede:{clientes:68, atendimentos:72, servicos:141, extras:43, produtos:4, assinaturas:2, assinaturasTotal:4, produtosRs:null, fatServ:null, cadeira:null, comissao:null}},
+ semana:{I:{clientes:169, atendimentos:189, servicos:345, extras:89, produtos:13, assinaturas:5, extrasMeta:100, produtosMeta:9, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        II:{clientes:96, atendimentos:111, servicos:195, extras:53, produtos:5, assinaturas:1, extrasMeta:55, produtosMeta:7, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        III:{clientes:52, atendimentos:59, servicos:96, extras:21, produtos:2, assinaturas:3, extrasMeta:30, produtosMeta:3, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        rede:{clientes:317, atendimentos:359, servicos:636, extras:163, produtos:20, assinaturas:9, assinaturasTotal:19, extrasMeta:185, produtosMeta:19, produtosRs:null, fatServ:null, cadeira:null, comissao:null}},
+ mes:{I:{clientes:284, atendimentos:524, servicos:971, extras:239, produtos:36, assinaturas:11, extrasMeta:381, produtosMeta:42, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        II:{clientes:168, atendimentos:299, servicos:533, extras:141, produtos:22, assinaturas:4, extrasMeta:221, produtosMeta:32, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        III:{clientes:88, atendimentos:181, servicos:279, extras:54, produtos:4, assinaturas:6, extrasMeta:103, produtosMeta:12, produtosRs:null, fatServ:null, cadeira:null, comissao:null},
+        rede:{clientes:540, atendimentos:1004, servicos:1783, extras:434, produtos:62, assinaturas:21, assinaturasTotal:48, extrasMeta:705, produtosMeta:86, produtosRs:null, fatServ:null, cadeira:null, comissao:null}}
 };
 /* Semana passada 07–12/12 — levantamento real de 13/12 (extras/produtos vs meta semanal;
    clientes/assinaturas só registrados para Murilo, Gabriel Nogueira e Rubilar) */
@@ -647,38 +602,9 @@ var PASSADA = {
   rubilar:{clientes:38, extras:16, extrasMeta:15, produtos:0, produtosMeta:2, assinaturas:1, novos:2},
   ozzy:{clientes:null, extras:0, extrasMeta:15, produtos:0, produtosMeta:1, assinaturas:null, novos:null}
 };
-var EXTRAS_META_MES = {murilo:174, samuel:107, simas:50, redy:50, gabriel:99,
-  juan:72, alexandre:50, rubilar:53, ozzy:50};
-/* Extras por barbeiro contados no Cash Barber (Relatórios > Profissional >
-   Comissões de serviços, mesmo critério dos levantamentos):
-   01–16/12 do relatório por barbeiro; 17/12 e semana 14–18/12 contados em
-   19/12 (conferência 01–18/12 reproduziu os totais das unidades I 214,
-   II 134, III 46; Gabriel Lima 0 em 17/12 e na semana).
-   17/12: I 15 · II 10 · III 7 · rede 32.
-   Semana 14–18/12: I 64 · II 43 · III 13 · rede 120.
-   Mês 01–18/12 por barbeiro = 01–16 + 17/12 + 18/12, total exato.
-   Reconciliação conferida direto no recorte 01–18/12: Murilo 106,
-   Samuel 63, Simas 38, Redy 7 (I 214); Gabriel Nogueira 79, Juan 46,
-   Alexandre 6, Gabriel Lima 3 separado (II 134); Rubilar 37, Ozzy 9
-   (III 46); rede 394. Simas/Juan/Ozzy tinham 1 extra a mais no
-   recorte 01–16 — corrigido aqui para a soma bater com as unidades. */
-var EXTRAS_ATE_16 = {murilo:85, samuel:50, simas:32, redy:7, gabriel:64,
-  juan:35, alexandre:3, rubilar:31, ozzy:3};
-var EXTRAS_17 = {murilo:10, samuel:4, simas:1, redy:0, gabriel:6,
-  juan:3, alexandre:1, rubilar:5, ozzy:2};
-var EXTRAS_SEMANA = {murilo:32, samuel:23, simas:8, redy:1, gabriel:22,
-  juan:16, alexandre:5, rubilar:7, ozzy:6};
 BARBERS.forEach(function(b){
-  b.mes.extrasMeta = EXTRAS_META_MES[b.id];
-  b.extrasAte16 = EXTRAS_ATE_16[b.id];
-  b.extras17 = EXTRAS_17[b.id];
-  b.mes.extras = b.extrasAte16 + b.extras17 + b.ontem.extras;
-  b.semana.extras = EXTRAS_SEMANA[b.id];
-  b.mes.produtosMeta = b.mes.prodMeta;
   var d = PASSADA[b.id];
-  b.semana.extrasMeta = d.extrasMeta;
-  b.semana.produtosMeta = d.produtosMeta;
-  b.passada = {clientes:d.clientes, servicos:null, extras:d.extras, extrasMeta:d.extrasMeta,
+  b.passada = {clientes:d.clientes, atendimentos:null, servicos:null, extras:d.extras, extrasMeta:d.extrasMeta,
     produtos:d.produtos, produtosMeta:d.produtosMeta, produtosRs:null,
     fatServ:null, cadeira:null, comissao:null, assinaturas:d.assinaturas, novos:d.novos};
 });
@@ -688,83 +614,191 @@ SUBTOTAL.passada = {
   III:{clientes:null,servicos:null,extras:16,extrasMeta:30,produtos:0,produtosMeta:3,produtosRs:null,fatServ:null,cadeira:null,comissao:null},
   rede:{clientes:null,servicos:null,extras:130,extrasMeta:200,produtos:20,produtosMeta:21,produtosRs:null,fatServ:null,cadeira:null,comissao:null}
 };
-["I","II","III"].forEach(function(u){
-  SUBTOTAL.mes[u].extrasMeta = UNITS[u].extrasMes.meta;
-  SUBTOTAL.mes[u].produtosMeta = UNITS[u].produtosMes.meta;
-});
-SUBTOTAL.mes.rede.extrasMeta = 705;
-SUBTOTAL.mes.rede.produtosMeta = 86;
-var PERIOD_LABEL = {ontem:"Ontem · 18/12", semana:"Semana em andamento · 14 a 18/12 fechado (19/12 ainda não fechado)", passada:"Semana passada · 07 a 12/12", mes:"Mês · 01 a 18/12"};
-/* Semáforo recalculado por período, só com os dados já carregados.
-   Mês = critério original (produtos/assinaturas/cadeira vs. meta).
-   Ontem = conversão de extras. Semana (em andamento) = produtos vs. meta semanal.
-   Semana passada = média de extras e produtos vs. meta semanal. */
+var PERIOD_LABEL = {ontem:"Sábado · 19/12", semana:"Semana fechada · 14–19/12", passada:"Semana passada · 07–12/12", mes:"Mês · 01–19/12"};
+var CARIMBO = "Dados do Cash Barber extraídos em 19/12/2026 às 18:46 — foto, não é ao vivo. Semana 14–19/12 fechada (comandas de sábado zeradas às 18:38).";
+
+/* ===== Fechamento da semana 14–19/12: fez × deixou, plano 21–26/12 (curta:
+   24/12 até 12h, 25/12 fechado) e estudo no Skills, por barbeiro ===== */
+var RECOMPRA_NAO = "Recompra devida dos clientes atendidos: não registrado (a fonte não cruza atendimento com recompra vencida).";
+var FECHAMENTO = {
+ murilo:{resumo:"Semana fechada 14–19/12: extras 43/40 (108%), produtos 7/3 (233%), 72 clientes distintos, 80 atendimentos, conversão de extras de 54%.",
+  fez:["Bateu extras e produtos na semana fechada.","Sábado forte: 11 extras em 14 atendimentos (79% de conversão)."],
+  deixou:["0 assinaturas vendidas na semana (3 no mês), mesmo com o maior volume da rede."],
+  foco:"Assinatura: manter extras e produtos e passar a vender o clube — todo cliente avulso ouve a conta do clube antes de pagar.",
+  acoes:["Manter extras ≥40 e produtos ≥3 mesmo na semana curta.","Todo cliente avulso ouve a conta do clube antes de pagar.","Segunda a quarta: revisar a agenda dos avulsos do dia e marcar quem abordar.","Como líder: acompanhar Redy e Simas diariamente."],
+  meta:"40 extras, 3 produtos e pelo menos 1 assinatura na semana curta de 21–26/12.",
+  acompanha:"Emanoel acompanha o Murilo; o Murilo acompanha Redy e Simas diariamente.",
+  estudo:{gapLabel:"foco: assinatura/recompra",
+   analise:"Ponto fraco: assinatura/recompra. Extras 43/40 (108%) e produtos 7/3 (233%) na semana fechada, mas 0 assinaturas vendidas na semana (3 no mês) com o maior volume da rede (80 atendimentos).",
+   aulas:[["Venda +","Estenda Relacionamento","segurar o cliente no relacionamento que vira assinatura e recompra"],
+          ["Podium Pro · Ao Vivo","Pós Venda","pós-venda pra trazer o cliente de volta e vender o clube"]],
+   tambem:["Não há aula de assinatura/clube no catálogo do Skills — é relacionamento e pós-venda que seguram o cliente no clube."]}},
+ samuel:{resumo:"Semana fechada 14–19/12: extras 33/30 (110%), produtos 3/3 (100%), 47 clientes distintos, 52 atendimentos, conversão de 63% (a melhor da rede na semana) e 2 assinaturas.",
+  fez:["Bateu as duas metas da semana.","Sábado: 10 extras em 11 atendimentos (91% de conversão)."],
+  deixou:["Produtos só no limite na semana (3/3) e 7/14 no mês (50%)."],
+  foco:"Produto como rotina, sem esperar o sábado — mantendo os extras.",
+  acoes:["Manter extras ≥30.","Pomada/balm no acabamento de toda barba.","Shampoo para quem fez hidratação ou luzes."],
+  meta:"30 extras e 3 produtos até quarta, na semana curta de 21–26/12.",
+  acompanha:"Murilo, líder da Unidade I, confere a contagem de produtos no fim de cada dia.",
+  estudo:{gapLabel:"foco: produtos",
+   analise:"Ponto fraco: produto. Na semana fechada bateu no limite (3/3, 100%) e no mês está em 7/14 (50%), mesmo com extras 33/30 (110%) e a melhor conversão da rede (63%).",
+   aulas:[["Venda +","Venda de Shampoo","venda de produto direto da cadeira, justamente o que ele menos vende"]],
+   tambem:[]}},
+ simas:{resumo:"Semana fechada 14–19/12: extras 12/15 (80%, faltaram 3), produtos 0/2, 30 clientes distintos, 33 atendimentos, conversão de 36%.",
+  fez:["Sábado reagiu: 4 extras em 9 atendimentos (44% de conversão), com 2 luzes."],
+  deixou:["Nenhum produto na semana (0/2); no mês, produtos 4/9 (44%).","Faltaram 3 extras para a meta da semana."],
+  foco:"Produto: é onde ele deixou de vender na semana fechada (0/2).",
+  acoes:["Apresentar 1 produto por cliente de barba (balm/pomada).","Shampoo pós-luzes/hidratação.","Sobrancelha oferecida em todo corte, para fechar os 3 extras que faltaram."],
+  meta:"15 extras e 2 produtos (1 até quarta) na semana curta de 21–26/12.",
+  acompanha:"Murilo, líder da Unidade I, acompanha diariamente.",
+  estudo:{gapLabel:"foco: produtos",
+   analise:"Ponto fraco: produto. Zero produto na semana fechada (0/2) e 4/9 no mês (44%), com extras 12/15 (80%).",
+   aulas:[["Venda +","Venda de Shampoo","venda de produto direto da cadeira, justamente o que ele menos vende"]],
+   tambem:[]}},
+ redy:{resumo:"Semana fechada 14–19/12: extras 1/15 (7%, faltaram 14), produtos 3/1 (300%), 20 clientes distintos, 24 atendimentos, conversão de 4% e 3 assinaturas (a melhor da semana).",
+  fez:["Vendeu assinatura e produto acima da meta: 3 assinaturas na semana.","No mês: 5 assinaturas e produtos 6/4 (150%)."],
+  deixou:["Extra praticamente zero na semana (1/15) e 7/50 no mês (14%).","Sábado: 0 extras em 4 atendimentos."],
+  foco:"Extra em todo atendimento — foco único da semana.",
+  acoes:["Sobrancelha ou depilação nariz/orelha oferecida em 100% dos cortes, com a frase combinada com o Murilo.","O líder confere a contagem de extras no fim de cada dia."],
+  meta:"Na semana curta: sair de 1 para pelo menos 8 extras e manter 1 produto (meta cheia de referência: 15 extras e 1 produto).",
+  acompanha:"Murilo, líder da Unidade I, confere a contagem no fim de cada dia.",
+  estudo:{gapLabel:"foco: extras",
+   analise:"Ponto fraco: extra. Só 1/15 na semana fechada (7%, faltaram 14) e 7/50 no mês (14%), mesmo vendendo assinatura e produto acima da meta.",
+   aulas:[["Venda +","Ofereça do jeito certo!","a oferta do extra no momento certo do atendimento, antes de fechar a comanda"],
+          ["Podium Pro · Ao Vivo","Hidratação - Venda e execução na prática","aula de Hidratação: prática de um extra que vende e executa bem na cadeira"]],
+   tambem:[]}},
+ gabriel:{resumo:"Semana fechada 14–19/12: extras 26/25 (104%), produtos 0/3, 51 clientes distintos, 56 atendimentos, conversão de 46% e 1 assinatura.",
+  fez:["Bateu extras puxando a Unidade II, que fez 53/55 extras (96% da meta)."],
+  deixou:["Nenhum produto na semana (0/3); no mês, produtos 7/14 (50%).","A Unidade II só fez 5/7 produtos, todos do Juan."],
+  foco:"Produto pelo exemplo: o líder vendendo produto primeiro.",
+  acoes:["1 produto no fechamento de cada atendimento de assinatura dele.","Segunda: revisar vitrine/estoque de produtos da unidade.","Como líder: acompanhar o Alexandre diariamente."],
+  meta:"25 extras e 3 produtos (1 até terça) na semana curta de 21–26/12.",
+  acompanha:"Emanoel acompanha o Gabriel; o Gabriel acompanha o Alexandre diariamente.",
+  estudo:{gapLabel:"foco: produtos",
+   analise:"Ponto fraco: produto. Zero produto na semana fechada (0/3) e 7/14 no mês (50%), mesmo batendo extras (26/25, 104%) e sendo o líder da unidade.",
+   aulas:[["Venda +","Venda de Shampoo","venda de produto direto da cadeira, justamente o que ele menos vende"]],
+   tambem:[]}},
+ juan:{resumo:"Semana fechada 14–19/12: extras 20/20 (100%), produtos 5/3 (167%), 35 clientes distintos, 43 atendimentos, conversão de 47%.",
+  fez:["Bateu as duas metas e carregou os produtos da Unidade II (5 de 5).","No mês, produtos 14/14 (100%)."],
+  deixou:["0 assinaturas na semana (1 no mês), com 35 clientes distintos atendidos."],
+  foco:"Assinatura para cliente avulso recorrente, mantendo extras e produtos.",
+  acoes:["Manter 20 extras e 3 produtos.","Cliente avulso recorrente ouve a proposta da assinatura antes de pagar."],
+  meta:"20 extras, 3 produtos e pelo menos 1 assinatura na semana curta de 21–26/12.",
+  acompanha:"Gabriel Nogueira, líder da Unidade II, acompanha.",
+  estudo:{gapLabel:"foco: assinatura/recompra",
+   analise:"Ponto fraco: assinatura/recompra. Extras 20/20 (100%) e produtos 5/3 (167%) na semana fechada, mas 0 assinaturas na semana (1 no mês) com 35 clientes distintos atendidos.",
+   aulas:[["Skills","Como gerar relacionamento","relacionamento que transforma cliente avulso recorrente em assinante"],
+          ["Podium Pro · Ao Vivo","Pós Venda","pós-venda pra trazer o cliente de volta e vender o clube"]],
+   tambem:["Não há aula de assinatura/clube no catálogo do Skills — é relacionamento e pós-venda que seguram o cliente no clube."]}},
+ alexandre:{resumo:"Semana fechada 14–19/12: extras 7/10 (70%, faltaram 3), produtos 0/1, só 10 clientes distintos e 12 atendimentos, conversão de 58%.",
+  fez:["Quando atende, converte extra: 58% de conversão na semana e 2 extras em 3 atendimentos no sábado (67%). O problema não é a oferta, é volume."],
+  deixou:["Agenda vazia: só 10 clientes distintos na semana; no mês, 18 clientes distintos, extras 8/50 (16%) e produtos 1/4 (25%)."],
+  foco:"Agenda/volume: encher a cadeira mantendo a conversão de extras.",
+  acoes:["Segunda: o líder revisa a agenda dele e distribui os encaixes.","Todo cliente sem clube ouve a proposta da assinatura.","Oferta de extra em 100% dos atendimentos, para manter a conversão com mais volume."],
+  meta:"Na semana curta: pelo menos 15 atendimentos, 10 extras e 1 produto.",
+  acompanha:"Gabriel Nogueira, líder da Unidade II, acompanha diariamente.",
+  estudo:{gapLabel:"foco: agenda/volume",
+   analise:"Ponto fraco: agenda/volume. Só 10 clientes distintos e 12 atendimentos na semana fechada (mês: 18 clientes distintos, extras 8/50 = 16%), mesmo convertendo 58% dos atendimentos em extra.",
+   aulas:[["Podium Pro","Encantamento de clientes","transformar quem senta na cadeira em cliente que volta e indica — agenda"],
+          ["Venda +","Ofereça do jeito certo!","manter a oferta de extra em 100% dos atendimentos com o volume maior"]],
+   tambem:[]}},
+ rubilar:{resumo:"Semana fechada 14–19/12: extras 13/15 (87%, faltaram 2), produtos 2/2 (100%), 33 clientes distintos, 36 atendimentos, conversão de 36% e 2 assinaturas.",
+  fez:["Bateu produtos — os únicos da Unidade III na semana (2 de 2).","Sábado forte: 6 extras em 9 atendimentos (67% de conversão)."],
+  deixou:["Faltaram 2 extras para a meta.","Conversão da semana (36%) bem abaixo da do sábado (67%): perdeu extra de segunda a sexta."],
+  foco:"Extra de segunda a quarta, sem depender do sábado.",
+  acoes:["Sobrancelha/bigode oferecidos em todo corte de segunda a quarta.","Manter produto no pós-barba."],
+  meta:"15 extras (10 até quarta) e 2 produtos na semana curta de 21–26/12.",
+  acompanha:"Emanoel acompanha direto (a Unidade III ainda não tem líder).",
+  estudo:{gapLabel:"foco: extras",
+   analise:"Ponto fraco: extra durante a semana. Extras 13/15 (87%, faltaram 2) com conversão de 36%, bem abaixo dos 67% do sábado — perdeu extra de segunda a sexta.",
+   aulas:[["Venda +","Pesquise o Cliente","descobrir a necessidade antes de oferecer — sobrancelha, bigode, depilação"],
+          ["Venda +","Neutralize Objeções","responder o “hoje não” sem forçar e sem desistir na primeira"]],
+   tambem:[]}},
+ ozzy:{resumo:"Semana fechada 14–19/12: extras 8/15 (53%, faltaram 7), produtos 0/1, 19 clientes distintos, 23 atendimentos, conversão de 35% e 1 assinatura.",
+  fez:["Sábado: 2 extras em 4 atendimentos (50% de conversão)."],
+  deixou:["Nenhum produto na semana (0/1) e 0/4 no mês inteiro.","Extras 11/50 no mês (22%)."],
+  foco:"Primeiro produto da semana e extra em todo corte.",
+  acoes:["Primeiro produto da semana até quarta: balm/pomada apresentado a todo cliente de barba.","Sobrancelha/bigode oferecidos em todo corte."],
+  meta:"Na semana curta: pelo menos 10 extras e 1 produto (meta cheia de referência: 15 extras e 1 produto).",
+  acompanha:"Emanoel acompanha diariamente (a Unidade III ainda não tem líder).",
+  estudo:{gapLabel:"foco: extras e produtos",
+   analise:"Ponto fraco: extra e produto. Extras 8/15 na semana fechada (53%, faltaram 7; mês 11/50 = 22%) e nenhum produto na semana nem no mês (0/4).",
+   aulas:[["Venda +","Ofereça do jeito certo!","a oferta do extra no momento certo do atendimento, antes de fechar a comanda"],
+          ["Venda +","Venda de Shampoo","venda de produto direto da cadeira, justamente o que ele menos vende"]],
+   tambem:[]}}
+};
+
 function statusLabelFor(st){
   return st === "g" ? "Verde · bom" : st === "y" ? "Amarelo · atenção" : "Vermelho · pouca conversão";
 }
+/* Semáforo da semana fechada 14–19/12 (critério: extras e produtos vs meta
+   semanal) vem do fechamento; sábado = conversão de extras do dia;
+   semana passada = média de extras e produtos vs meta semanal;
+   mês = média de extras e produtos vs meta do mês. */
 function barberStatus(b){
   var p = state.period, s = b[p];
-  if(p === "mes") return {status:b.status, label:b.statusLabel, why:b.why};
+  if(p === "semana") return {status:b.status, label:b.statusLabel, why:b.why};
   if(p === "ontem"){
-    var conv = s.clientes ? pctOf(s.extras, s.clientes) : 0;
+    var conv = s.atendimentos ? pctOf(s.extras, s.atendimentos) : 0;
     var st = conv >= 50 ? "g" : conv >= 30 ? "y" : "r";
     var note = "";
-    if(s.clientes < 5 && st === "g"){ st = "y"; note = " Amostra pequena (" + s.clientes + " clientes), por isso não fica verde só por ontem."; }
+    if(s.atendimentos < 5 && st === "g"){ st = "y"; note = " Amostra pequena (" + s.atendimentos + " atendimentos), por isso não fica verde só pelo sábado."; }
     return {status:st, label:statusLabelFor(st),
-      why:"Ontem: " + conv + "% de conversão de extras (" + s.extras + " extras em " + s.clientes + " clientes) e " + s.produtos + " produto(s)." + note};
-  }
-  if(p === "semana"){
-    var meta = b.passada.produtosMeta, pct = meta ? pctOf(s.produtos, meta) : 0;
-    var st2 = pct >= 90 ? "g" : pct >= 40 ? "y" : "r";
-    return {status:st2, label:statusLabelFor(st2),
-      why:"Semana em andamento até 18/12 fechado (19/12 ainda não fechado): " + s.extras + " extras (" + pctOf(s.extras, s.extrasMeta) + "% da meta semanal de " + s.extrasMeta + ") e " + s.produtos + " de " + meta + " produtos da meta semanal (" + pct + "%)."};
+      why:"Sábado 19/12: " + conv + "% de conversão de extras (" + s.extras + " extras em " + s.atendimentos
+        + " atendimentos), " + s.produtos + " produto(s) e " + s.assinaturas + " assinatura(s)." + note};
   }
   var ep = pctOf(s.extras, s.extrasMeta), pp = pctOf(s.produtos, s.produtosMeta);
   var avg = Math.round((Math.min(ep,100) + Math.min(pp,100)) / 2);
   var st3 = avg >= 85 ? "g" : avg >= 40 ? "y" : "r";
+  var onde = p === "mes" ? "Mês 01–19/12" : "Semana passada 07–12/12";
+  var metaLbl = p === "mes" ? "meta do mês" : "meta semanal";
   return {status:st3, label:statusLabelFor(st3),
-    why:"Semana passada: extras " + s.extras + " de " + s.extrasMeta + " (" + ep + "% da meta) e produtos " + s.produtos + " de " + s.produtosMeta + " (" + pp + "% da meta)."};
+    why:onde + ": extras " + s.extras + " de " + s.extrasMeta + " (" + ep + "% da " + metaLbl
+      + ") e produtos " + s.produtos + " de " + s.produtosMeta + " (" + pp + "% da " + metaLbl + ")."};
 }
+var UNIT_SEMANA_STATUS = {
+  I:{status:"y", label:"Amarelo · atenção",
+     why:"Semana fechada 14–19/12: extras 89/100 (89%) e produtos 13/9 (144%) — puxada para baixo pelo Redy (extras 1/15)."},
+  II:{status:"y", label:"Amarelo · atenção",
+     why:"Semana fechada 14–19/12: extras 53/55 (96%) e produtos 5/7 (71%) — produto concentrado no Juan (5 de 5)."},
+  III:{status:"r", label:"Vermelho · gargalo",
+     why:"Semana fechada 14–19/12: extras 21/30 (70%) e produtos 2/3 (67%) — menor volume da rede e Pace de dezembro em 49,1% (foto das 07:00)."}
+};
 function unitStatus(u){
   var unit = UNITS[u], p = state.period, s = SUBTOTAL[p][u];
+  if(p === "semana") return UNIT_SEMANA_STATUS[u];
   if(p === "mes") return {status:unit.status, label:unit.statusLabel, why:unit.why};
   if(p === "ontem"){
-    var conv = pctOf(s.extras, s.clientes);
+    var conv = pctOf(s.extras, s.atendimentos);
     var st = conv >= 50 ? "g" : conv >= 40 ? "y" : "r";
     var note = "";
-    if(s.produtos === 0 && st === "g"){ st = "y"; note = " Sem nenhum produto ontem, por isso não fica verde."; }
+    if(s.produtos === 0 && st === "g"){ st = "y"; note = " Sem nenhum produto no sábado, por isso não fica verde."; }
     return {status:st, label:statusLabelFor(st),
-      why:"Ontem: " + conv + "% de conversão de extras (" + s.extras + " extras em " + s.clientes + " clientes) e " + s.produtos + " produto(s)." + note};
-  }
-  if(p === "semana"){
-    var meta = SUBTOTAL.passada[u].produtosMeta, pct = pctOf(s.produtos, meta);
-    var st2 = pct >= 90 ? "g" : pct >= 40 ? "y" : "r";
-    return {status:st2, label:statusLabelFor(st2),
-      why:"Semana em andamento até 18/12 fechado (19/12 ainda não fechado): " + s.extras + " extras e " + s.produtos + " de " + meta + " produtos da meta semanal (" + pct + "%)."};
+      why:"Sábado 19/12: " + conv + "% de conversão de extras (" + s.extras + " extras em " + s.atendimentos
+        + " atendimentos) e " + s.produtos + " produto(s)." + note};
   }
   var ep = pctOf(s.extras, s.extrasMeta), pp = pctOf(s.produtos, s.produtosMeta);
   var avg = Math.round((Math.min(ep,100) + Math.min(pp,100)) / 2);
   var st3 = avg >= 85 ? "g" : avg >= 40 ? "y" : "r";
   return {status:st3, label:statusLabelFor(st3),
-    why:"Semana passada: extras " + s.extras + " de " + s.extrasMeta + " (" + ep + "% da meta) e produtos " + s.produtos + " de " + s.produtosMeta + " (" + pp + "% da meta)."};
+    why:"Semana passada 07–12/12: extras " + s.extras + " de " + s.extrasMeta + " (" + ep
+      + "% da meta semanal) e produtos " + s.produtos + " de " + s.produtosMeta + " (" + pp + "% da meta semanal)."};
 }
-
 
 /* ================= helpers ================= */
 function brl(v){ return "R$ " + v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function brl0(v){ return "R$ " + Math.round(v).toLocaleString("pt-BR"); }
 function pctOf(n,d){ return d ? Math.round(n/d*100) : 0; }
-function deCada10(pct){ return Math.round(pct/10); }
 function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-/* extras do mês por barbeiro, total exato 01–18/12: 01–16 + 17/12 + 18/12 */
+/* extras do mês por barbeiro, total exato 01–19/12 */
 function extrasMes(b){ return b.mes.extras; }
 function extrasMesFrase(b){
-  return b.mes.extras + " extras em 01–18/12 (" + b.extrasAte16
-    + " de 01–16/12 + " + b.extras17 + " em 17/12 + " + b.ontem.extras
-    + " em 18/12) · meta do mês dele: " + b.mes.extrasMeta
+  return b.mes.extras + " extras em 01–19/12 · meta do mês dele: " + b.mes.extrasMeta
     + " (" + pctOf(b.mes.extras, b.mes.extrasMeta) + "% da meta)";
 }
-
+function convExtras(s){
+  return (s.atendimentos && s.extras != null) ? pctOf(s.extras, s.atendimentos) : null;
+}
 /* ================= acesso ================= */
 var USERS = {
   "2016":{nome:"Emanoel", papel:"Visão completa · 3 unidades", tabs:["geral","I","II","III"]},
@@ -772,13 +806,13 @@ var USERS = {
   "2222":{nome:"Gabriel Nogueira", papel:"Líder · Unidade II", tabs:["II"]}
 };
 var TAB_LABEL = {geral:"Visão Geral", I:"Unidade I", II:"Unidade II", III:"Unidade III"};
-var state = {user:null, tab:null, period:"mes", barber:"todos", noData:null, showDates:false, showBarberDates:false};
-/* períodos já carregados do Cash Barber (extração 19/12/2026 07:00) */
+var state = {user:null, tab:null, period:"semana", barber:"todos", noData:null, showDates:false, showBarberDates:false};
+/* períodos já carregados do Cash Barber (fechamento 19/12/2026 18:46) */
 var PERIOD_RANGES = {
-  ontem:{from:"2026-12-18", to:"2026-12-18"},
-  semana:{from:"2026-12-14", to:"2026-12-18"},
+  ontem:{from:"2026-12-19", to:"2026-12-19"},
+  semana:{from:"2026-12-14", to:"2026-12-19"},
   passada:{from:"2026-12-07", to:"2026-12-12"},
-  mes:{from:"2026-12-01", to:"2026-12-18"}
+  mes:{from:"2026-12-01", to:"2026-12-19"}
 };
 function fmtDate(iso){
   if(!iso) return "";
@@ -830,7 +864,7 @@ document.getElementById("keypad").addEventListener("click", function(e){
   }
 });
 function enter(u){
-  state.user = u; state.tab = u.tabs[0]; state.period = "mes";
+  state.user = u; state.tab = u.tabs[0]; state.period = "semana";
   state.barber = "todos"; state.noData = null; state.showDates = false; state.showBarberDates = false;
   document.getElementById("pinScreen").style.display = "none";
   document.getElementById("app").style.display = "block";
@@ -914,51 +948,66 @@ function kpi(k, v, d, hero, barPct, barCls){
 }
 function periodKpis(s, escopo){
   var extrasHtml, extrasFrase;
+  var conv = convExtras(s);
   if(s.extras == null){
     extrasHtml = "—";
     extrasFrase = "Extras não registrados neste período.";
-  } else if(s.clientes){
-    var ep = pctOf(s.extras, s.clientes);
-    extrasHtml = s.extras + ' <small>' + ep + '%</small>';
-    extrasFrase = ep + "% de conversão — de cada 10 clientes, " + deCada10(ep) + " levaram um extra."
+  } else if(conv != null){
+    extrasHtml = s.extras + ' <small>' + conv + '%</small>';
+    extrasFrase = conv + "% de conversão de extras (" + s.extras + " extras em " + s.atendimentos + " atendimentos)."
       + (s.extrasMeta ? " " + (state.period === "mes" ? "Meta do mês" : "Meta semanal somada") + ": "
           + s.extras + " de " + s.extrasMeta
-          + " extras (" + pctOf(s.extras, s.extrasMeta) + "% da meta)." : "")
-      + (state.period === "semana" ? " Semana em andamento até 18/12 fechado (19/12 ainda não fechado)." : "");
+          + " extras (" + pctOf(s.extras, s.extrasMeta) + "% da meta"
+          + (s.extras < s.extrasMeta ? ", faltaram " + (s.extrasMeta - s.extras) : ", meta batida") + ")." : "");
   } else {
     var em = s.extrasMeta ? pctOf(s.extras, s.extrasMeta) : null;
     extrasHtml = s.extras + (em != null ? ' <small>' + em + '% da meta</small>' : '');
     extrasFrase = s.extrasMeta
-      ? "Meta semanal somada: " + s.extras + " de " + s.extrasMeta + " extras (" + em + "%)."
+      ? "Meta semanal somada: " + s.extras + " de " + s.extrasMeta + " extras (" + em + "% da meta"
+        + (s.extras < s.extrasMeta ? ", faltaram " + (s.extrasMeta - s.extras) : ", meta batida") + ")."
       : "Extras vendidos no período.";
   }
   var prodHtml, prodFrase;
-  if(s.clientes){
-    var pp = s.produtos/s.clientes*100;
-    var ppTxt = pp.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
-    prodHtml = s.produtos + ' <small>' + ppTxt + '%</small>';
-    prodFrase = ppTxt + "% dos clientes levaram produto" + (s.produtosRs != null ? " · " + brl(s.produtosRs) + " em produtos." : ".");
-  } else if(s.produtosMeta){
+  if(s.produtosMeta){
     var pm = pctOf(s.produtos, s.produtosMeta);
     prodHtml = s.produtos + ' <small>' + pm + '% da meta</small>';
-    prodFrase = "Meta semanal somada: " + s.produtos + " de " + s.produtosMeta + " produtos (" + pm + "%).";
+    prodFrase = (state.period === "mes" ? "Meta do mês" : "Meta semanal somada") + ": " + s.produtos
+      + " de " + s.produtosMeta + " produtos (" + pm + "% da meta"
+      + (s.produtos < s.produtosMeta ? ", faltaram " + (s.produtosMeta - s.produtos) : ", meta batida")
+      + "). Só categoria PRODUTOS, fora bebidas.";
   } else {
-    prodHtml = s.produtos; prodFrase = "Produtos vendidos no período.";
+    prodHtml = s.produtos;
+    prodFrase = "Produtos vendidos no período (só categoria PRODUTOS, fora bebidas).";
   }
   var clientesHtml = s.clientes != null ? s.clientes : "—";
   var clientesFrase = s.servicos != null
-    ? s.servicos + " serviços no período (contados um a um: corte + barba + sobrancelha = 3)."
-    : "Clientes/serviços não foram registrados para todos nessa semana — só extras e produtos vs. meta.";
+    ? s.atendimentos + " atendimentos/comandas · " + s.servicos
+      + " serviços contados unitariamente (cabelo + barba + sobrancelha = 3). Clientes distintos e atendimentos são números separados."
+    : "Clientes/atendimentos/serviços não foram registrados para todos nessa semana — só extras e produtos vs. meta.";
   var cadeiraHtml = s.cadeira != null ? brl0(s.cadeira) : "—";
   var cadeiraFrase = s.cadeira != null
     ? "Serviços " + brl(s.fatServ) + " · comissão de serviços " + brl(s.comissao) + " (prévia — nada oficial)."
-    : "Faturamento dessa semana não ficou registrado no levantamento de 13/12.";
+    : (state.period === "passada"
+        ? "Cadeira/comissão não registrados no levantamento da semana passada."
+        : "Cadeira/comissão: não registrado neste fechamento.");
+  var assinNote = "";
+  if(s.assinaturas != null){
+    assinNote = '<p class="note" style="margin:-4px 2px 14px"><b>Assinaturas vendidas pelos barbeiros neste período: '
+      + s.assinaturas + '</b>'
+      + (s.assinaturasTotal != null
+          ? ' · total do período: ' + s.assinaturasTotal
+            + (state.period === "semana" ? ' (9 dos barbeiros + Indicação 2, Outros 7, Site 1)'
+               : state.period === "ontem" ? ' (Samuel 1, Redy 1, Outros 2)'
+               : ' (21 dos barbeiros + Outros 18, Indicação 4, App 2, Não identificado 1, Recepção 1, Site 1)')
+          : '')
+      + '.</p>';
+  }
   return '<div class="grid">'
     + kpi("Extras vendidos", extrasHtml, extrasFrase)
-    + kpi("Clientes atendidos", clientesHtml, clientesFrase)
+    + kpi("Clientes distintos", clientesHtml, clientesFrase)
     + kpi("Produtos vendidos", prodHtml, prodFrase)
     + kpi("Faturamento de cadeira", cadeiraHtml, cadeiraFrase)
-    + '</div>';
+    + '</div>' + assinNote;
 }
 function planHtml(plan, titulo){
   var acoes = plan.acoes.map(function(a){ return "<li>"+esc(a)+"</li>"; }).join("");
@@ -977,62 +1026,68 @@ function togglePlan(btn){
 window.togglePlan = togglePlan;
 
 
-/* ===== Fez x Deixou de fazer + insight pro líder (só números carregados) =====
-   "Deixou de vender" aqui é conta direta dos dados: clientes sem extra,
-   clientes sem produto e falta pra meta. Recompra devida dos clientes que
-   ele atendeu NÃO entra: o painel não cruza atendimento com recompra. */
+/* ===== Fez x Deixou de fazer + insight pro líder (só números do fechamento) =====
+   Na semana fechada valem os textos do fechamento por barbeiro. Recompra
+   devida: não registrado — a fonte não cruza atendimento com recompra
+   vencida, então nenhum número/estimativa de recompra por barbeiro. */
 function fezDeixou(b){
   var p = state.period, s = b[p], fez = [], deixou = [];
-  if(s.clientes != null) fez.push("<b>"+s.clientes+" clientes</b> atendidos"
-    + (s.servicos != null ? " · "+s.servicos+" serviços" : ""));
-  if(p === "mes"){
-    fez.push("<b>" + extrasMesFrase(b) + "</b>");
-  } else if(s.extras != null){
-    fez.push("<b>"+s.extras+" extras</b> vendidos"
-      + (s.clientes ? " ("+pctOf(s.extras,s.clientes)+"% dos clientes)" : "")
-      + (s.extrasMeta ? " · meta "+s.extrasMeta : "")
-      + (p === "semana" ? " · semana em andamento até 18/12 fechado (19/12 ainda não fechado)" : ""));
+  if(p === "semana"){
+    var f = FECHAMENTO[b.id];
+    fez = f.fez.slice();
+    fez.push("<b>" + s.clientes + " clientes distintos</b> · <b>" + s.atendimentos
+      + " atendimentos</b> · " + s.servicos + " serviços · extras <b>" + s.extras + "/" + s.extrasMeta
+      + "</b> (" + pctOf(s.extras, s.extrasMeta) + "% da meta, conversão de " + convExtras(s)
+      + "%) · produtos <b>" + s.produtos + "/" + s.produtosMeta + "</b> ("
+      + pctOf(s.produtos, s.produtosMeta) + "% da meta) · <b>" + s.assinaturas + " assinatura(s)</b>");
+    fez.push("Extras da semana: " + s.extrasDetalhe + ".");
+    fez.push("Produtos da semana: " + s.produtosDetalhe + ".");
+    deixou = f.deixou.slice();
+    deixou.push("<b>" + RECOMPRA_NAO + "</b>");
+    return {fez:fez, deixou:deixou};
   }
+  if(s.clientes != null) fez.push("<b>"+s.clientes+" clientes distintos</b>"
+    + (s.atendimentos != null ? " · <b>"+s.atendimentos+" atendimentos</b>" : "")
+    + (s.servicos != null ? " · "+s.servicos+" serviços" : ""));
+  if(s.extras != null) fez.push("<b>"+s.extras+" extras</b> vendidos"
+    + (convExtras(s) != null ? " (conversão de "+convExtras(s)+"% dos atendimentos)" : "")
+    + (s.extrasMeta ? " · meta "+s.extrasMeta+" ("+pctOf(s.extras,s.extrasMeta)+"% da meta"
+        + (s.extras >= s.extrasMeta ? ", meta batida" : "") + ")" : ""));
   fez.push("<b>"+s.produtos+" produto(s)</b> vendido(s)"
-    + ((s.produtosMeta||s.prodMeta) ? " · meta "+(s.produtosMeta||s.prodMeta) : ""));
-  if(s.cadeira != null) fez.push("Cadeira <b>"+brl(s.cadeira)+"</b>");
-  if(p === "mes" && s.assinaturas != null) fez.push("<b>"+s.assinaturas+" assinatura(s)</b> vendida(s) no mês");
-  if(p === "passada" && s.assinaturas != null) fez.push("<b>"+s.assinaturas+" assinatura(s)</b> na semana");
-
-  if(s.clientes != null && s.extras != null && s.clientes > s.extras)
-    deixou.push("<b>Oportunidade estimada de extra: diferença de "+(s.clientes-s.extras)+"</b> entre clientes atendidos e extras vendidos — premissa de 1 extra por cliente; o painel não mostra quantos clientes distintos compraram");
-  if(s.clientes != null && s.produtos != null && s.clientes > s.produtos)
-    deixou.push("<b>Oportunidade estimada de produto: diferença de "+(s.clientes-s.produtos)+"</b> entre clientes atendidos e produtos vendidos — premissa de 1 produto por cliente; o painel não mostra quantos clientes distintos compraram");
+    + (s.produtosMeta ? " · meta "+s.produtosMeta+" ("+pctOf(s.produtos,s.produtosMeta)+"% da meta"
+        + (s.produtos >= s.produtosMeta ? ", meta batida" : "") + ")" : ""));
+  if(s.assinaturas != null) fez.push("<b>"+s.assinaturas+" assinatura(s)</b> vendida(s) no período");
   if(s.extrasMeta && s.extras != null && s.extras < s.extrasMeta)
-    deixou.push("Faltam <b>"+(s.extrasMeta-s.extras)+" extras</b> pra meta do período");
-  var pm = s.produtosMeta || s.prodMeta;
-  if(pm && s.produtos < pm)
-    deixou.push("Faltam <b>"+(pm-s.produtos)+" produtos</b> pra meta do período");
+    deixou.push("Faltaram <b>"+(s.extrasMeta-s.extras)+" extras</b> para a meta do período ("+s.extras+"/"+s.extrasMeta+")");
+  if(s.produtosMeta && s.produtos < s.produtosMeta)
+    deixou.push("Faltaram <b>"+(s.produtosMeta-s.produtos)+" produtos</b> para a meta do período ("+s.produtos+"/"+s.produtosMeta+")");
   if(s.produtos === 0)
-    deixou.push("<b>Zero produto</b> no período inteiro");
-  if(b.agenda.pct < 30)
-    deixou.push("Agenda de hoje quase vazia: <b>"+b.agenda.n+" clientes · "+b.agenda.pct+"%</b> de ocupação");
-  deixou.push("<b>Recompra dos clientes dele:</b> o painel não cruza quem atendeu com a recompra devida — esse número por barbeiro ainda não existe (na rede são 453 vencidas)");
-  if(!deixou.length) deixou.push("Nada relevante ficou pra trás neste período");
+    deixou.push("<b>Nenhum produto</b> no período inteiro");
+  if(s.assinaturas === 0)
+    deixou.push("<b>Nenhuma assinatura</b> vendida no período");
+  deixou.push("<b>" + RECOMPRA_NAO + "</b>");
   return {fez:fez, deixou:deixou};
 }
 function insightFor(b){
   var p = state.period, s = b[p], out = [];
-  var conv = (s.clientes && s.extras != null) ? pctOf(s.extras, s.clientes) : null;
-  if(conv != null && conv < 30 && s.clientes >= 5)
-    out.push("Cobrar oferta em todo atendimento: só "+conv+"% dos clientes levaram extra ("+s.extras+" de "+s.clientes+"). Pergunta simples no acabamento — sobrancelha, depilação ou hidratação — antes de fechar a comanda.");
+  if(p === "semana"){
+    var f = FECHAMENTO[b.id];
+    out.push("Foco da semana curta de 21–26/12 (24/12 até 12h, 25/12 fechado): " + f.foco);
+    out.push("Meta: " + f.meta);
+    out.push("Quem acompanha: " + f.acompanha);
+    return out;
+  }
+  var conv = convExtras(s);
+  if(conv != null && conv < 30 && s.atendimentos >= 5)
+    out.push("Cobrar oferta em todo atendimento: só "+conv+"% de conversão de extras ("+s.extras+" extras em "+s.atendimentos+" atendimentos). Pergunta simples no acabamento — sobrancelha, depilação ou hidratação — antes de fechar a comanda.");
   else if(conv != null && conv >= 60)
     out.push("Reconhecer na frente da equipe: "+conv+"% de conversão de extras é referência pra unidade. Pedir pra ele mostrar como oferece.");
   if(s.produtos === 0)
     out.push("Produto zerado no período: apresentar 1 produto por cliente de barba (balm/pomada no pós-barba) e conferir se a vitrine/estoque da cadeira dele está abastecido.");
-  else if((s.produtosMeta||s.prodMeta) && pctOf(s.produtos,(s.produtosMeta||s.prodMeta)) < 50)
-    out.push("Produto abaixo da metade da meta ("+s.produtos+" de "+(s.produtosMeta||s.prodMeta)+"): amarrar a indicação ao serviço que ele já vende bem, não oferecer solto no caixa.");
-  if(b.agenda.pct < 30)
-    out.push("Agenda de hoje com "+b.agenda.pct+"% de ocupação: puxar clientes de recompra vencida da unidade pra cadeira dele e distribuir encaixes pra ele primeiro.");
+  else if(s.produtosMeta && pctOf(s.produtos,s.produtosMeta) < 50)
+    out.push("Produto abaixo da metade da meta ("+s.produtos+" de "+s.produtosMeta+"): amarrar a indicação ao serviço que ele já vende bem, não oferecer solto no caixa.");
   if(p === "passada" && s.extrasMeta && s.extras < s.extrasMeta)
-    out.push("Na semana fechada faltaram "+(s.extrasMeta-s.extras)+" extras pra meta ("+s.extras+" de "+s.extrasMeta+"): combinar um número por dia pra próxima semana e conferir no fechamento, não só no sábado.");
-  if(p === "mes" && s.assinaturas >= 4)
-    out.push("Ele vende assinatura bem ("+s.assinaturas+" no mês): usar esse discurso com cliente avulso e deixar ele puxar os outros nisso.");
+    out.push("Na semana passada faltaram "+(s.extrasMeta-s.extras)+" extras pra meta ("+s.extras+" de "+s.extrasMeta+"). Na semana fechada 14–19/12 ele fez "+b.semana.extras+" de "+b.semana.extrasMeta+" — o plano atual está no card da semana fechada.");
   if(!out.length)
     out.push("Manter o ritmo e puxar a unidade pelo exemplo — sem correção pontual neste período.");
   return out.slice(0,3);
@@ -1085,79 +1140,62 @@ function skillsLines(b){
   return lines;
 }
 function barberSummaryText(b){
-  var p = state.period, s = b[p], bs = barberStatus(b);
+  var p = state.period, s = b[p], bs = barberStatus(b), f = FECHAMENTO[b.id];
   var metaLbl = p === "mes" ? "da meta do mês" : "da meta da semana";
   var resumo = ["Status: " + bs.label];
-  if(s.clientes != null) resumo.push("Clientes: " + s.clientes
+  if(p === "semana") resumo.push(f.resumo);
+  if(s.clientes != null) resumo.push("Clientes distintos: " + s.clientes
+    + (s.atendimentos != null ? " · Atendimentos: " + s.atendimentos : "")
     + (s.servicos != null ? " · Serviços: " + s.servicos : ""));
   if(s.extras != null) resumo.push("Extras: " + s.extras
     + (s.extrasMeta ? " de " + s.extrasMeta + " " + metaLbl
-        + " (" + pctOf(s.extras, s.extrasMeta) + "%)" : "")
-    + (s.clientes ? " · " + pctOf(s.extras, s.clientes) + "% dos clientes" : ""));
+        + " (" + pctOf(s.extras, s.extrasMeta) + "% da meta"
+        + (s.extras < s.extrasMeta ? ", faltaram " + (s.extrasMeta - s.extras) : ", meta batida") + ")" : "")
+    + (convExtras(s) != null ? " · conversão de " + convExtras(s) + "% dos atendimentos" : ""));
   resumo.push("Produtos: " + s.produtos
-    + ((s.produtosMeta || s.prodMeta) ? " de " + (s.produtosMeta || s.prodMeta)
-        + " " + metaLbl + " (" + pctOf(s.produtos, s.produtosMeta || s.prodMeta) + "%)" : ""));
-  if(s.cadeira != null) resumo.push("Cadeira: " + brl(s.cadeira)
-    + (p === "mes" ? " (" + s.bronzePct + "% da meta Bronze)" : ""));
-  if(p === "mes" && s.assinaturas != null)
-    resumo.push("Assinaturas vendidas: " + s.assinaturas);
+    + (s.produtosMeta ? " de " + s.produtosMeta + " " + metaLbl
+        + " (" + pctOf(s.produtos, s.produtosMeta) + "% da meta"
+        + (s.produtos < s.produtosMeta ? ", faltaram " + (s.produtosMeta - s.produtos) : ", meta batida") + ")" : ""));
+  if(s.assinaturas != null) resumo.push("Assinaturas vendidas: " + s.assinaturas);
+  resumo.push("Cadeira/comissão: não registrado neste fechamento.");
 
-  var fez = [];
-  if(s.clientes != null) fez.push("Atendeu " + s.clientes + " clientes"
-    + (s.servicos != null ? " e fez " + s.servicos + " serviços" : ""));
-  if(p === "mes") fez.push("Extras do mês: " + extrasMesFrase(b));
-  else if(s.extras != null) fez.push("Vendeu " + s.extras + " extras"
-    + (s.clientes ? " — de cada 10 clientes, "
-        + deCada10(pctOf(s.extras, s.clientes)) + " levaram um extra" : ""));
-  if(s.produtos > 0) fez.push("Vendeu " + s.produtos + " produto(s)"
-    + (s.produtosRs != null ? " (" + brl(s.produtosRs) + ")" : ""));
-  if(p === "mes" && s.assinaturas != null) fez.push("Vendeu " + s.assinaturas
-    + " assinatura(s) — " + s.assinConv.toLocaleString("pt-BR",{minimumFractionDigits:1})
-    + "% dos clientes dele assinaram");
-  if(p === "passada" && s.assinaturas != null)
-    fez.push("Vendeu " + s.assinaturas + " assinatura(s) na semana");
-  if(b.agenda.pct >= 80) fez.push("Agenda de hoje cheia: " + b.agenda.n
-    + " clientes · " + b.agenda.pct + "% de ocupação");
-  if(!fez.length) fez.push("Nada registrado neste período");
-
-  var deixou = [];
-  if(s.clientes != null && s.extras != null && s.clientes > s.extras)
-    deixou.push("Extra: diferença de " + (s.clientes - s.extras)
-      + " entre clientes e extras vendidos (estimativa, 1 extra por cliente)");
-  if(s.clientes != null && s.produtos != null && s.clientes > s.produtos)
-    deixou.push("Produto: diferença de " + (s.clientes - s.produtos)
-      + " entre clientes e produtos vendidos (estimativa, 1 produto por cliente)");
-  if(s.extrasMeta && s.extras != null && s.extras < s.extrasMeta)
-    deixou.push("Faltam " + (s.extrasMeta - s.extras) + " extras pra meta do período");
-  var pm = s.produtosMeta || s.prodMeta;
-  if(pm && s.produtos < pm)
-    deixou.push("Faltam " + (pm - s.produtos) + " produtos pra meta do período");
-  if(s.produtos === 0) deixou.push("Zero produto no período inteiro");
-  if(b.agenda.pct < 30) deixou.push("Agenda de hoje quase vazia: " + b.agenda.n
-    + " clientes · " + b.agenda.pct + "% de ocupação");
-  deixou.push("Recompra dos clientes dele: o painel não cruza atendimento com "
-    + "recompra devida, então esse número por barbeiro ainda não existe "
-    + "(na rede são 453 vencidas)");
-  if(!deixou.length) deixou.push("Nada relevante ficou pra trás neste período");
-
-  var plano = [];
-  if(b.plan){
-    plano.push("Diagnóstico: " + b.plan.diagnostico);
-    plano.push("Meta da semana: " + b.plan.meta);
-    b.plan.acoes.forEach(function(a){ plano.push("Ação: " + a); });
-    plano.push("Quem acompanha: " + b.plan.acompanha);
+  var fez, deixou;
+  if(p === "semana"){
+    fez = f.fez.concat([
+      "Extras da semana: " + s.extrasDetalhe + ".",
+      "Produtos da semana: " + s.produtosDetalhe + "."
+    ]);
+    deixou = f.deixou.concat([RECOMPRA_NAO]);
   } else {
-    plano.push("No ritmo: manter o que está fazendo e puxar a unidade pelo exemplo.");
-    plano.push("Meta da semana: " + b.passada.extrasMeta + " extras e "
-      + b.passada.produtosMeta + " produtos.");
+    fez = [];
+    if(s.clientes != null) fez.push("Atendeu " + s.clientes + " clientes distintos"
+      + (s.atendimentos != null ? " em " + s.atendimentos + " atendimentos" : "")
+      + (s.servicos != null ? ", " + s.servicos + " serviços" : ""));
+    if(s.extras != null) fez.push("Vendeu " + s.extras + " extras"
+      + (convExtras(s) != null ? " (conversão de " + convExtras(s) + "% dos atendimentos)" : ""));
+    if(s.produtos > 0) fez.push("Vendeu " + s.produtos + " produto(s)");
+    if(s.assinaturas != null && s.assinaturas > 0)
+      fez.push("Vendeu " + s.assinaturas + " assinatura(s)");
+    if(!fez.length) fez.push("Nada registrado neste período");
+    deixou = [];
+    if(s.extrasMeta && s.extras != null && s.extras < s.extrasMeta)
+      deixou.push("Faltaram " + (s.extrasMeta - s.extras) + " extras para a meta do período (" + s.extras + "/" + s.extrasMeta + ")");
+    if(s.produtosMeta && s.produtos < s.produtosMeta)
+      deixou.push("Faltaram " + (s.produtosMeta - s.produtos) + " produtos para a meta do período (" + s.produtos + "/" + s.produtosMeta + ")");
+    if(s.produtos === 0) deixou.push("Nenhum produto no período inteiro");
+    if(s.assinaturas === 0) deixou.push("Nenhuma assinatura vendida no período");
+    deixou.push(RECOMPRA_NAO);
   }
-  insightFor(b).slice(0, 2).forEach(function(x){ plano.push("Foco: " + x); });
+
+  var plano = ["Semana curta de 21–26/12 (24/12 até 12h, 25/12 fechado).",
+    "Foco: " + f.foco, "Meta da semana: " + f.meta];
+  f.acoes.forEach(function(a){ plano.push("Ação: " + a); });
+  plano.push("Quem acompanha: " + f.acompanha);
 
   return message([
     "Fala, " + firstName(b.nome) + "! Segue teu relatório.",
     "*RELATÓRIO — " + b.nome + " · Unidade " + b.unidade + "*\n"
-      + "Período: " + PERIOD_LABEL[p] + "\n"
-      + "Dados de 19/12/2026 às 07:00 (foto do Cash Barber)",
+      + "Período: " + PERIOD_LABEL[p] + "\n" + CARIMBO,
     topic("RESUMO", resumo),
     topic("O QUE FEZ", fez),
     topic("O QUE DEIXOU DE FAZER", deixou),
@@ -1171,28 +1209,9 @@ window.copyBarber = function(id, btn){
 };
 
 function strategicPlan(b){
-  var s = b.passada; /* última semana fechada 07–12/12 */
-  var ep = pctOf(s.extras, s.extrasMeta), pp = pctOf(s.produtos, s.produtosMeta);
-  var naoBom = [], acoes = [];
-  if(ep < 100) naoBom.push("Extras: "+s.extras+" de "+s.extrasMeta+" ("+ep+"% da meta) — faltaram "+(s.extrasMeta-s.extras));
-  if(pp < 100) naoBom.push("Produtos: "+s.produtos+" de "+s.produtosMeta+" ("+pp+"% da meta) — faltaram "+(s.produtosMeta-s.produtos));
-  if(s.produtos === 0) naoBom.push("Zero produto na semana inteira");
-  if(b.agenda.pct < 30) naoBom.push("Agenda de hoje fraca: "+b.agenda.n+" clientes · "+b.agenda.pct+"% de ocupação");
-  naoBom.push("Recompra deixada de vender: não registrada por barbeiro (painel não cruza atendimento com recompra devida)");
-  if(!naoBom.length || (ep>=100 && pp>=100 && b.agenda.pct>=30))
-    naoBom = ["Metas de extras e produtos batidas na semana fechada",
-              "Recompra deixada de vender: não registrada por barbeiro (painel não cruza atendimento com recompra devida)"];
-  var foco = ep <= pp
-    ? "Extra em todo atendimento — é onde ele mais deixou de vender na semana fechada ("+ep+"% da meta)."
-    : "Produto em todo atendimento — é onde ele mais deixou de vender na semana fechada ("+pp+"% da meta).";
-  if(ep>=100 && pp>=100) foco = "Manter o ritmo e puxar a unidade pelo exemplo, sem baixar a oferta.";
-  acoes.push("Todo dia: oferecer extra antes de fechar a comanda, sem exceção — meta de pelo menos "+Math.ceil(s.extrasMeta/6)+" extras por dia.");
-  acoes.push("Todo dia: apresentar 1 produto por cliente de barba — meta de pelo menos "+Math.ceil(s.produtosMeta/6)+" produto(s) por dia.");
-  acoes.push("No fechamento (20h): líder confere o número do dia com ele, não espera o sábado.");
-  if(b.agenda.pct < 30) acoes.push("Agenda: líder distribui encaixes e puxa recompra vencida da unidade pra cadeira dele primeiro.");
-  acoes.push("Sábado, ao fechar: comparar com a meta da semana e já deixar o foco da próxima combinado.");
-  var meta = s.extrasMeta+" extras e "+s.produtosMeta+" produtos na semana (a mesma meta semanal dele)";
-  return {naoBom:naoBom, foco:foco, acoes:acoes, meta:meta};
+  var f = FECHAMENTO[b.id]; /* base: semana fechada 14–19/12 */
+  return {naoBom:f.deixou.concat([RECOMPRA_NAO]), foco:f.foco,
+          acoes:f.acoes.slice(), meta:f.meta, acompanha:f.acompanha};
 }
 /* ===== Skills (Cash Barber): estudo certinho conforme o ponto fraco =====
    Catálogo real lido no painel — só títulos que existem lá:
@@ -1208,48 +1227,12 @@ function strategicPlan(b){
    Pós Venda; Venda de Shampoo).
    Não há aula com título de assinatura/clube no catálogo. */
 function skillsFor(b){
-  var s = b.passada, m = b.mes;
-  var ep = pctOf(s.extras, s.extrasMeta), pp = pctOf(s.produtos, s.produtosMeta);
-  var em = pctOf(m.extras, m.extrasMeta), pm = m.prodMetaPct;
-  var extrasScore = Math.min(ep, em), prodScore = Math.min(pp, pm);
-  var gap = prodScore <= extrasScore ? "produtos" : "extras";
-  var analise, aulas;
-  if(gap === "produtos"){
-    analise = "Ponto fraco: produto. Semana fechada " + s.produtos + " de " + s.produtosMeta
-      + " (" + pp + "% da meta) e mês " + m.produtos + " de " + m.prodMeta + " (" + pm + "% da meta)"
-      + (m.produtos === 0 ? " — zero produto no mês inteiro" : "")
-      + ". Ele atende, mas o produto não sai da cadeira com o cliente.";
-    aulas = [
-      ["Podium Pro · Ao Vivo", "Venda de Shampoo", "venda de produto direto da cadeira, justamente o que ele menos vende"],
-      ["Venda +", "Ofereça do jeito certo!", "apresentar o produto ligado ao serviço que ele já fez, não solto no caixa"],
-      ["Venda +", "Pesquise o Cliente", "entender o cabelo e a rotina do cliente pra indicar o produto certo, não qualquer um"]
-    ];
-  } else {
-    analise = "Ponto fraco: extra. Semana fechada " + s.extras + " de " + s.extrasMeta
-      + " (" + ep + "% da meta) e mês " + m.extras + " de " + m.extrasMeta + " (" + em + "% da meta). "
-      + "Ele atende, mas não transforma atendimento em extra — a oferta não está entrando em todo cliente.";
-    aulas = [
-      ["Venda +", "Ofereça do jeito certo!", "a oferta do extra no momento certo do atendimento, antes de fechar a comanda"],
-      ["Venda +", "Pesquise o Cliente", "descobrir a necessidade antes de oferecer — sobrancelha, depilação, hidratação"],
-      ["Venda +", "Neutralize Objeções", "responder o “hoje não” sem forçar e sem desistir na primeira"],
-      ["Podium Pro · Ao Vivo", "Hidratação - Venda e execução na prática", "prática de um extra que vende e executa bem na cadeira"]
-    ];
-  }
-  var tambem = [];
-  if(m.assinConv < 2)
-    tambem.push("Assinatura/recompra também está fraca (conversão de assinatura de "
-      + m.assinConv.toLocaleString("pt-BR",{minimumFractionDigits:1}) + "% no mês; a recompra dele o painel não cruza): "
-      + "Venda + · Estenda Relacionamento + Podium Pro · Ao Vivo · Pós Venda + Skills · COMO GERAR RELACIONAMENTO. "
-      + "Não há aula com título de assinatura/clube no catálogo do Skills — é relacionamento e pós-venda que seguram o cliente no clube.");
-  if(b.agenda.pct < 30)
-    tambem.push("Agenda/volume também pede atenção (agenda de hoje com " + b.agenda.pct + "% de ocupação): "
-      + "Podium Pro · módulo Encantamento de clientes, pra transformar quem senta na cadeira em cliente que volta e indica.");
-  return {gap:gap, analise:analise, aulas:aulas, tambem:tambem};
+  return FECHAMENTO[b.id].estudo;
 }
 function skillsHtml(b){
   var sk = skillsFor(b);
   return '<div class="skills"><h3>Estudo no Skills — tarefa da semana do ' + esc(b.nome)
-    + ' <span class="tag y">' + (sk.gap === "produtos" ? "foco: produtos" : "foco: extras") + '</span></h3>'
+    + ' <span class="tag y">' + esc(sk.gapLabel) + '</span></h3>'
     + '<p>' + esc(sk.analise) + '</p>'
     + '<p style="margin-top:6px"><b>Manda ele estudar, nessa ordem:</b></p><ul>'
     + sk.aulas.map(function(a){
@@ -1265,22 +1248,27 @@ function skillsText(b){
 var LIDERANCA_TRILHA = ["AULA 1 seja BEM VINDO", "aula 2 MENTALIDADE VENCEDORA",
   "AULA 3 MENTALIDADE BABEIRO DE SUCESSO", "AULA 4 MENTALIDADE DE EXCELÊNCIA",
   "AULA 5 LIDERANÇA", "AULA 6 LIDERANÇA", "AULA 7 AMBIENTE DE ALTA PERFORMANCE"];
+var LEADER_INSIGHT = {
+  I:"Unidade I amarela na semana fechada: extras 89/100 (89%) e produtos 13/9 (144%). O vermelho é um só — Redy, extras 1/15 (7%) — e o amarelo é o produto do Simas (0/2). Acompanhar os dois diariamente; o próprio Murilo precisa voltar a vender assinatura (0 na semana).",
+  II:"Unidade II amarela na semana fechada: extras 53/55 (96%) e produtos 5/7 (71%). Produto só do Juan (5 de 5) e o volume do Alexandre (10 clientes distintos na semana) são os gargalos; o próprio Gabriel fez 0 produtos na semana.",
+  III:"Unidade III vermelha na semana fechada: extras 21/30 (70%) e produtos 2/3 (67%), com Pace de dezembro em 49,1% (foto das 07:00). Sem líder: o Emanoel acompanha Rubilar e Ozzy direto.",
+  geral:"Rede amarela na semana fechada: extras 163/185 (88%) e produtos 20/19 (105%). Unidade I amarela (89%/144%, puxada para baixo pelo Redy), Unidade II amarela (96%/71%, produto concentrado no Juan) e Unidade III vermelha (70%/67%, Pace de dezembro 49,1% na foto das 07:00)."
+};
 function leaderSkillsHtml(scope){
   var quem = scope === "geral" ? "Murilo (Unidade I) e Gabriel Nogueira (Unidade II)"
     : scope === "I" ? "Murilo, líder da Unidade I"
     : scope === "II" ? "Gabriel Nogueira, líder da Unidade II"
     : "a Unidade III ainda não tem líder — quem segura é o Emanoel";
-  return '<div class="card"><h2>Skills do líder — liderança</h2>'
-    + '<p class="hint">Pra ' + quem + '. A melhor trilha de liderança do Skills é o módulo '
-    + '<b style="color:var(--text)">Liderança Will Vences</b>, do Podium Pro.</p>'
-    + '<div class="skills"><h3>Aula recomendada da semana</h3>'
-    + '<p><b>Podium Pro · Liderança Will Vences</b> · <span class="aula">AULA 5 LIDERANÇA</span> — '
-    + 'é a primeira aula de liderança da trilha depois da base de mentalidade, e cai bem na semana de passar o plano '
-    + 'estratégico e a tarefa de estudo pra cada barbeiro na reunião. Quem ainda não fez as aulas 1 a 4 começa por elas, '
-    + 'na ordem, e chega na 5 na semana seguinte.</p>'
+  return '<div class="card"><h2>Área do líder — insight e Skills de liderança</h2>'
+    + '<p class="hint">Pra ' + quem + '.</p>'
+    + '<div class="insight"><b>Insight do fechamento da semana 14–19/12:</b><ul><li>'
+    + esc(LEADER_INSIGHT[scope]) + '</li></ul></div>'
+    + '<div class="skills"><h3>Aula de liderança da semana</h3>'
+    + '<p><b>Podium Pro · Liderança Will Vences</b> — <span class="aula">próxima aula do módulo na sequência de cada líder</span>. '
+    + 'Cada um continua de onde parou na trilha, sem pular aula.</p>'
     + '<p style="margin-top:6px"><b>Insights de liderança pra aplicar já:</b></p><ul>'
     + '<li>Domingo lê o resumão da semana fechada e já sabe quem não performou, onde deixou de vender e qual estudo cada um recebe.</li>'
-    + '<li>Cobra número por dia no fechamento das 20h, não espera o sábado pra descobrir que a semana foi fraca.</li>'
+    + '<li>Cobra número por dia no fechamento, não espera o sábado pra descobrir que a semana foi fraca.</li>'
     + '<li>Reconhece quem performou na frente da equipe e usa ele como exemplo; com quem não performou, conversa direta, com número e plano na mão.</li>'
     + '<li>Confere se o barbeiro assistiu à aula do Skills e cobra a aplicação na cadeira — a tarefa de estudo faz parte do plano, não é opcional.</li>'
     + '</ul>'
@@ -1290,7 +1278,7 @@ function leaderSkillsHtml(scope){
     + '</div>'
     + '<div class="copy-row" style="margin-top:12px;margin-bottom:0">'
     + '<button class="btn-ghost" onclick="copyLeaderSkills(\'' + scope
-    + '\', this)">Copiar aula e insights do líder</button>'
+    + '\', this)">Copiar insight e aula do líder</button>'
     + (scope === "geral" || scope === "I"
         ? waButton("murilo", leaderSkillsText(scope, "murilo"),
             "Enviar no WhatsApp · Murilo (líder I)") : "")
@@ -1306,18 +1294,20 @@ function leaderSkillsText(scope, recipientId){
     : "Unidade III (ainda sem líder — Emanoel segura)";
   var recipient = recipientId ? barberById(recipientId) : null;
   var saudacao = recipient
-    ? "Fala, " + firstName(recipient.nome) + "! Segue a aula de liderança da semana."
-    : "Skills do líder — " + quem + ".";
+    ? "Fala, " + firstName(recipient.nome) + "! Segue o insight do fechamento e a aula de liderança da semana."
+    : "Área do líder — " + quem + ".";
+  var insight = scope === "geral" && recipient
+    ? LEADER_INSIGHT[recipient.unidade] : LEADER_INSIGHT[scope];
   return message([
     saudacao,
-    "*SKILLS DO LÍDER — " + quem + "*",
+    "*ÁREA DO LÍDER — " + quem + "*\n" + CARIMBO,
     topic("RESUMO", [
-      "Aula da semana: Podium Pro · Liderança Will Vences · AULA 5 LIDERANÇA.",
-      "Quem ainda não fez as aulas 1 a 4 começa por elas, na ordem, e chega na 5 na semana seguinte."
+      "Insight do fechamento da semana 14–19/12: " + insight,
+      "Aula de liderança da semana: Podium Pro · Liderança Will Vences — próxima aula do módulo na sequência de cada líder, sem pular aula."
     ]),
     topic("INSIGHTS DE LIDERANÇA", [
       "Domingo lê o resumão da semana fechada e já sabe quem não performou, onde deixou de vender e qual estudo cada um recebe.",
-      "Cobra número por dia no fechamento das 20h, não espera o sábado pra descobrir que a semana foi fraca.",
+      "Cobra número por dia no fechamento, não espera o sábado pra descobrir que a semana foi fraca.",
       "Reconhece quem performou na frente da equipe; com quem não performou, conversa direta, com número e plano na mão.",
       "Confere se o barbeiro assistiu à aula do Skills e cobra a aplicação na cadeira."
     ]),
@@ -1332,32 +1322,28 @@ window.copyLeaderSkills = function(scope, btn){
   copyText(leaderSkillsText(scope, recipientId), btn);
 };
 function weeklyPlanText(b){
-  var s = b.passada, pl = strategicPlan(b);
+  var s = b.semana, f = FECHAMENTO[b.id], pl = strategicPlan(b);
   var ep = pctOf(s.extras, s.extrasMeta), pp = pctOf(s.produtos, s.produtosMeta);
-  var avg = Math.round((Math.min(ep,100) + Math.min(pp,100)) / 2);
-  var st = avg >= 85 ? "g" : avg >= 40 ? "y" : "r";
-  var fez = [];
-  fez.push("Extras: " + s.extras + " de " + s.extrasMeta + " da meta (" + ep + "%)"
-    + (ep >= 100 ? " — meta batida" : ""));
-  fez.push("Produtos: " + s.produtos + " de " + s.produtosMeta + " da meta (" + pp + "%)"
-    + (pp >= 100 ? " — meta batida" : ""));
-  if(s.clientes != null) fez.push("Atendeu " + s.clientes + " clientes na semana");
-  if(s.assinaturas != null) fez.push("Vendeu " + s.assinaturas + " assinatura(s) na semana");
-  if(b.agenda.pct >= 80) fez.push("Agenda de hoje cheia: " + b.agenda.n
-    + " clientes · " + b.agenda.pct + "% de ocupação");
-  var plano = ["Foco: " + pl.foco, "Meta da semana: " + pl.meta];
+  var plano = ["Semana curta de 21–26/12 (24/12 até 12h, 25/12 fechado).",
+    "Foco: " + pl.foco, "Meta da semana: " + pl.meta];
   pl.acoes.forEach(function(a){ plano.push("Ação: " + a); });
+  plano.push("Quem acompanha: " + pl.acompanha);
   return message([
     "Fala, " + firstName(b.nome) + "! Segue teu plano estratégico da semana.",
     "*PLANO ESTRATÉGICO — " + b.nome + " · Unidade " + b.unidade + "*\n"
-      + "Base: semana fechada 07–12/12\n"
-      + "Dados de 19/12/2026 às 07:00 (foto do Cash Barber)",
+      + "Base: semana fechada 14–19/12\n" + CARIMBO,
     topic("RESUMO", [
-      "Status da semana fechada: " + statusLabelFor(st),
-      "Extras: " + s.extras + " de " + s.extrasMeta + " (" + ep + "% da meta)",
-      "Produtos: " + s.produtos + " de " + s.produtosMeta + " (" + pp + "% da meta)"
+      f.resumo,
+      "Status da semana fechada: " + b.statusLabel,
+      "Extras: " + s.extras + " de " + s.extrasMeta + " (" + ep + "% da meta"
+        + (s.extras < s.extrasMeta ? ", faltaram " + (s.extrasMeta - s.extras) : ", meta batida") + ")",
+      "Produtos: " + s.produtos + " de " + s.produtosMeta + " (" + pp + "% da meta"
+        + (s.produtos < s.produtosMeta ? ", faltaram " + (s.produtosMeta - s.produtos) : ", meta batida") + ")"
     ]),
-    topic("O QUE FEZ", fez),
+    topic("O QUE FEZ", f.fez.concat([
+      "Extras da semana: " + s.extrasDetalhe + ".",
+      "Produtos da semana: " + s.produtosDetalhe + "."
+    ])),
     topic("O QUE DEIXOU DE FAZER", pl.naoBom),
     topic("PLANO DA SEMANA", plano),
     topic("ESTUDO NO SKILLS", skillsLines(b))
@@ -1372,19 +1358,23 @@ function glanceHtml(scope){
   var titulo, kpis;
   if(scope === "geral"){
     titulo = "Resumo da barbearia — de relance";
-    kpis = kpi("Pace de dezembro", '70,0%', brl0(PACE.rede.valor)+" de "+brl0(PACE.rede.meta)+" de meta", true, 70)
-      + kpi("Extras no mês", '56%', "394 de 705 da meta da rede", false, 56)
-      + kpi("Produtos no mês", '67%', "58 de 86 da meta da rede", false, 67)
-      + kpi("Comandas 2ª quinzena", '20,8%', "Hoje pede "+brl0(PACE.hojePede)+"/dia na rede", false, 21, "r");
+    kpis = kpi("Semana fechada · extras", '88%', "163 de 185 da meta da rede · conversão de 45% (359 atendimentos)", true, 88)
+      + kpi("Semana fechada · produtos", '105%', "20 de 19 da meta da rede · meta batida", false, 100, "g")
+      + kpi("Mês 01–19/12 · extras e produtos", '62% · 72%', "Extras 434 de 705 · produtos 62 de 86 da meta do mês", false, 62)
+      + kpi("Pace de dezembro (foto 07:00)", '70,0%', brl0(PACE.rede.valor)+" de "+brl0(PACE.rede.meta)+" de meta — foto de 19/12 às 07:00, não é o fechamento das 18:46", false, 70);
   } else {
-    var unit = UNITS[scope], pace = PACE[scope], q = QUINZENA[scope];
+    var unit = UNITS[scope], pace = PACE[scope], q = QUINZENA[scope], sem = SUBTOTAL.semana[scope];
     titulo = "Resumo da "+unit.nome+" — de relance";
-    kpis = kpi("Pace de dezembro", pace.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})+'%',
-        brl0(pace.valor)+" de "+brl0(pace.meta)+" de meta", true, pace.pct)
-      + kpi("Extras no mês", unit.extrasMes.pct+'%', unit.extrasMes.n+" de "+unit.extrasMes.meta+" da meta", false, unit.extrasMes.pct)
-      + kpi("Produtos no mês", unit.produtosMes.pct+'%', unit.produtosMes.n+" de "+unit.produtosMes.meta+" da meta", false, unit.produtosMes.pct)
-      + kpi("Comandas 2ª quinzena", q.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})+'%',
-        "Hoje pede "+brl0(q.hojePede)+"/dia", false, q.pct, q.pct<15?"r":"y");
+    kpis = kpi("Semana fechada · extras", pctOf(sem.extras, sem.extrasMeta)+'%',
+        sem.extras+" de "+sem.extrasMeta+" da meta · conversão de "+convExtras(sem)+"% ("+sem.atendimentos+" atendimentos)", true, pctOf(sem.extras, sem.extrasMeta))
+      + kpi("Semana fechada · produtos", pctOf(sem.produtos, sem.produtosMeta)+'%',
+        sem.produtos+" de "+sem.produtosMeta+" da meta", false, Math.min(pctOf(sem.produtos, sem.produtosMeta),100),
+        pctOf(sem.produtos, sem.produtosMeta) >= 100 ? "g" : "y")
+      + kpi("Mês 01–19/12 · extras e produtos", unit.extrasMes.pct+'% · '+unit.produtosMes.pct+'%',
+        "Extras "+unit.extrasMes.n+" de "+unit.extrasMes.meta+" · produtos "+unit.produtosMes.n+" de "+unit.produtosMes.meta+" da meta do mês", false, unit.extrasMes.pct)
+      + kpi("Pace de dezembro (foto 07:00)", pace.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})+'%',
+        brl0(pace.valor)+" de "+brl0(pace.meta)+" de meta — foto de 19/12 às 07:00 · comandas da 2ª quinzena em "
+        +q.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})+"% (foto 07:00)", false, pace.pct);
   }
   function chips(st){
     var l = list.filter(function(b){ return b.status === st; });
@@ -1397,7 +1387,7 @@ function glanceHtml(scope){
   return '<h2 class="section-title" style="margin-top:6px">'+titulo+'</h2>'
     + '<div class="grid">'+kpis+'</div>'
     + '<div class="card"><h2>Quem está performando</h2>'
-    + '<p class="hint">Semáforo do mês. Clica no nome e abre direto o relatório dele, com seletor de datas e o que fez / deixou de fazer.</p>'
+    + '<p class="hint">Semáforo da semana fechada 14–19/12 (extras e produtos vs. meta semanal). Clica no nome e abre direto o relatório dele, com seletor de datas e o que fez / deixou de fazer.</p>'
     + '<p class="note" style="margin-top:12px"><b>Performando (verde)</b></p>'+chips("g")
     + '<p class="note" style="margin-top:12px"><b>Atenção (amarelo)</b></p>'+chips("y")
     + '<p class="note" style="margin-top:12px"><b>Não está performando (vermelho)</b></p>'+chips("r")
@@ -1409,41 +1399,46 @@ function routineHtml(){
     + '<p class="hint">O líder com os barbeiros dele na palma da mão: clica no barbeiro e vê o que ele fez, o que deixou de fazer e o insight pra passar pra ele.</p>'
     + '<div class="routine">'
     + '<div class="step"><span class="when">Todo dia · 20h</span><b>Fechamento do dia</b>Entra o que cada barbeiro fez no dia — clientes, extras, produtos — e o que deixou de vender.</div>'
-    + '<div class="step"><span class="when">Sábado · 17h–18h</span><b>Fecha a semana</b>Barbearia fecha às 17h; com as comandas fechadas, por volta das 18h sai o cálculo da semana.</div>'
-    + '<div class="step"><span class="when">Domingo</span><b>Resumão pro líder</b>Quem não performou, onde deixou de vender e o insight de venda por barbeiro pra conversa da semana.</div>'
+    + '<div class="step"><span class="when">Sábado · 17h–18h</span><b>Fecha a semana</b>Barbearia fecha às 17h; com as comandas fechadas, por volta das 18h sai o cálculo da semana. Neste fechamento, as comandas de sábado zeraram às 18:38.</div>'
+    + '<div class="step"><span class="when">Domingo</span><b>Resumão pro líder</b>Quem não performou, onde deixou de vender e o plano estratégico de cada barbeiro pra semana seguinte, pronto pra passar na reunião.</div>'
     + '</div>'
-    + '<p class="note">Nesta versão os números são a foto de 19/12/2026 às 07:00 — a alimentação diária das 20h e a do sábado entram a cada atualização pedida no chat, até a versão que busca direto no Cash Barber.</p></div>';
+    + '<p class="note">'+CARIMBO+' A próxima semana é curta: 21–26/12, com 24/12 até 12h e 25/12 fechado.</p></div>';
 }
 function weeklySummaryHtml(list, titulo){
-  /* resumão da última semana FECHADA (07–12/12): é o que o líder lê no domingo */
+  /* resumão da semana FECHADA 14–19/12: é o que o líder lê no domingo */
   var rows = list.map(function(b){
-    var s = b.passada;
+    var s = b.semana, f = FECHAMENTO[b.id];
     var ep = pctOf(s.extras, s.extrasMeta), pp = pctOf(s.produtos, s.produtosMeta);
-    var avg = Math.round((Math.min(ep,100)+Math.min(pp,100))/2);
-    var st = avg >= 85 ? "g" : avg >= 40 ? "y" : "r";
+    var st = b.status;
     var miss = [];
     if(s.extras < s.extrasMeta) miss.push("faltaram "+(s.extrasMeta-s.extras)+" extras");
     if(s.produtos < s.produtosMeta) miss.push("faltaram "+(s.produtosMeta-s.produtos)+" produtos");
     var talk = st === "r"
-      ? "Não performou na semana fechada — conversa direta: onde ele deixou de oferecer e qual número por dia fica combinado pra próxima semana."
+      ? "Não performou na semana fechada — conversa direta com número e plano na mão."
       : st === "y"
       ? "Ficou no meio do caminho — cobrar o item que faltou sem tirar o que ele já faz bem."
       : "Performou — reconhecer e usar como exemplo pra unidade.";
     return '<div class="week-row"><div class="top-line"><span class="dot '+st+'"></span>'
       + '<b>'+esc(b.nome)+'</b> <span style="color:var(--faint)">· Unidade '+b.unidade+'</span>'
-      + '<span class="tag '+st+'">'+statusLabelFor(st)+'</span></div>'
-      + '<div class="nums">Semana fechada 07–12/12: extras <b>'+s.extras+' de '+s.extrasMeta+'</b> ('+ep+'% da meta) · produtos <b>'
-      + s.produtos+' de '+s.produtosMeta+'</b> ('+pp+'% da meta)'
+      + '<span class="tag '+st+'">'+b.statusLabel+'</span></div>'
+      + '<div class="nums">Semana fechada 14–19/12: <b>'+s.clientes+' clientes distintos</b> · <b>'
+      + s.atendimentos+' atendimentos</b> · '+s.servicos+' serviços · extras <b>'+s.extras+' de '+s.extrasMeta
+      + '</b> ('+ep+'% da meta, conversão de '+convExtras(s)+'%) · produtos <b>'
+      + s.produtos+' de '+s.produtosMeta+'</b> ('+pp+'% da meta) · <b>'+s.assinaturas+' assinatura(s)</b>'
       + (miss.length ? ' · <span class="miss">deixou de vender: '+miss.join(" e ")+'</span>' : ' · <b>metas batidas</b>')
-      + '</div><div class="talk"><b>Pro líder passar:</b> '+talk+'</div>'
+      + '</div>'
+      + '<div class="nums"><b>O que fez:</b> '+f.fez.map(esc).join(" ")+'</div>'
+      + '<div class="nums"><b>O que deixou de fazer:</b> '+f.deixou.map(esc).join(" ")+' '+esc(RECOMPRA_NAO)+'</div>'
+      + '<div class="talk"><b>Pro líder passar:</b> '+talk+'</div>'
       + (function(){
           var pl = strategicPlan(b);
           return '<div class="plan-grid">'
             + '<div class="fd deixou"><h3>Plano estratégico — o que não foi bom</h3><ul>'
             + pl.naoBom.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("") + '</ul></div>'
-            + '<div class="fd fez"><h3>Foco e meta da semana</h3><ul>'
+            + '<div class="fd fez"><h3>Foco e meta da semana curta (21–26/12)</h3><ul>'
             + '<li><b>Foco:</b> '+esc(pl.foco)+'</li>'
-            + '<li><b>Meta da semana:</b> '+esc(pl.meta)+'</li></ul></div>'
+            + '<li><b>Meta da semana:</b> '+esc(pl.meta)+'</li>'
+            + '<li><b>Quem acompanha:</b> '+esc(pl.acompanha)+'</li></ul></div>'
             + '</div>'
             + '<div class="insight"><b>Ações práticas do dia a dia:</b><ul>'
             + pl.acoes.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("") + '</ul></div>'
@@ -1456,76 +1451,70 @@ function weeklySummaryHtml(list, titulo){
       + '</div>';
   }).join("");
   return '<div class="card"><h2>'+titulo+'</h2>'
-    + '<p class="hint">Última semana fechada (07–12/12) — o resumão que o líder lê no domingo pra saber quem não performou, onde deixou de vender e o que cobrar. A semana atual está em andamento até 18/12 fechado (19/12 ainda não fechado).</p>'
+    + '<p class="hint">Semana fechada de segunda 14/12 a sábado 19/12/2026 (comandas de sábado zeradas às 18:38) — o resumão que o líder lê no domingo pra saber quem não performou, onde deixou de vender e o plano estratégico de cada barbeiro pra semana curta de 21–26/12 (24/12 até 12h, 25/12 fechado).</p>'
     + rows + '</div>';
 }
 
 function barberCard(b){
-  var p = state.period, s = b[p], bs = barberStatus(b);
+  var p = state.period, s = b[p], bs = barberStatus(b), f = FECHAMENTO[b.id];
   var extrasM, produtosM;
+  var conv = convExtras(s);
   if(s.extras == null){
     extrasM = '<div class="metric"><div class="k">Extras vendidos</div><div class="v">—</div>'
       + '<div class="d">Extras não registrados neste período.</div></div>';
-  } else if(s.clientes){
-    var ep = pctOf(s.extras, s.clientes);
+  } else if(conv != null){
     extrasM = '<div class="metric"><div class="k">Extras vendidos</div><div class="v num">'+s.extras
-      + ' <small>'+ep+'%</small></div><div class="d">'+ep+'% de conversão — de cada 10 clientes, '
-      + deCada10(ep)+' levaram um extra.'
+      + ' <small>'+conv+'%</small></div><div class="d">'+conv+'% de conversão de extras ('+s.extras
+      + ' extras em '+s.atendimentos+' atendimentos).'
       + (s.extrasMeta ? ' '+(p === "mes" ? "Meta do mês" : "Meta da semana")+': '+s.extras+' de '+s.extrasMeta+' extras ('
-          + pctOf(s.extras, s.extrasMeta)+'% da meta).' : '')
-      + (p === "mes" ? ' '+extrasMesFrase(b)+'.' : '')
-      + (p === "semana" ? ' Semana em andamento até 18/12 fechado (19/12 ainda não fechado).' : '')
+          + pctOf(s.extras, s.extrasMeta)+'% da meta'
+          + (s.extras < s.extrasMeta ? ', faltaram '+(s.extrasMeta-s.extras) : ', meta batida') + ').' : '')
       + '</div></div>';
   } else {
     var em2 = s.extrasMeta ? pctOf(s.extras, s.extrasMeta) : null;
     extrasM = '<div class="metric"><div class="k">Extras vendidos</div><div class="v num">'+s.extras
       + (em2 != null ? ' <small>'+em2+'% da meta</small>' : '') + '</div><div class="d">'
-      + (s.extrasMeta ? 'Meta da semana: '+s.extras+' de '+s.extrasMeta+' extras.' : 'Extras no período.')
+      + (s.extrasMeta ? 'Meta da semana: '+s.extras+' de '+s.extrasMeta+' extras ('+em2+'% da meta'
+          + (s.extras < s.extrasMeta ? ', faltaram '+(s.extrasMeta-s.extras) : ', meta batida') + ').'
+          : 'Extras no período.')
       + '</div></div>';
   }
   var prodSmall, prodD;
-  if(s.clientes){
-    var pp = s.produtos/s.clientes*100;
-    var ppTxt = pp.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
-    prodSmall = ppTxt + '%';
-    prodD = ppTxt + "% dos clientes levaram produto" + (s.produtosRs != null ? " · " + brl(s.produtosRs) + "." : ".");
-    if(p === "mes") prodD = "Meta do mês: " + s.produtos + " de " + s.prodMeta + " (" + s.prodMetaPct
-      + "% da meta) · " + ppTxt + "% dos clientes · " + brl(s.produtosRs) + ".";
-    if(p === "semana" && s.produtosMeta) prodD += " Meta da semana: " + s.produtos + " de " + s.produtosMeta + " produtos.";
-  } else if(s.produtosMeta){
+  if(s.produtosMeta){
     var pm2 = pctOf(s.produtos, s.produtosMeta);
     prodSmall = pm2 + '% da meta';
-    prodD = "Meta da semana: " + s.produtos + " de " + s.produtosMeta + " produtos.";
-  } else { prodSmall = ""; prodD = "Produtos no período."; }
+    prodD = (p === "mes" ? "Meta do mês" : "Meta da semana") + ": " + s.produtos + " de " + s.produtosMeta
+      + " produtos (" + pm2 + "% da meta"
+      + (s.produtos < s.produtosMeta ? ", faltaram " + (s.produtosMeta - s.produtos) : ", meta batida")
+      + "). Só categoria PRODUTOS, fora bebidas.";
+  } else { prodSmall = ""; prodD = "Produtos no período (só categoria PRODUTOS, fora bebidas)."; }
   produtosM = '<div class="metric"><div class="k">Produtos vendidos</div><div class="v num">'+s.produtos
     + (prodSmall ? ' <small>'+prodSmall+'</small>' : '') + '</div><div class="d">'+prodD+'</div></div>';
 
-  var cadeiraD = "Quanto a cadeira dele faturou no período.";
-  if(p === "mes") cadeiraD = s.bronzePct + "% da meta Bronze do mês"
-    + (s.bronzeRs ? " (" + brl(s.bronzeRs) + ")" : "") + ".";
   var assinM = "";
-  if(p === "mes"){
-    assinM = '<div class="metric"><div class="k">Assinaturas vendidas no mês</div><div class="v num">'
-      + s.assinaturas + ' <small>' + s.assinConv.toLocaleString("pt-BR",{minimumFractionDigits:1}) + '%</small></div>'
-      + '<div class="d">' + s.assinConv.toLocaleString("pt-BR",{minimumFractionDigits:1})
-      + '% dos clientes que ele atendeu no mês assinaram com ele.</div></div>';
+  if(s.assinaturas != null){
+    assinM = '<div class="metric"><div class="k">Assinaturas vendidas</div><div class="v num">'
+      + s.assinaturas + '</div><div class="d">Assinaturas vendidas por ele neste período'
+      + (p === "passada" && s.novos != null ? ' · ' + s.novos + ' cliente(s) novo(s) atendido(s) na semana' : '')
+      + '.</div></div>';
   }
-  if(p === "passada" && s.assinaturas != null){
-    assinM = '<div class="metric"><div class="k">Assinaturas vendidas na semana</div><div class="v num">'
-      + s.assinaturas + '</div><div class="d">' + s.novos + ' cliente(s) novo(s) atendido(s) na semana.</div></div>';
+  var detalhe = "";
+  if(p === "semana"){
+    detalhe = '<div class="agenda"><b>Extras da semana, item a item:</b> ' + esc(s.extrasDetalhe)
+      + '.<br><b>Produtos da semana:</b> ' + esc(s.produtosDetalhe) + '.</div>';
   }
   var mesResumo = "";
   if(p !== "mes"){
-    mesResumo = '<div class="agenda"><b>No mês (01–18/12):</b> extras ' + extrasMes(b)
-      + ' de ' + b.mes.extrasMeta + ' da meta · produtos ' + b.mes.produtos + ' de '
-      + b.mes.prodMeta + ' da meta (' + b.mes.prodMetaPct + '%) · cadeira ' + brl(b.mes.cadeira)
-      + ' (' + b.mes.bronzePct + '% da meta Bronze) · ' + b.mes.assinaturas + ' assinatura(s) vendida(s).</div>';
+    mesResumo = '<div class="agenda"><b>No mês (01–19/12):</b> ' + b.mes.clientes + ' clientes distintos · '
+      + b.mes.atendimentos + ' atendimentos · ' + b.mes.servicos + ' serviços · extras ' + extrasMes(b)
+      + ' de ' + b.mes.extrasMeta + ' da meta (' + pctOf(b.mes.extras, b.mes.extrasMeta) + '%) · produtos '
+      + b.mes.produtos + ' de ' + b.mes.produtosMeta + ' da meta (' + pctOf(b.mes.produtos, b.mes.produtosMeta)
+      + '%) · ' + b.mes.assinaturas + ' assinatura(s) vendida(s) · cadeira/comissão não registrado neste fechamento.</div>';
   }
   var initials = b.nome.split(" ").map(function(w){return w[0];}).slice(0,2).join("");
-  var planBlock = b.plan
-    ? '<button class="plan-btn" onclick="togglePlan(this)">Ver plano de ação da semana</button>'
-      + planHtml(b.plan, "Plano de ação — semana de 22 a 27/12")
-    : '<div class="ok-note"><b>No ritmo.</b> Sem plano de correção esta semana — é manter o que está fazendo e puxar a unidade pelo exemplo.</div>';
+  var planBlock = '<button class="plan-btn" onclick="togglePlan(this)">Ver plano estratégico da semana curta (21–26/12)</button>'
+    + planHtml({diagnostico:f.deixou.join(" "), meta:f.meta, acoes:f.acoes, acompanha:f.acompanha},
+               "Plano estratégico — semana curta de 21 a 26/12 (24/12 até 12h, 25/12 fechado)");
 
   return '<article class="barber">'
     + '<button class="barber-head-btn" data-focus="'+b.id+'" aria-label="Abrir relatório de '+esc(b.nome)+'"><div class="avatar">'+initials+'</div><div class="grow">'
@@ -1533,25 +1522,23 @@ function barberCard(b){
     + (b.lider ? ' <span class="tag y" style="background:rgba(255,102,52,.18);color:var(--orange)">Líder</span>' : "")
     + ' <span class="tag '+bs.status+'">'+bs.label+'</span></b>'
     + '<div class="why">'+esc(bs.why)+'</div></div><span class="open-hint">Abrir ›</span></button>'
-    + '<div class="agenda">Agenda de hoje (19/12, às 07:00): <b>'+b.agenda.n+' clientes · '+b.agenda.pct+'% de ocupação</b></div>'
+    + '<div class="agenda">Agenda do sábado 19/12 (foto das 07:00, antes do fechamento): <b>'+b.agenda.n+' clientes · '+b.agenda.pct+'% de ocupação</b></div>'
     + '<div class="metrics">'
     + extrasM
-    + '<div class="metric"><div class="k">Clientes atendidos</div><div class="v num">'
+    + '<div class="metric"><div class="k">Clientes distintos</div><div class="v num">'
     + (s.clientes != null ? s.clientes : '—') + '</div>'
-    + '<div class="d">' + (s.servicos != null ? s.servicos+' serviços no período.'
-        : (s.clientes != null ? 'Serviços não registrados nessa semana.' : 'Não registrado nessa semana.'))
+    + '<div class="d">' + (s.servicos != null
+        ? s.atendimentos+' atendimentos/comandas · '+s.servicos+' serviços contados unitariamente.'
+        : (s.clientes != null ? 'Atendimentos/serviços não registrados nessa semana.' : 'Não registrado nessa semana.'))
     + '</div></div>'
     + produtosM
-    + '<div class="metric"><div class="k">Faturamento de serviços</div><div class="v num" style="font-size:21px">'
-    + (s.fatServ != null ? brl(s.fatServ) : '—') + '</div>'
-    + '<div class="d">' + (s.comissao != null ? 'Comissão de serviços: '+brl(s.comissao)+' (prévia — nada oficial).'
-        : 'Não registrado nessa semana.') + '</div></div>'
-    + '<div class="metric"><div class="k">Faturamento de cadeira</div><div class="v num" style="font-size:21px">'
-    + (s.cadeira != null ? brl(s.cadeira) : '—')
-    + (p==="mes" ? ' <small>'+s.bronzePct+'%</small>' : '') + '</div><div class="d">'
-    + (s.cadeira != null ? cadeiraD : 'Não registrado nessa semana.') + '</div></div>'
     + assinM
-    + '</div>' + fezDeixouHtml(b) + mesResumo + skillsHtml(b)
+    + '<div class="metric"><div class="k">Faturamento de cadeira</div><div class="v num" style="font-size:21px">'
+    + (s.cadeira != null ? brl(s.cadeira) : '—') + '</div><div class="d">'
+    + (s.cadeira != null ? 'Comissão de serviços: '+brl(s.comissao)+' (prévia — nada oficial).'
+        : (p === "passada" ? 'Cadeira/comissão não registrados no levantamento da semana passada.'
+           : 'Cadeira/comissão: não registrado neste fechamento.')) + '</div></div>'
+    + '</div>' + detalhe + fezDeixouHtml(b) + mesResumo + skillsHtml(b)
     + '<div class="copy-row" style="margin-top:14px;margin-bottom:0">'
     + '<button class="btn-ghost" onclick="copyBarber(\''+b.id+'\', this)">Copiar relatório do '+esc(b.nome)+'</button>'
     + waButton(b.id, barberSummaryText(b), "Enviar no WhatsApp · " + firstName(b.nome))
@@ -1574,20 +1561,6 @@ function deltaRow(label, cur, prev, suffix){
     + '<span class="delta '+cls+'">'+arrow+' '+pctTxt+'</span></div>';
 }
 function fmt1(v){ return v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1}); }
-function deltaPerDayRow(label, cur, curDays, prev, prevDays){
-  if(cur == null || prev == null || prev === 0){
-    return '<div class="rowline"><span class="l">'+label+'</span><span class="delta flat">sem base</span></div>';
-  }
-  var curDay = cur/curDays, prevDay = prev/prevDays;
-  var pct = (curDay - prevDay) / prevDay * 100;
-  var arrow = pct > 0.05 ? "▲" : (pct < -0.05 ? "▼" : "＝");
-  var cls = pct > 0.05 ? "up" : (pct < -0.05 ? "down" : "flat");
-  var pctTxt = (pct > 0 ? "+" : "") + fmt1(pct) + "%";
-  return '<div class="rowline"><span class="l"><b>'+label+':</b> '+cur
-    + ' <span style="color:var(--faint)">('+fmt1(curDay)+'/dia em '+curDays+' dias · antes '+prev
-    + ', '+fmt1(prevDay)+'/dia em '+prevDays+' dias)</span></span>'
-    + '<span class="delta '+cls+'">'+arrow+' '+pctTxt+'<span style="display:block;font-size:11px;color:var(--faint);font-weight:600">ritmo por dia</span></span></div>';
-}
 function metaRow(label, cur, meta){
   var pct = pctOf(cur, meta), falta = Math.max(meta - cur, 0);
   var cls = pct >= 100 ? "up" : pct >= 70 ? "flat" : "down";
@@ -1598,26 +1571,29 @@ function metaRow(label, cur, meta){
 function comparativoHtml(cur, prev, titulo, nota){
   var rows = "";
   if(state.period === "semana" || state.period === "passada"){
-    /* semana atual: 5 dias trabalhados (14–18, foto de 19/12 às 07:00);
-       semana passada: 6 dias fechados (07–12). Comparar total com total
-       puniria a semana aberta — o comparativo é pelo ritmo por dia. */
-    var curDays = state.period === "semana" ? 5 : 6;
-    var prevDays = state.period === "semana" ? 6 : 5;
-    rows += deltaPerDayRow("Produtos vendidos", cur.produtos, curDays, prev.produtos, prevDays);
+    /* semana fechada 14–19/12 (6 dias) vs semana passada 07–12/12 (6 dias):
+       comparativo total, sem ritmo por dia */
+    rows += deltaRow("Extras vendidos", cur.extras, prev.extras);
+    rows += deltaRow("Produtos vendidos", cur.produtos, prev.produtos);
     if(cur.clientes != null && prev.clientes != null)
-      rows += deltaPerDayRow("Clientes atendidos", cur.clientes, curDays, prev.clientes, prevDays);
-    if(cur.extras != null && prev.extras != null)
-      rows += deltaPerDayRow("Extras vendidos", cur.extras, curDays, prev.extras, prevDays);
-    nota = nota || "A semana atual está em andamento até 18/12 fechado (19/12 ainda não fechado): são 5 dias trabalhados (14–18/12) contra 6 dias fechados da semana passada (07–12/12). Por isso a comparação é pelo ritmo por dia, não pelo total — total contra total pareceria queda mesmo com o ritmo igual.";
+      rows += deltaRow("Clientes distintos", cur.clientes, prev.clientes);
+    if(cur.assinaturas != null && prev.assinaturas != null)
+      rows += deltaRow("Assinaturas vendidas", cur.assinaturas, prev.assinaturas);
+    nota = nota || "Semana fechada 14–19/12 (6 dias) contra semana passada 07–12/12 (6 dias): comparativo total, sem ritmo por dia. "
+      + "Clientes/atendimentos da semana passada só foram registrados para Murilo, Gabriel Nogueira e Rubilar.";
   } else if(state.period === "mes"){
-    if(cur.produtosMeta || cur.prodMeta) rows += metaRow("Produtos vs. meta do mês", cur.produtos, cur.produtosMeta || cur.prodMeta);
+    if(cur.produtosMeta) rows += metaRow("Produtos vs. meta do mês", cur.produtos, cur.produtosMeta);
     if(cur.extrasMeta && cur.extras != null) rows += metaRow("Extras vs. meta do mês", cur.extras, cur.extrasMeta);
-    rows += '<div class="rowline"><span class="l">Mês anterior por barbeiro/unidade não está carregado — comparativo é contra a meta do mês (01–18/12, mês ainda aberto).</span></div>';
+    rows += '<div class="rowline"><span class="l">Mês 01–19/12 (mês ainda aberto): comparativo é contra a meta do mês. '
+      + 'Gabriel Lima (saiu em 16/12) está fora dos 9 e das unidades — no mês ele teve 29 serviços, 3 extras e 0 produtos antes de sair, '
+      + 'só como nota histórica fora do semáforo, sem somar na Unidade II.</span></div>';
   } else {
-    rows += '<div class="rowline"><span class="l">Comparativo completo com 17/12 não está carregado — os extras de 17/12 já entraram no fechamento da semana e do mês.</span></div>';
-    if(cur.clientes && cur.extras != null){
-      rows += '<div class="rowline"><span class="l"><b>Conversão de extras ontem:</b> '
-        + pctOf(cur.extras, cur.clientes) + '% dos clientes levaram extra.</span></div>';
+    rows += '<div class="rowline"><span class="l">Sábado 19/12 isolado, já dentro da semana fechada 14–19/12. '
+      + 'Comparativo com a sexta 18/12 não está carregado neste fechamento.</span></div>';
+    if(cur.atendimentos && cur.extras != null){
+      rows += '<div class="rowline"><span class="l"><b>Conversão de extras no sábado:</b> '
+        + pctOf(cur.extras, cur.atendimentos) + '% (' + cur.extras + ' extras em '
+        + cur.atendimentos + ' atendimentos).</span></div>';
     }
   }
   return '<div class="card"><h2>'+titulo+'</h2><div class="rows">'+rows+'</div>'
@@ -1627,23 +1603,21 @@ function rankingHtml(list){
   var p = state.period;
   function score(b){
     var d = b[p];
-    if(p === "ontem") return d.clientes ? d.extras/d.clientes : 0;
-    if(p === "semana") return d.extrasMeta ? d.extras/d.extrasMeta : 0;
-    if(p === "passada") return d.extrasMeta ? d.extras/d.extrasMeta : 0;
-    return d.cadeira || 0;
+    if(p === "ontem") return d.atendimentos ? d.extras/d.atendimentos : 0;
+    return d.extrasMeta ? d.extras/d.extrasMeta : 0;
   }
-  var titulo = {ontem:"Ranking — conversão de extras ontem",
-    semana:"Ranking da semana em andamento — extras vs. meta (14–18/12 fechado)",
-    passada:"Ranking da semana passada — extras vs. meta",
-    mes:"Ranking do mês — faturamento de cadeira"}[p];
+  var titulo = {ontem:"Ranking do sábado — conversão de extras (19/12)",
+    semana:"Ranking da semana fechada — extras vs. meta (14–19/12)",
+    passada:"Ranking da semana passada — extras vs. meta (07–12/12)",
+    mes:"Ranking do mês — extras vs. meta (01–19/12)"}[p];
   var rank = list.slice().sort(function(a,b){ return score(b) - score(a); });
   var html = '<div class="card"><h2>'+titulo+'</h2>';
   rank.forEach(function(b,i){
     var d = b[p], val, det, bs = barberStatus(b);
-    if(p === "ontem"){ val = pctOf(d.extras, d.clientes) + "%"; det = d.extras+" extras em "+d.clientes+" clientes"; }
-    else if(p === "semana"){ val = pctOf(d.extras, d.extrasMeta) + "% da meta"; det = d.extras+"/"+d.extrasMeta+" extras · "+d.produtos+"/"+d.produtosMeta+" produtos · "+d.clientes+" clientes · cadeira "+brl0(d.cadeira); }
+    if(p === "ontem"){ val = pctOf(d.extras, d.atendimentos) + "%"; det = d.extras+" extras em "+d.atendimentos+" atendimentos · "+d.clientes+" clientes distintos · "+d.produtos+" produto(s) · "+d.assinaturas+" assinatura(s)"; }
+    else if(p === "semana"){ val = pctOf(d.extras, d.extrasMeta) + "% da meta"; det = d.extras+"/"+d.extrasMeta+" extras (conversão de "+convExtras(d)+"%) · "+d.produtos+"/"+d.produtosMeta+" produtos · "+d.clientes+" clientes distintos · "+d.atendimentos+" atendimentos · "+d.assinaturas+" assinatura(s)"; }
     else if(p === "passada"){ val = pctOf(d.extras, d.extrasMeta) + "% da meta"; det = d.extras+"/"+d.extrasMeta+" extras · "+d.produtos+"/"+d.produtosMeta+" produtos"; }
-    else { val = brl0(d.cadeira); det = extrasMes(b)+" extras no mês (01–18/12) de "+d.extrasMeta+" da meta · "+d.produtos+"/"+d.prodMeta+" produtos · "+d.assinaturas+" assinatura(s)"; }
+    else { val = pctOf(d.extras, d.extrasMeta) + "% da meta"; det = extrasMes(b)+" extras no mês (01–19/12) de "+d.extrasMeta+" da meta · "+d.produtos+"/"+d.produtosMeta+" produtos · "+d.clientes+" clientes distintos · "+d.atendimentos+" atendimentos · "+d.assinaturas+" assinatura(s)"; }
     html += '<button class="rank" data-focus="'+b.id+'"><span class="pos">'+(i+1)+'</span><span class="dot '+bs.status+'"></span>'
       + '<span class="grow"><b>'+esc(b.nome)+'</b> <span style="color:var(--faint)">· Unidade '+b.unidade+'</span>'
       + '<span class="d" style="display:block">'+det+'</span></span>'
@@ -1657,18 +1631,15 @@ function alertsHtml(scope){
     return list.filter(function(b){ return barberStatus(b).status === "r"; });
   }
   if(scope === "geral"){
-    var redUnits = ["I","II","III"].filter(function(u){ return unitStatus(u).status === "r"; });
-    if(redUnits.length) items.push(["r", "<b>" + redUnits.map(function(u){ return UNITS[u].nome; }).join(", ")
-      + " no vermelho em " + PERIOD_LABEL[p] + ":</b> "
-      + redUnits.map(function(u){ return esc(unitStatus(u).why); }).join(" ")]);
+    items.push(["y", "<b>Rede amarela na semana fechada 14–19/12:</b> extras 163/185 (88%) e produtos 20/19 (105%). "
+      + "Unidade I amarela (extras 89%, produtos 144%), Unidade II amarela (96%/71%) e Unidade III vermelha (70%/67%)."]);
     var rb = redBarbers(BARBERS);
     if(rb.length) items.push(["r", "<b>Barbeiros no vermelho neste período:</b> "
-      + rb.map(function(b){ return esc(b.nome); }).join(", ") + " — detalhe no card de cada um."]);
+      + rb.map(function(b){ return esc(b.nome); }).join(", ") + " — detalhe e plano no card de cada um."]);
     else items.push(["g", "<b>Nenhum barbeiro no vermelho</b> em " + PERIOD_LABEL[p] + "."]);
-    if(p === "semana") items.push(["y", "<b>Semana em andamento até 18/12 fechado</b> (19/12 ainda não fechado): "
-      + "5 dias trabalhados contra 6 dias fechados da semana passada. Extras: 120 nesta semana (24,0/dia) "
-      + "contra 130 na passada (21,7/dia). Produtos: 16 nesta semana (3,2/dia) "
-      + "contra 20 na passada (3,3/dia) — ritmo quase igual, não é queda de 20%."]);
+    if(p === "semana") items.push(["y", "<b>Comparativo total (6 dias contra 6 dias):</b> extras 163 na semana fechada "
+      + "contra 130 na semana passada; produtos 20 contra 20. Assinaturas da semana: 19 no total "
+      + "(9 dos barbeiros + Indicação 2, Outros 7, Site 1)."]);
     if(p === "passada"){
       var sp = SUBTOTAL.passada.rede;
       items.push(["y", "<b>Semana passada fechada:</b> extras " + sp.extras + " de " + sp.extrasMeta
@@ -1676,30 +1647,36 @@ function alertsHtml(scope){
         + sp.produtosMeta + " (" + pctOf(sp.produtos, sp.produtosMeta) + "% da meta)."]);
     }
     if(p === "ontem"){
-      var so = SUBTOTAL.ontem.rede, conv = pctOf(so.extras, so.clientes);
-      items.push([conv >= 50 ? "g" : "y", "<b>Ontem:</b> " + conv + "% de conversão de extras na rede ("
-        + so.extras + " extras em " + so.clientes + " clientes) e só " + so.produtos + " produtos vendidos no dia."]);
+      var so = SUBTOTAL.ontem.rede, conv = pctOf(so.extras, so.atendimentos);
+      items.push([conv >= 50 ? "g" : "y", "<b>Sábado 19/12:</b> " + conv + "% de conversão de extras na rede ("
+        + so.extras + " extras em " + so.atendimentos + " atendimentos), " + so.produtos
+        + " produtos e 4 assinaturas no total (Samuel 1, Redy 1, Outros 2). Comandas zeradas às 18:38."]);
     }
-    items.push(["y", "<b>Foto de agora (19/12 às 07:00):</b> assinaturas 44 novas x 39 canceladas em dezembro "
-      + "(12 upgrades) · 27 atrasadas (7,0%)."]);
-    items.push(["y", "<b>Recompra vencida (19/12):</b> 453 itens esperando — estimativa de R$ 5.662,50 "
-      + "só em sobrancelha + depilações."]);
-    items.push(["y", "<b>Agenda de hoje (19/12):</b> ocupação de 32,5% contra meta de 65%."]);
+    if(p === "mes") items.push(["y", "<b>Mês 01–19/12:</b> extras 434/705 (62%) e produtos 62/86 (72%) na rede; "
+      + "assinaturas 48 no total (21 dos barbeiros + Outros 18, Indicação 4, App 2, Não identificado 1, Recepção 1, Site 1)."]);
+    items.push(["y", "<b>Recompra devida por barbeiro: não registrado</b> — a fonte não cruza atendimento com recompra vencida "
+      + "(existe lista separada com 758 registros ativos, sem barbeiro e sem marca comprou/não comprou no atendimento)."]);
+    items.push(["y", "<b>Pace de dezembro e agenda são a foto de 19/12 às 07:00</b> (rede 70,0%; I 72,3%; II 78,4%; III 49,1% — gargalo), "
+      + "não número do fechamento das 18:46."]);
   } else {
     var unit = UNITS[scope], q = QUINZENA[scope], us = unitStatus(scope);
     items.push([us.status, "<b>" + unit.nome + " " + us.label.toLowerCase() + " em " + PERIOD_LABEL[p]
       + ":</b> " + esc(us.why)]);
+    items.push([us.status, "<b>Insight do líder:</b> " + esc(LEADER_INSIGHT[scope])]);
     var rb2 = redBarbers(BARBERS.filter(function(b){ return b.unidade === scope; }));
     if(rb2.length) items.push(["r", "<b>No vermelho neste período:</b> "
-      + rb2.map(function(b){ return esc(b.nome); }).join(", ") + " — plano de ação da semana no card dele."]);
-    if(p === "semana") items.push(["y", "<b>Semana em andamento até 18/12 fechado</b> (19/12 ainda não fechado): "
-      + SUBTOTAL.semana[scope].extras + " extras em 5 dias trabalhados contra "
-      + SUBTOTAL.passada[scope].extras + " extras em 6 dias fechados da semana passada — compare pelo ritmo por dia."]);
-    if(p === "mes" && unit.produtosMes.pct < 70) items.push(["y", "<b>Produtos em " + unit.produtosMes.pct
-      + "% da meta do mês</b> (" + unit.produtosMes.n + " de " + unit.produtosMes.meta + ")."]);
-    items.push([q.pct < 15 ? "r" : "y", "<b>Foto de agora — comandas da 2ª quinzena em "
-      + q.pct.toLocaleString("pt-BR",{minimumFractionDigits:1}) + "%</b> — hoje pede " + brl0(q.hojePede) + "/dia."]);
-    items.push(["y", "<b>Agenda de hoje (19/12):</b> " + unit.agendaHoje.total + " agendados ("
+      + rb2.map(function(b){ return esc(b.nome); }).join(", ") + " — plano estratégico da semana curta no card dele."]);
+    if(p === "semana") items.push(["y", "<b>Comparativo total (6 dias contra 6 dias):</b> "
+      + SUBTOTAL.semana[scope].extras + " extras na semana fechada contra "
+      + SUBTOTAL.passada[scope].extras + " na semana passada; produtos "
+      + SUBTOTAL.semana[scope].produtos + " contra " + SUBTOTAL.passada[scope].produtos + "."]);
+    if(p === "mes") items.push(["y", "<b>Mês 01–19/12:</b> extras " + unit.extrasMes.n + "/" + unit.extrasMes.meta
+      + " (" + unit.extrasMes.pct + "%) e produtos " + unit.produtosMes.n + "/" + unit.produtosMes.meta
+      + " (" + unit.produtosMes.pct + "%) da meta do mês."]);
+    items.push(["y", "<b>Recompra devida por barbeiro: não registrado</b> — a fonte não cruza atendimento com recompra vencida."]);
+    items.push([q.pct < 15 ? "r" : "y", "<b>Foto de 19/12 às 07:00 — comandas da 2ª quinzena em "
+      + q.pct.toLocaleString("pt-BR",{minimumFractionDigits:1}) + "%</b> — hoje pede " + brl0(q.hojePede) + "/dia (foto da manhã, não do fechamento)."]);
+    items.push(["y", "<b>Agenda do sábado 19/12 (foto das 07:00):</b> " + unit.agendaHoje.total + " agendados ("
       + unit.agendaHoje.clube + " do clube + " + unit.agendaHoje.semClube + " sem clube)."]);
   }
   return '<div class="card"><h2>Precisa de atenção — ' + PERIOD_LABEL[p] + '</h2><div class="rows alert-list">'
@@ -1714,83 +1691,80 @@ function unitSummaryText(u){
   var metaLbl = state.period === "mes" ? "da meta do mês" : "da meta semanal";
   var barbers = BARBERS.filter(function(b){ return b.unidade === u; });
 
-  var resumo = ["Status: " + us.label];
-  if(state.period === "semana")
-    resumo.push("Semana em andamento até 18/12 fechado (19/12 ainda não fechado): 5 dias trabalhados.");
-  if(s.clientes != null) resumo.push("Clientes: " + s.clientes + " · Serviços: " + s.servicos);
+  var resumo = ["Status: " + us.label, us.why];
+  if(s.clientes != null) resumo.push("Clientes distintos: " + s.clientes
+    + " · Atendimentos: " + s.atendimentos + " · Serviços: " + s.servicos);
   if(s.extras != null) resumo.push("Extras: " + s.extras
     + (s.extrasMeta ? " de " + s.extrasMeta + " " + metaLbl
-        + " (" + pctOf(s.extras, s.extrasMeta) + "%)" : ""));
+        + " (" + pctOf(s.extras, s.extrasMeta) + "% da meta"
+        + (s.extras < s.extrasMeta ? ", faltaram " + (s.extrasMeta - s.extras) : ", meta batida") + ")" : "")
+    + (convExtras(s) != null ? " · conversão de " + convExtras(s) + "% dos atendimentos" : ""));
   resumo.push("Produtos: " + s.produtos
     + (s.produtosMeta ? " de " + s.produtosMeta + " " + metaLbl
-        + " (" + pctOf(s.produtos, s.produtosMeta) + "%)" : ""));
-  if(s.cadeira != null) resumo.push("Cadeira: " + brl(s.cadeira)
-    + " · Comissão de serviços: " + brl(s.comissao) + " (prévia — nada oficial)");
-  resumo.push("Pace de dezembro: " + brl(pace.valor) + " ("
+        + " (" + pctOf(s.produtos, s.produtosMeta) + "% da meta"
+        + (s.produtos < s.produtosMeta ? ", faltaram " + (s.produtosMeta - s.produtos) : ", meta batida") + ")" : ""));
+  if(s.assinaturas != null) resumo.push("Assinaturas vendidas pelos barbeiros: " + s.assinaturas);
+  resumo.push("Cadeira/comissão: não registrado neste fechamento.");
+  resumo.push("Pace de dezembro (foto de 19/12 às 07:00): " + brl(pace.valor) + " ("
     + pace.pct.toLocaleString("pt-BR",{minimumFractionDigits:1}) + "% da meta)");
-  resumo.push("Comandas da 2ª quinzena: "
+  resumo.push("Comandas da 2ª quinzena (foto de 19/12 às 07:00): "
     + QUINZENA[u].pct.toLocaleString("pt-BR",{minimumFractionDigits:1})
     + "% · hoje pede " + brl0(QUINZENA[u].hojePede) + "/dia");
-  resumo.push("Agenda de hoje (19/12): " + unit.agendaHoje.total + " agendados ("
+  resumo.push("Agenda do sábado 19/12 (foto das 07:00): " + unit.agendaHoje.total + " agendados ("
     + unit.agendaHoje.clube + " do clube + " + unit.agendaHoje.semClube + " sem clube)");
 
   var fez = barbers.map(function(b){
     var d = b[state.period];
-    return b.nome + " (" + barberStatus(b).label + "): " + d.extras + " extras"
-      + (d.extrasMeta ? " de " + d.extrasMeta + " da meta" : "")
+    return b.nome + " (" + barberStatus(b).label + "): "
+      + (d.clientes != null ? d.clientes + " clientes distintos · " + d.atendimentos + " atendimentos · " : "")
+      + d.extras + " extras"
+      + (d.extrasMeta ? " de " + d.extrasMeta + " da meta (" + pctOf(d.extras, d.extrasMeta) + "%)" : "")
+      + (convExtras(d) != null ? " · conversão de " + convExtras(d) + "%" : "")
       + " · " + d.produtos + " produtos"
-      + (d.cadeira != null ? " · cadeira " + brl0(d.cadeira) : "");
+      + (d.produtosMeta ? " de " + d.produtosMeta + " da meta" : "")
+      + (d.assinaturas != null ? " · " + d.assinaturas + " assinatura(s)" : "");
   });
 
   var deixou = [];
   if(s.extrasMeta && s.extras != null && s.extras < s.extrasMeta)
-    deixou.push("Faltam " + (s.extrasMeta - s.extras) + " extras pra meta do período");
+    deixou.push("Faltaram " + (s.extrasMeta - s.extras) + " extras para a meta do período (" + s.extras + "/" + s.extrasMeta + ")");
   if(s.produtosMeta && s.produtos < s.produtosMeta)
-    deixou.push("Faltam " + (s.produtosMeta - s.produtos) + " produtos pra meta do período");
-  var atencao = barbers.filter(function(b){ return barberStatus(b).status !== "g"; });
-  if(atencao.length) deixou.push("Precisam de atenção neste período: "
+    deixou.push("Faltaram " + (s.produtosMeta - s.produtos) + " produtos para a meta do período (" + s.produtos + "/" + s.produtosMeta + ")");
+  var atencao = barbers.filter(function(b){ return b.status !== "g"; });
+  if(atencao.length) deixou.push("Precisam de atenção na semana fechada: "
     + atencao.map(function(b){
-        return b.nome + " (" + barberStatus(b).label.toLowerCase() + ")";
+        return b.nome + " (" + b.statusLabel.toLowerCase() + ")";
       }).join(", "));
-  deixou.push("Comandas da 2ª quinzena em "
-    + QUINZENA[u].pct.toLocaleString("pt-BR",{minimumFractionDigits:1})
-    + "% — hoje pede " + brl0(QUINZENA[u].hojePede) + "/dia");
+  deixou.push(RECOMPRA_NAO);
   if(!deixou.length) deixou.push("Nada relevante ficou pra trás neste período");
 
-  var plano = [];
+  var plano = ["Semana curta de 21–26/12 (24/12 até 12h, 25/12 fechado).",
+    "Insight do líder: " + LEADER_INSIGHT[u]];
   if(unit.plan){
     plano.push(unit.plan.titulo);
     plano.push("Diagnóstico: " + unit.plan.diagnostico);
     plano.push("Meta: " + unit.plan.meta);
     unit.plan.acoes.forEach(function(a){ plano.push("Ação: " + a); });
     plano.push("Quem acompanha: " + unit.plan.acompanha);
-  } else {
-    var focoItem = null;
-    if(s.extrasMeta && s.produtosMeta)
-      focoItem = pctOf(s.produtos, s.produtosMeta) <= pctOf(s.extras, s.extrasMeta)
-        ? "produto" : "extra";
-    plano.push("Foco da semana: " + (focoItem
-      ? "cobrar oferta de " + focoItem + " em todo atendimento — é o item mais longe da meta neste período."
-      : "cobrar oferta de extra e produto em todo atendimento."));
-    plano.push("Todo dia às 20h: conferir o número de cada barbeiro, não esperar o sábado.");
-    plano.push("Sábado, ao fechar: comparar com a meta da semana e deixar o foco da próxima combinado com cada um.");
-    plano.push("Quem acompanha: " + (leader ? leader.nome + ", líder da unidade" : "Emanoel") + ".");
   }
+  barbers.forEach(function(b){
+    var f = FECHAMENTO[b.id];
+    plano.push(b.nome + " — foco: " + f.foco + " Meta: " + f.meta);
+  });
 
   var estudo = [];
-  if(leader) estudo.push("Líder (" + leader.nome + "): Podium Pro · Liderança Will Vences · AULA 5 LIDERANÇA.");
+  if(leader) estudo.push("Líder (" + leader.nome + "): Podium Pro · Liderança Will Vences — próxima aula do módulo na sequência dele.");
   barbers.forEach(function(b){
     var sk = skillsFor(b);
-    estudo.push(b.nome + ": foco em " + sk.gap + " — estudar "
-      + sk.aulas[0][0] + " · " + sk.aulas[0][1] + ".");
+    estudo.push(b.nome + " (" + sk.gapLabel + "): estudar "
+      + sk.aulas.map(function(a){ return a[0] + " · " + a[1]; }).join(" + ") + ".");
   });
   estudo.push("O líder confere na reunião quem assistiu e cobra a aplicação na cadeira.");
 
   return message([
     leader ? "Fala, " + firstName(leader.nome) + "! Segue o resumo da tua unidade." : null,
     "*RESUMO — " + unit.nome + "*\n"
-      + "Período: " + PERIOD_LABEL[state.period] + "\n"
-      + "Dados de 19/12/2026 às 07:00 (foto do Cash Barber)",
+      + "Período: " + PERIOD_LABEL[state.period] + "\n" + CARIMBO,
     topic("RESUMO", resumo),
     topic("O QUE FEZ", fez),
     topic("O QUE DEIXOU DE FAZER", deixou),
@@ -1826,8 +1800,8 @@ window.copySummary = function(u, btn){ copyText(unitSummaryText(u), btn); };
 /* Seletor de dias dos barbeiros — mesmos períodos do geral da unidade,
    sincronizado com o seletor do topo (mexer num mexe no outro). */
 function barberPeriodHtml(){
-  var opts = [["ontem","Ontem · 18/12"],["semana","Semana · 14–18/12"],
-              ["passada","Semana passada · 07–12/12"],["mes","Mês · 01–18/12"]];
+  var opts = [["ontem","Sábado · 19/12"],["semana","Semana fechada · 14–19/12"],
+              ["passada","Semana passada · 07–12/12"],["mes","Mês · 01–19/12"]];
   var btns = opts.map(function(o){
     var on = !state.noData && state.period === o[0];
     return '<button data-bp="'+o[0]+'"'+(on ? ' class="active"' : '')+'>'+o[1]+'</button>';
@@ -1857,8 +1831,8 @@ function barberFocusView(){
   var b = BARBERS.filter(function(x){ return x.id === state.barber; })[0];
   if(!b) return "";
   var prevKey = {semana:"passada", passada:"semana", mes:"mes", ontem:"ontem"}[state.period];
-  var compTitulo = state.period === "semana" ? "Comparativo — vs. semana passada (07–12/12)"
-    : state.period === "passada" ? "Comparativo — vs. semana em andamento (14–18/12 fechado)"
+  var compTitulo = state.period === "semana" ? "Comparativo — semana fechada vs. semana passada (07–12/12)"
+    : state.period === "passada" ? "Comparativo — semana passada vs. semana fechada (14–19/12)"
     : "Comparativo do período";
   return '<div class="copy-row" style="margin-top:6px"><button class="btn-ghost" data-back>← Voltar pra todos os barbeiros</button></div>'
     + '<h2 class="section-title">' + esc(b.nome) + ' · Unidade ' + b.unidade + ' — '
@@ -1877,43 +1851,43 @@ function unitView(u){
   html += '<div class="card"><h2><span class="dot '+us.status+'" style="margin-right:8px"></span>'
     + unit.nome + ' <span class="tag '+us.status+'">'+us.label+'</span></h2>'
     + '<p class="hint" style="margin-top:6px">'+esc(us.why)+'</p>'
-    + '<p class="note">Semáforo de '+PERIOD_LABEL[state.period]+'. Pace, quinzena e agenda abaixo são a foto de dezembro em 19/12 às 07:00.</p>'
+    + '<p class="note">Semáforo de '+PERIOD_LABEL[state.period]+'. Pace, quinzena e agenda abaixo são a foto de 19/12 às 07:00, rotulada assim — não são número do fechamento das 18:46.</p>'
     + '<div class="rows">'
-    + '<div class="rowline"><span class="l"><b>Pace de dezembro</b> — faturamento do mês até 19/12 de manhã</span>'
+    + '<div class="rowline"><span class="l"><b>Pace de dezembro (foto de 19/12 às 07:00)</b> — faturamento do mês até a manhã de 19/12</span>'
     + '<span class="r num">'+brl(pace.valor)+' <small>'+pace.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})+'%</small></span></div>'
     + '<div class="rowline"><span class="l">Meta de dezembro da unidade</span><span class="r num">'+brl0(pace.meta)+'</span></div>'
-    + '<div class="rowline"><span class="l"><b>Comandas da 2ª quinzena</b> — '+brl(q.valor)+' ('+q.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})+'%)</span>'
+    + '<div class="rowline"><span class="l"><b>Comandas da 2ª quinzena (foto de 19/12 às 07:00)</b> — '+brl(q.valor)+' ('+q.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})+'%)</span>'
     + '<span class="r num">hoje pede '+brl0(q.hojePede)+'/dia</span></div>'
-    + '<div class="rowline"><span class="l"><b>Extras no mês</b> — '+unit.extrasMes.n+' de '+unit.extrasMes.meta+' da meta'
+    + '<div class="rowline"><span class="l"><b>Extras no mês 01–19/12</b> — '+unit.extrasMes.n+' de '+unit.extrasMes.meta+' da meta'
     + (unit.extrasMes.nota ? ' ('+unit.extrasMes.nota+')' : '')+'</span><span class="r num">'+unit.extrasMes.pct+'%</span></div>'
-    + '<div class="rowline"><span class="l"><b>Produtos no mês</b> — '+unit.produtosMes.n+' de '+unit.produtosMes.meta+' da meta</span>'
+    + '<div class="rowline"><span class="l"><b>Produtos no mês 01–19/12</b> — '+unit.produtosMes.n+' de '+unit.produtosMes.meta+' da meta</span>'
     + '<span class="r num">'+unit.produtosMes.pct+'%</span></div>'
-    + '<div class="rowline"><span class="l"><b>Agenda de hoje (19/12)</b> — '+unit.agendaHoje.total+' agendados ('
+    + '<div class="rowline"><span class="l"><b>Agenda do sábado 19/12 (foto das 07:00)</b> — '+unit.agendaHoje.total+' agendados ('
     + unit.agendaHoje.clube+' do clube + '+unit.agendaHoje.semClube+' sem clube)</span><span class="r num">'+unit.agendaHoje.total+'</span></div>'
     + '</div>'
     + '<div class="bar"><i class="'+unit.status+'" style="width:'+pace.pct+'%"></i></div>'
-    + '<p class="note">A barra mostra o Pace: '+pace.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})
+    + '<p class="note">A barra mostra o Pace (foto de 19/12 às 07:00): '+pace.pct.toLocaleString("pt-BR",{minimumFractionDigits:1})
     + '% da meta de dezembro já entrou (cor do semáforo de dezembro).</p></div>';
 
   html += '<h2 class="section-title">'+unit.nome+' — '+PERIOD_LABEL[state.period]+'</h2>';
   html += periodKpis(s, u);
   var prevKeyU = {semana:"passada", passada:"semana", mes:"mes", ontem:"ontem"}[state.period];
   html += comparativoHtml(s, SUBTOTAL[prevKeyU][u],
-    state.period === "semana" ? "Comparativo — vs. semana passada (07–12/12)"
-    : state.period === "passada" ? "Comparativo — vs. semana em andamento (14–18/12 fechado)"
+    state.period === "semana" ? "Comparativo — semana fechada vs. semana passada (07–12/12)"
+    : state.period === "passada" ? "Comparativo — semana passada vs. semana fechada (14–19/12)"
     : "Comparativo do período");
   html += rankingHtml(barbers);
-  html += weeklySummaryHtml(barbers, "Resumão da semana fechada — "+unit.nome);
+  html += weeklySummaryHtml(barbers, "Resumão da semana fechada 14–19/12 — "+unit.nome);
   html += unitCopyRowHtml(u);
   if(u === "II" && state.period === "mes"){
-    html += '<div class="alert warn"><b>Nota histórica:</b> os totais do mês da Unidade II incluem o Gabriel Lima '
-      + '(saiu em 16/12): 18 clientes, 29 serviços, 0 produtos, faturamento de serviços R$ 590,00, cadeira R$ 805,90, '
-      + 'comissão R$ 236,00 (prévia — nada oficial). Ele está fora do semáforo.</div>';
+    html += '<div class="alert warn"><b>Nota histórica:</b> Gabriel Lima (saiu em 16/12) está fora dos 9 e das unidades; '
+      + 'no mês ele teve 29 serviços, 3 extras e 0 produtos antes de sair. É só nota histórica fora do semáforo, '
+      + 'sem somar na Unidade II — os totais acima são só dos 3 barbeiros atuais.</div>';
   }
   if(unit.plan){
     html += '<div class="card"><h2>'+esc(unit.plan.titulo)+'</h2>'
       + '<button class="plan-btn" onclick="togglePlan(this)">Ver plano de ação da semana</button>'
-      + planHtml(unit.plan, "Plano da unidade — semana curta: 24/12 até 12h, 25/12 fechado") + '</div>';
+      + planHtml(unit.plan, "Plano da unidade — semana curta de 21 a 26/12 (24/12 até 12h, 25/12 fechado)") + '</div>';
   }
   html += '<h2 class="section-title">Barbeiros da '+unit.nome+' — '+PERIOD_LABEL[state.period]+'</h2>';
   html += barberPeriodHtml();
@@ -1925,13 +1899,28 @@ function unitView(u){
 function transparencyHtml(full){
   return '<details class="card"><summary>O que o painel não mostra</summary><div class="details-body">'
     + '<div class="rows">'
-    + '<div class="rowline"><span class="l"><b>Recompra por barbeiro</b> — o painel não cruza quem atendeu com a recompra devida, então não existe “deixado na mesa” por barbeiro aqui.</span></div>'
-    + '<div class="rowline"><span class="l"><b>Extras por barbeiro</b> — contados barbeiro a barbeiro em todos os períodos carregados: ontem (18/12), semana em andamento 14–18/12 fechado (19/12 ainda não fechado), semana passada (07–12/12) e mês 01–18/12 (01–16 + 17/12 + 18/12). Totais: 17/12 — I 15 · II 10 · III 7 · rede 32; semana 14–18/12 — I 64 · II 43 · III 13 · rede 120.</span></div>'
-    + '<div class="rowline"><span class="l"><b>“Deixado na mesa” em R$</b> — qualquer valor é <b>estimativa</b> rotulada, não número do painel.</span></div>'
+    + '<div class="rowline"><span class="l"><b>Recompra devida por barbeiro: não registrado</b> — a fonte não cruza atendimento com recompra vencida '
+    + '(existe lista separada com 758 registros ativos, sem barbeiro e sem marca comprou/não comprou no atendimento). '
+    + 'Por isso não existe número nem estimativa de recompra por barbeiro aqui.</span></div>'
+    + '<div class="rowline"><span class="l"><b>Cadeira/comissão: não registrado neste fechamento</b> — a prévia PUMP da semana/sábado era foto das 17:01/17:04, '
+    + 'defasada (+31 serviços e +4 extras entraram depois no sábado), então não é apresentada como fechamento. '
+    + 'Comissão, quando aparecer de período antigo, é sempre <b>prévia — nada oficial</b>.</span></div>'
+    + '<div class="rowline"><span class="l"><b>Definições:</b> serviços contados unitariamente (cabelo + barba + sobrancelha = 3); '
+    + 'clientes distintos e atendimentos/comandas são números separados e rotulados; totais de clientes por unidade/rede são a soma dos clientes '
+    + 'distintos de cada barbeiro (não deduplicados entre barbeiros); extras = etapa “Produtos e serviços extras”, fora corte, barba, acabamento '
+    + 'e corte navalhado; produtos = só categoria PRODUTOS, fora bebidas; conversão de extras = extras ÷ atendimentos do período.</span></div>'
+    + '<div class="rowline"><span class="l"><b>Gabriel Lima</b> (saiu em 16/12) está fora dos 9 e das unidades; no mês ele teve 29 serviços, '
+    + '3 extras e 0 produtos antes de sair — só nota histórica fora do semáforo, sem somar na Unidade II. Na semana fechada ele fez 0 em tudo.</span></div>'
+    + '<div class="rowline"><span class="l"><b>Reconciliação do mês 01–19/12:</b> o recorte direto por filial soma 1.812 serviços, 437 extras e 63 produtos; '
+    + 'a diferença para a soma dos 9 barbeiros (1.783 serviços, 434 extras, 62 produtos) é o Gabriel Lima (29/3/0, Unidade II, antes de sair) '
+    + 'mais 1 Pomada Efeito Molhado Million vendida em 03/12/2026 na Unidade I com profissional N/A. Nada disso está somado nos barbeiros.</span></div>'
+    + '<div class="rowline"><span class="l"><b>Pace de dezembro e agenda</b> continuam sendo a foto de 19/12/2026 às 07:00, rotulados assim '
+    + '(rede R$ 60.260,85 de R$ 86.086 = 70,0%; I 72,3%; II 78,4%; III 49,1% — gargalo). Não são número do fechamento das 18:46.</span></div>'
     + '</div>'
-    + '<p class="note"><b>Semáforo muda com o período:</b> no mês, produtos/assinaturas/cadeira vs. meta; '
-    + 'ontem, conversão de extras do dia; na semana em andamento, produtos vs. meta semanal; na semana passada, '
-    + 'extras e produtos vs. meta semanal. Verde = bom, amarelo = atenção, vermelho = pouca conversão.</p>'
+    + '<p class="note"><b>Semáforo da semana fechada 14–19/12</b> (extras e produtos vs. meta semanal): rede amarela (extras 163/185 = 88%, produtos 20/19 = 105%); '
+    + 'Unidade I amarela (89%/144%); Unidade II amarela (96%/71%); Unidade III vermelha (70%/67%). '
+    + 'Verdes: Murilo, Samuel e Juan. Amarelos: Simas, Gabriel Nogueira e Rubilar. Vermelhos: Redy, Alexandre e Ozzy. '
+    + 'Nos outros períodos o semáforo muda de critério e está rotulado no card.</p>'
     + '</div></details>';
 }
 
@@ -1945,19 +1934,19 @@ function geralView(){
   html += alertsHtml("geral");
 
   html += '<div class="grid">'
-    + kpi("Pace de dezembro · rede", brl0(PACE.rede.valor) + ' <small>70,0%</small>',
+    + kpi("Pace de dezembro · rede (foto 07:00)", brl0(PACE.rede.valor) + ' <small>70,0%</small>',
           "De " + brl0(PACE.rede.meta) + " de meta. Projeção do Pace: " + brl0(PACE.projecao)
           + " (102,3% da meta). Ainda caem " + brl0(PACE.aCair) + " de assinaturas no mês.", true, 70)
-    + kpi("Assinaturas ativas", '388 <small>27 atrasadas</small>',
-          "361 em dia e 27 atrasadas = 7,0% (13 vencidas + 14 não autorizadas).")
-    + kpi("Assinaturas novas em dezembro", '44',
-          "15 na semana e 3 ontem. Canceladas no mês: 39, incluindo 12 upgrades (o Dashboard mostra 27, outra definição).")
-    + kpi("Agenda de hoje · 19/12", '61',
-          "49 do clube + 12 sem clube, às 07:00. Ticket médio de dezembro: R$ 138,80. Ocupação geral: 32,5% (meta 65%).")
+    + kpi("Assinaturas ativas (foto 07:00)", '388 <small>27 atrasadas</small>',
+          "361 em dia e 27 atrasadas = 7,0% (13 vencidas + 14 não autorizadas) — foto de 19/12 às 07:00.")
+    + kpi("Assinaturas novas · mês 01–19/12", '48',
+          "19 na semana fechada (9 dos barbeiros + Indicação 2, Outros 7, Site 1) e 4 no sábado (Samuel 1, Redy 1, Outros 2).")
+    + kpi("Agenda do sábado · 19/12 (foto 07:00)", '61',
+          "49 do clube + 12 sem clube, na foto das 07:00. Ticket médio de dezembro: R$ 138,80. Ocupação geral: 32,5% (meta 65%).")
     + '</div>';
 
   html += '<div class="card"><h2>Previsão de fechamento de dezembro</h2>'
-    + '<p class="hint">Pelo ritmo atual do Pace, dezembro fecha em <b style="color:var(--text)">'
+    + '<p class="hint">Pelo ritmo do Pace (foto de 19/12 às 07:00), dezembro fecha em <b style="color:var(--text)">'
     + brl0(PACE.projecao) + '</b> — <b style="color:var(--text)">102,3% da meta</b> de ' + brl0(PACE.rede.meta)
     + ' e acima dos R$ 74.327 de novembro. Para isso faltam ' + brl0(PACE.faltaComandas)
     + ' de comandas: “hoje pede” ' + brl0(PACE.hojePede) + '/dia contra média atual de '
@@ -1968,17 +1957,17 @@ function geralView(){
   html += periodKpis(s, "rede");
   var prevKeyG = {semana:"passada", passada:"semana", mes:"mes", ontem:"ontem"}[state.period];
   html += comparativoHtml(s, SUBTOTAL[prevKeyG].rede,
-    state.period === "semana" ? "Comparativo da rede — vs. semana passada (07–12/12)"
-    : state.period === "passada" ? "Comparativo da rede — vs. semana em andamento (14–18/12 fechado)"
+    state.period === "semana" ? "Comparativo da rede — semana fechada vs. semana passada (07–12/12)"
+    : state.period === "passada" ? "Comparativo da rede — semana passada vs. semana fechada (14–19/12)"
     : "Comparativo do período",
     state.period === "mes" ? "Novembro fechou em R$ 74.326,54; a projeção de dezembro é R$ 88.035 (▲ +18,4%)." : null);
   if(state.period === "ontem"){
-    html += '<p class="note" style="margin:-4px 2px 14px">Ontem foram 89 clientes distintos somados (91 atendimentos no PUMP) '
-      + 'e 165 serviços. Bebidas fora da conta de produtos: Juan 1 (R$ 13,50) e Simas 1 (R$ 10,00).</p>';
+    html += '<p class="note" style="margin:-4px 2px 14px">Sábado 19/12 isolado: 68 clientes distintos somados, '
+      + '72 atendimentos e 141 serviços, com as comandas zeradas às 18:38 nas 3 unidades.</p>';
   }
 
   html += '<h2 class="section-title">Semáforo das unidades — '+PERIOD_LABEL[state.period]+'</h2>';
-  html += '<p class="note" style="margin:-4px 2px 12px">O semáforo muda com o período escolhido. O % ao lado continua sendo o Pace de dezembro (foto de 19/12 às 07:00).</p>';
+  html += '<p class="note" style="margin:-4px 2px 12px">O semáforo muda com o período escolhido. O % ao lado continua sendo o Pace de dezembro (foto de 19/12 às 07:00, não do fechamento das 18:46).</p>';
   ["I","II","III"].forEach(function(u){
     var unit = UNITS[u], pace = PACE[u], us = unitStatus(u);
     html += '<button class="unit-row" data-goto="'+u+'"><span class="dot '+us.status+'"></span>'
@@ -1992,10 +1981,10 @@ function geralView(){
   html += '<h2 class="section-title">Barbeiros — '+PERIOD_LABEL[state.period]+'</h2>';
   html += barberPeriodHtml();
   html += rankingHtml(BARBERS);
-  html += weeklySummaryHtml(BARBERS, "Resumão da semana fechada — rede inteira");
+  html += weeklySummaryHtml(BARBERS, "Resumão da semana fechada 14–19/12 — rede inteira");
 
   /* pace detalhe */
-  html += '<details class="card"><summary>Pace de dezembro em detalhe</summary><div class="details-body">'
+  html += '<details class="card"><summary>Pace de dezembro em detalhe (foto de 19/12 às 07:00)</summary><div class="details-body">'
     + '<p class="hint">Composição da rede: '+PACE.composicao+'. Faltam '+brl0(PACE.faltaComandas)
     + ' de comandas para a meta — “hoje pede” '+brl0(PACE.hojePede)+'/dia, com média atual de '+brl0(PACE.mediaDia)+'/dia.</p>'
     + '<div class="rows">'
@@ -2006,29 +1995,21 @@ function geralView(){
     + '</div></div></details>';
 
   /* recompra */
-  html += '<details class="card"><summary>Recompra vencida — dinheiro na mesa</summary><div class="details-body">'
-    + '<p class="hint"><b style="color:var(--text)">453 recompras vencidas esperando</b> — é dinheiro já vendido uma vez, '
-    + 'só falta chamar o cliente de volta. São 453 itens de 285 clientes distintos, mais 42 vencendo de 19 a 22/12.</p>'
-    + '<div class="rows">'
-    + '<div class="rowline"><span class="l">Vencidas há mais de 30 dias</span><span class="r num">172</span></div>'
-    + '<div class="rowline"><span class="l">Vencidas há 8 a 30 dias</span><span class="r num">183</span></div>'
-    + '<div class="rowline"><span class="l">Vencidas há 1 a 7 dias</span><span class="r num">98</span></div>'
-    + '<div class="rowline"><span class="l">Devidas ontem (18/12) · devidas na semana (14–19/12)</span><span class="r num">25 · 82</span></div>'
-    + '<div class="rowline"><span class="l"><b>Itens mais vencidos:</b> sobrancelha 181 · depilação nariz 60 · depilação orelha 46 · hidratação 39 · limpeza de pele profunda 19 · shampoo 17 · sobrancelha na cera 11 · pomadas/balms ~40 somados</span></div>'
-    + '</div>'
-    + '<div class="correction"><b>Estimativa</b> do que está parado (preços de referência de outros relatórios: '
-    + 'sobrancelha R$ 22,50 e depilação R$ 15,00): só sobrancelha + depilações vencidas = 181 × R$ 22,50 + 106 × R$ 15,00 '
-    + '= <b>R$ 5.662,50 estimados</b> parados nesses 3 itens. É estimativa rotulada — o preço não aparece na tela de recompra.</div></div></details>';
+  html += '<details class="card"><summary>Recompra devida — não registrado por barbeiro</summary><div class="details-body">'
+    + '<p class="hint"><b style="color:var(--text)">Recompra devida dos clientes atendidos: não registrado.</b> '
+    + 'A fonte não cruza atendimento com recompra vencida — existe uma lista separada com 758 registros ativos, '
+    + 'sem barbeiro e sem marca comprou/não comprou no atendimento. Por isso este dashboard não mostra número '
+    + 'nem estimativa de recompra por barbeiro, e nenhum “deixou de vender R$”.</p>'
+    + '</div></details>';
 
   /* assinaturas detalhe */
-  html += '<details class="card"><summary>Assinaturas em dezembro</summary><div class="details-body">'
-    + '<p class="hint">44 novas no mês por origem: Outros 16 · Indicação 4 · Rubilar 4 · Redy 4 · Murilo 3 · App 2 · '
-    + 'Gabriel Nogueira 2 · Ozzy 2 · Alexandre 1 · Juan 1 · Recepção 1 · Samuel 1 · Simas 1 · Site 1 · Não identificado 1. '
-    + 'Ontem foram 3 (Outros, Redy e Samuel).</p>'
+  html += '<details class="card"><summary>Assinaturas — semana fechada, sábado e mês</summary><div class="details-body">'
+    + '<p class="hint"><b style="color:var(--text)">Semana fechada 14–19/12: 19 assinaturas</b> = 9 dos barbeiros '
+    + '(Redy 3, Samuel 2, Rubilar 2, Gabriel Nogueira 1, Ozzy 1) + Indicação 2, Outros 7, Site 1. '
+    + '<b style="color:var(--text)">Sábado 19/12: 4</b> = Samuel 1, Redy 1, Outros 2.</p>'
     + '<div class="rows">'
-    + '<div class="rowline"><span class="l"><b>Melhor conversão de assinatura no mês:</b> Redy 12,5% dos clientes dele assinaram, depois Rubilar 7,1% e Ozzy 6,7%</span></div>'
-    + '<div class="rowline"><span class="l"><b>Canceladas no mês:</b> 39 no total, incluindo 12 upgrades — Financeiro 16 · Upgrade 12 · Mudança de cidade 4 · outros 7</span></div>'
-    + '<div class="rowline"><span class="l">Clientes novos (PUMP): 11 na semana · 43 no mês · 746 no ano. Avaliação média 4,95 (melhor: Juan).</span></div>'
+    + '<div class="rowline"><span class="l"><b>Mês 01–19/12: 48 assinaturas</b> = 21 dos barbeiros (Redy 5, Rubilar 4, Murilo 3, Samuel 2, Gabriel Nogueira 2, Ozzy 2, Simas 1, Juan 1, Alexandre 1) + Outros 18, Indicação 4, App 2, Não identificado 1, Recepção 1, Site 1</span></div>'
+    + '<div class="rowline"><span class="l"><b>Foto de 19/12 às 07:00:</b> 388 assinaturas ativas, 27 atrasadas (7,0%)</span></div>'
     + '</div></div></details>';
 
   /* meta anual */
@@ -2050,7 +2031,7 @@ function geralView(){
     + 'Novembro já fez R$ 74.326,54 e outubro R$ 82.108,77: o ritmo já existe — precisa virar todo mês e crescer nas 3 unidades, '
     + 'principalmente a III.</p>'
     + '<div class="months">'+cols+'</div>'
-    + '<p class="note">Faturamento mensal no Cash em 2026 (dez* = até 19/12). Barras laranja = meses acima do ritmo de '
+    + '<p class="note">Faturamento mensal no Cash em 2026 (dez* = Pace até a manhã de 19/12, foto das 07:00). Barras laranja = meses acima do ritmo de '
     + 'R$ 72,2 mil/mês que 2027 pede. A soma mai–dez dá R$ 437.347,96 — diferença de R$ 3.992,22 vs. o Dashboard '
     + 'Operacional (R$ 433.355,74), por definição/corte do painel. Os dois números estão aqui, rotulados.</p></div></details>';
 
@@ -2061,15 +2042,15 @@ function geralView(){
 function noDataView(){
   var d = state.noData;
   return '<div class="empty"><h2>Sem dados carregados de ' + fmtDate(d.from) + ' a ' + fmtDate(d.to) + '</h2>'
-    + '<p>Este dashboard é uma foto do Cash Barber extraída em <b>19/12/2026 às 07:00</b> — ele não busca '
+    + '<p>' + CARIMBO + ' Este dashboard é uma foto do Cash Barber — ele não busca '
     + 'datas novas sozinho. Peça ao Mustachinho no chat para carregar esse período (ex.: “carrega a semana '
     + 'passada no dashboard”) e ele entra aqui na próxima atualização.</p>'
     + '<p style="margin-top:10px">Enquanto isso, estes períodos já estão carregados:</p>'
     + '<div class="chips">'
-    + '<button class="btn-ghost" data-load="ontem">Ver ontem · 18/12</button>'
-    + '<button class="btn-ghost" data-load="semana">Ver semana · 14–18/12</button>'
+    + '<button class="btn-ghost" data-load="ontem">Ver sábado · 19/12</button>'
+    + '<button class="btn-ghost" data-load="semana">Ver semana fechada · 14–19/12</button>'
     + '<button class="btn-ghost" data-load="passada">Ver semana passada · 07–12/12</button>'
-    + '<button class="btn-ghost" data-load="mes">Ver mês · 01–18/12</button>'
+    + '<button class="btn-ghost" data-load="mes">Ver mês · 01–19/12</button>'
     + '</div></div>';
 }
 function render(){
@@ -2145,26 +2126,14 @@ function render(){
 }
 renderPin();
 <\/script>
-<script>
-(function(){
-  try{
-    var p=window.parent&&window.parent.state;
-    if(p&&p.role){
-      var pin=p.role==="dono"?"2016":(p.unit==="I"?"1111":"2222");
-      if(typeof enter==="function"&&typeof USERS!=="undefined"&&USERS[pin]){enter(USERS[pin]);return;}
-    }
-  }catch(e){}
-})();
-<\/script>
 </body>
 </html>
-
 </script>
 <script>
 "use strict";
-var DATA = {"PACE": {"rede": {"valor": 60260.85, "meta": 86086, "pct": 70}, "I": {"valor": 31887.99, "meta": 44111, "pct": 72.3}, "II": {"valor": 20800.61, "meta": 26540, "pct": 78.4}, "III": {"valor": 7572.25, "meta": 15436, "pct": 49.1}, "composicao": "assinaturas R$ 29.588 + comandas R$ 25.099 + assinaturas novas R$ 5.574", "aCair": 11342, "faltaComandas": 14483, "hojePede": 2120, "mediaDia": 1766, "projecao": 88035, "projecaoPct": 102.3}, "QUINZENA": {"rede": {"valor": 5298, "meta": 25427, "pct": 20.8}, "I": {"valor": 3139.5, "pct": 24.7, "hojePede": 1259}, "II": {"valor": 1887, "pct": 25.2, "hojePede": 624}, "III": {"valor": 271.4, "pct": 5.2, "hojePede": 864}}, "UNITS": {"I": {"nome": "Unidade I", "status": "g", "statusLabel": "Verde · bom", "why": "72,3% da meta de dezembro, produtos em 83% da meta e extras em 56% da meta.", "extrasMes": {"n": 214, "meta": 381, "pct": 56}, "produtosMes": {"n": 35, "meta": 42, "pct": 83}, "agendaHoje": {"total": 30, "clube": 25, "semClube": 5}}, "II": {"nome": "Unidade II", "status": "y", "statusLabel": "Amarelo · atenção", "why": "78,4% da meta de dezembro — o melhor % da rede — mas produtos em 66% da meta e agenda de hoje fraca fora o líder.", "extrasMes": {"n": 134, "meta": 221, "pct": 61, "nota": "inclui 3 extras do Gabriel Lima antes de ele sair"}, "produtosMes": {"n": 21, "meta": 32, "pct": 66}, "agendaHoje": {"total": 15, "clube": 12, "semClube": 3}}, "III": {"nome": "Unidade III", "status": "r", "statusLabel": "Vermelho · gargalo", "why": "Só 49,1% da meta de dezembro, produtos em 17% da meta e comandas da 2ª quinzena em apenas 5,2%.", "extrasMes": {"n": 46, "meta": 103, "pct": 45}, "produtosMes": {"n": 2, "meta": 12, "pct": 17}, "agendaHoje": {"total": 16, "clube": 12, "semClube": 4}, "plan": {"titulo": "Plano de ação da Unidade III — semana de 22 a 27/12", "diagnostico": "49,1% da meta de dezembro e comandas da 2ª quinzena em só 5,2% (R$ 271,40). É o gargalo da rede.", "meta": "Comandas de pelo menos R$ 864 por dia (o “hoje pede” do Pace).", "acoes": ["Foco total em extra + produto em cada cliente que sentar na cadeira.", "Chamar os clientes de recompra vencida para voltar.", "Vender assinatura a quem ainda paga avulso."], "acompanha": "Emanoel acompanha (a Unidade III ainda não tem líder). Semana curta: 24/12 até 12h e 25/12 fechado."}}}, "BARBERS": [{"id": "murilo", "nome": "Murilo", "unidade": "I", "lider": true, "status": "g", "statusLabel": "Verde · bom", "why": "Produtos em 127% da meta do mês e cadeira em 112% da meta Bronze.", "agenda": {"n": 15, "pct": 100}, "ontem": {"clientes": 20, "servicos": 38, "extras": 11, "produtos": 2, "produtosRs": 81, "fatServ": 383, "cadeira": 667.8, "comissao": 191.5}, "semana": {"clientes": 62, "servicos": 120, "extras": 32, "produtos": 7, "produtosRs": 454.5, "fatServ": 1406.5, "cadeira": 2878.56, "comissao": 703.25, "extrasMeta": 40, "produtosMeta": 3}, "mes": {"clientes": 114, "servicos": 403, "extras": 106, "produtos": 19, "produtosRs": 1229.5, "prodMeta": 15, "prodMetaPct": 127, "assinaturas": 3, "assinConv": 2.6, "fatServ": 5033, "cadeira": 9613.49, "bronzePct": 112, "bronzeRs": 8568.98, "comissao": 2516.5, "extrasMeta": 174, "produtosMeta": 15}, "extrasAte16": 85, "extras17": 10, "passada": {"clientes": 79, "servicos": null, "extras": 39, "extrasMeta": 40, "produtos": 5, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": 2, "novos": 2}}, {"id": "samuel", "nome": "Samuel", "unidade": "I", "status": "y", "statusLabel": "Amarelo · atenção", "why": "Produtos em só 43% da meta do mês e 0 produtos ontem.", "agenda": {"n": 8, "pct": 74}, "ontem": {"clientes": 15, "servicos": 31, "extras": 9, "produtos": 0, "produtosRs": 0, "fatServ": 415, "cadeira": 567.45, "comissao": 166}, "semana": {"clientes": 40, "servicos": 83, "extras": 23, "produtos": 2, "produtosRs": 157.5, "fatServ": 1420, "cadeira": 2198.78, "comissao": 568, "extrasMeta": 30, "produtosMeta": 3}, "mes": {"clientes": 69, "servicos": 265, "extras": 63, "produtos": 6, "produtosRs": 418.5, "prodMeta": 14, "prodMetaPct": 43, "assinaturas": 1, "assinConv": 1.4, "fatServ": 3090, "cadeira": 5615.52, "bronzePct": 113, "comissao": 1236, "extrasMeta": 107, "produtosMeta": 14}, "plan": {"diagnostico": "O gargalo é produto: 6 de 14 no mês (43% da meta) e 0 ontem, mesmo com 15 clientes.", "meta": "3 produtos na semana (a meta semanal dele) e manter extras em pelo menos 50% dos clientes.", "acoes": ["Seg a qua: oferecer pomada/balm no acabamento de toda barba.", "Qui e sáb: indicar shampoo a quem fez hidratação ou luzes."], "acompanha": "Murilo confere no fim de cada dia quantos produtos ele vendeu."}, "extrasAte16": 50, "extras17": 4, "passada": {"clientes": null, "servicos": null, "extras": 15, "extrasMeta": 30, "produtos": 2, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "simas", "nome": "Simas", "unidade": "I", "status": "y", "statusLabel": "Amarelo · atenção", "why": "Produtos em 44% da meta do mês (4 de 9).", "agenda": {"n": 6, "pct": 45}, "ontem": {"clientes": 9, "servicos": 15, "extras": 5, "produtos": 0, "produtosRs": 0, "fatServ": 225, "cadeira": 300.79, "comissao": 90}, "semana": {"clientes": 22, "servicos": 36, "extras": 8, "produtos": 0, "produtosRs": 0, "fatServ": 412.5, "cadeira": 719.08, "comissao": 165, "extrasMeta": 15, "produtosMeta": 2}, "mes": {"clientes": 57, "servicos": 149, "extras": 38, "produtos": 4, "produtosRs": 292.5, "prodMeta": 9, "prodMetaPct": 44, "assinaturas": 1, "assinConv": 1.8, "fatServ": 2268, "cadeira": 3687.04, "bronzePct": 100, "comissao": 907.2, "extrasMeta": 50, "produtosMeta": 9}, "plan": {"diagnostico": "O gargalo é produto: 4 de 9 no mês (44% da meta).", "meta": "2 produtos na semana (a meta semanal dele).", "acoes": ["Apresentar 1 produto para cada cliente de barba.", "Usar a recompra de sobrancelha como ponte para vender o produto."], "acompanha": "Murilo acompanha a contagem de produtos todo dia."}, "extrasAte16": 32, "extras17": 1, "passada": {"clientes": null, "servicos": null, "extras": 15, "extrasMeta": 15, "produtos": 2, "produtosMeta": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "redy", "nome": "Redy", "unidade": "I", "status": "y", "statusLabel": "Amarelo · atenção", "why": "0 extras ontem em 6 clientes e agenda de hoje com só 1 cliente (5% de ocupação) — mas produtos em 150% da meta e 4 assinaturas, a melhor conversão de assinatura da rede.", "agenda": {"n": 1, "pct": 5}, "ontem": {"clientes": 6, "servicos": 9, "extras": 0, "produtos": 2, "produtosRs": 135, "fatServ": 0, "cadeira": 207.21, "comissao": 0}, "semana": {"clientes": 18, "servicos": 29, "extras": 1, "produtos": 3, "produtosRs": 202.5, "fatServ": 162.5, "cadeira": 679.25, "comissao": 65, "extrasMeta": 15, "produtosMeta": 1}, "mes": {"clientes": 32, "servicos": 77, "extras": 7, "produtos": 6, "produtosRs": 370, "prodMeta": 4, "prodMetaPct": 150, "assinaturas": 4, "assinConv": 12.5, "fatServ": 1278.5, "cadeira": 2330.72, "bronzePct": 106, "comissao": 511.4, "extrasMeta": 50, "produtosMeta": 4}, "plan": {"diagnostico": "O gargalo é extra + agenda vazia: 0 extras ontem e só 1 cliente agendado hoje.", "meta": "Extra em pelo menos 1 de cada 3 clientes e encher a agenda.", "acoes": ["Oferecer sobrancelha ou depilação em todo corte.", "O líder ajuda a puxar clientes da recompra vencida para a cadeira dele."], "acompanha": "Murilo acompanha a agenda do dia seguinte toda noite."}, "extrasAte16": 7, "extras17": 0, "passada": {"clientes": null, "servicos": null, "extras": 3, "extrasMeta": 15, "produtos": 2, "produtosMeta": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "gabriel", "nome": "Gabriel Nogueira", "unidade": "II", "lider": true, "status": "y", "statusLabel": "Amarelo · atenção", "why": "0 produtos na semana e produtos em 50% da meta do mês.", "agenda": {"n": 11, "pct": 80}, "ontem": {"clientes": 13, "servicos": 27, "extras": 9, "produtos": 0, "produtosRs": 0, "fatServ": 380.5, "cadeira": 484.81, "comissao": 171.23}, "semana": {"clientes": 43, "servicos": 80, "extras": 22, "produtos": 0, "produtosRs": 0, "fatServ": 917, "cadeira": 1576.4, "comissao": 412.65, "extrasMeta": 25, "produtosMeta": 3}, "mes": {"clientes": 78, "servicos": 266, "extras": 79, "produtos": 7, "produtosRs": 486, "prodMeta": 14, "prodMetaPct": 50, "assinaturas": 2, "assinConv": 2.6, "fatServ": 3471, "cadeira": 5867.45, "bronzePct": 109, "comissao": 1561.95, "extrasMeta": 99, "produtosMeta": 14}, "plan": {"diagnostico": "O gargalo é produto: 0 produtos na semana inteira, mesmo sendo o líder da unidade.", "meta": "3 produtos na semana (a meta semanal dele) e puxar a unidade pelo exemplo.", "acoes": ["Oferecer produto no fechamento de cada atendimento de assinatura.", "Segunda: revisar estoque e vitrine de produtos da unidade."], "acompanha": "Emanoel acompanha."}, "extrasAte16": 64, "extras17": 6, "passada": {"clientes": 52, "servicos": null, "extras": 28, "extrasMeta": 25, "produtos": 3, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": 0, "novos": 1}}, {"id": "juan", "nome": "Juan", "unidade": "II", "status": "g", "statusLabel": "Verde · bom", "why": "Extras em 89% dos clientes ontem e produtos em 93% da meta do mês.", "agenda": {"n": 2, "pct": 16}, "ontem": {"clientes": 9, "servicos": 18, "extras": 8, "produtos": 0, "produtosRs": 0, "fatServ": 456.5, "cadeira": 534.19, "comissao": 182.6}, "semana": {"clientes": 31, "servicos": 60, "extras": 16, "produtos": 4, "produtosRs": 292.5, "fatServ": 854, "cadeira": 1620.21, "comissao": 341.6, "extrasMeta": 20, "produtosMeta": 3}, "mes": {"clientes": 67, "servicos": 188, "extras": 46, "produtos": 13, "produtosRs": 957, "prodMeta": 14, "prodMetaPct": 93, "assinaturas": 1, "assinConv": 1.5, "fatServ": 2217.5, "cadeira": 4730.35, "bronzePct": 120, "comissao": 887, "extrasMeta": 72, "produtosMeta": 14}, "extrasAte16": 35, "extras17": 3, "passada": {"clientes": null, "servicos": null, "extras": 14, "extrasMeta": 20, "produtos": 5, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "alexandre", "nome": "Alexandre", "unidade": "II", "status": "r", "statusLabel": "Vermelho · pouca conversão", "why": "Cadeira em só 55% da meta Bronze, produtos em 25% da meta, só 17 clientes no mês e agenda de hoje com 2 clientes (11% de ocupação).", "agenda": {"n": 2, "pct": 11}, "ontem": {"clientes": 6, "servicos": 10, "extras": 2, "produtos": 0, "produtosRs": 0, "fatServ": 220, "cadeira": 268.14, "comissao": 88}, "semana": {"clientes": 9, "servicos": 18, "extras": 5, "produtos": 0, "produtosRs": 0, "fatServ": 287.5, "cadeira": 428.12, "comissao": 115, "extrasMeta": 10, "produtosMeta": 1}, "mes": {"clientes": 17, "servicos": 42, "extras": 6, "produtos": 1, "produtosRs": 45, "prodMeta": 4, "prodMetaPct": 25, "assinaturas": 1, "assinConv": 5.9, "fatServ": 704.5, "cadeira": 1100.97, "bronzePct": 55, "comissao": 281.8, "extrasMeta": 50, "produtosMeta": 4}, "plan": {"diagnostico": "O gargalo é volume + conversão: só 17 clientes no mês inteiro e cadeira em 55% da meta Bronze.", "meta": "Dobrar os clientes por dia vs. a semana passada, 1 produto na semana e extras em pelo menos 40% dos clientes.", "acoes": ["Segunda: o líder revisa a agenda e distribui os encaixes para ele.", "Todo cliente sem clube ouve a proposta da assinatura.", "Oferta de extra em 100% dos atendimentos, sem exceção."], "acompanha": "Gabriel Nogueira acompanha agenda e extras dele todo dia."}, "extrasAte16": 3, "extras17": 1, "passada": {"clientes": null, "servicos": null, "extras": 0, "extrasMeta": 10, "produtos": 1, "produtosMeta": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "rubilar", "nome": "Rubilar", "unidade": "III", "status": "y", "statusLabel": "Amarelo · atenção", "why": "Extras em só 14% dos clientes ontem e produtos em 25% da meta — mas 4 assinaturas vendidas e agenda de hoje cheia: 12 clientes (84%).", "agenda": {"n": 12, "pct": 84}, "ontem": {"clientes": 7, "servicos": 9, "extras": 1, "produtos": 0, "produtosRs": 0, "fatServ": 85.5, "cadeira": 143.27, "comissao": 34.2}, "semana": {"clientes": 26, "servicos": 40, "extras": 7, "produtos": 0, "produtosRs": 0, "fatServ": 381.5, "cadeira": 759.75, "comissao": 152.6, "extrasMeta": 15, "produtosMeta": 2}, "mes": {"clientes": 56, "servicos": 178, "extras": 37, "produtos": 2, "produtosRs": 135, "prodMeta": 8, "prodMetaPct": 25, "assinaturas": 4, "assinConv": 7.1, "fatServ": 1325.5, "cadeira": 3150.37, "bronzePct": 101, "comissao": 530.2, "extrasMeta": 53, "produtosMeta": 8}, "plan": {"diagnostico": "O gargalo é extra (14% ontem) e produto (2 de 8 no mês). Assinatura ele vende bem: 4 no mês.", "meta": "Extras em pelo menos 40% dos clientes, 2 produtos na semana e manter o ritmo de assinatura.", "acoes": ["Oferecer sobrancelha em todo corte — é o extra que ele mais vende.", "Apresentar produto no pós-barba de cada cliente."], "acompanha": "Emanoel acompanha (a Unidade III ainda não tem líder)."}, "extrasAte16": 31, "extras17": 5, "passada": {"clientes": 38, "servicos": null, "extras": 16, "extrasMeta": 15, "produtos": 0, "produtosMeta": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": 1, "novos": 2}}, {"id": "ozzy", "nome": "Ozzy", "unidade": "III", "status": "r", "statusLabel": "Vermelho · pouca conversão", "why": "0 produtos no mês inteiro, cadeira em 67% da meta Bronze e agenda de hoje com 4 clientes (26%) — os extras de ontem foram 100%, mas em só 4 clientes.", "agenda": {"n": 4, "pct": 26}, "ontem": {"clientes": 4, "servicos": 8, "extras": 4, "produtos": 0, "produtosRs": 0, "fatServ": 37.5, "cadeira": 71.2, "comissao": 15}, "semana": {"clientes": 17, "servicos": 29, "extras": 6, "produtos": 0, "produtosRs": 0, "fatServ": 156, "cadeira": 388.19, "comissao": 62.4, "extrasMeta": 15, "produtosMeta": 1}, "mes": {"clientes": 30, "servicos": 74, "extras": 9, "produtos": 0, "produtosRs": 0, "prodMeta": 4, "prodMetaPct": 0, "assinaturas": 2, "assinConv": 6.7, "fatServ": 673.5, "cadeira": 1334.24, "bronzePct": 67, "comissao": 269.4, "extrasMeta": 50, "produtosMeta": 4}, "plan": {"diagnostico": "O gargalo é produto (0 no mês inteiro) e volume de clientes.", "meta": "Primeiro produto da semana até quarta, pelo menos 1 no total, e encher a agenda.", "acoes": ["Apresentar balm ou pomada a todo cliente de barba.", "Emanoel puxa clientes da recompra vencida da Unidade III para a cadeira dele."], "acompanha": "Emanoel acompanha todo dia."}, "extrasAte16": 3, "extras17": 2, "passada": {"clientes": null, "servicos": null, "extras": 0, "extrasMeta": 15, "produtos": 0, "produtosMeta": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}], "SUBTOTAL": {"ontem": {"I": {"clientes": 50, "servicos": 93, "extras": 25, "produtos": 4, "produtosRs": 216, "fatServ": 1023, "cadeira": 1743.25, "comissao": 447.5}, "II": {"clientes": 28, "servicos": 55, "extras": 19, "produtos": 0, "produtosRs": 0, "fatServ": 1057, "cadeira": 1287.14, "comissao": 441.83}, "III": {"clientes": 11, "servicos": 17, "extras": 5, "produtos": 0, "produtosRs": 0, "fatServ": 123, "cadeira": 214.47, "comissao": 49.2}, "rede": {"clientes": 89, "servicos": 165, "extras": 49, "produtos": 4, "produtosRs": 216, "fatServ": 2203, "cadeira": 3244.86, "comissao": 938.53}}, "semana": {"I": {"clientes": 142, "servicos": 268, "extras": 64, "produtos": 12, "produtosRs": 814.5, "fatServ": 3401.5, "cadeira": 6475.67, "comissao": 1501.25}, "II": {"clientes": 83, "servicos": 158, "extras": 43, "produtos": 4, "produtosRs": 292.5, "fatServ": 2058.5, "cadeira": 3624.73, "comissao": 869.25}, "III": {"clientes": 43, "servicos": 69, "extras": 13, "produtos": 0, "produtosRs": 0, "fatServ": 537.5, "cadeira": 1147.94, "comissao": 215}, "rede": {"clientes": 268, "servicos": 495, "extras": 120, "produtos": 16, "produtosRs": 1107, "fatServ": 5997.5, "cadeira": 11248.34, "comissao": 2585.5}}, "mes": {"I": {"clientes": 272, "servicos": 894, "extras": 214, "produtos": 35, "produtosRs": 2310.5, "fatServ": 11669.5, "cadeira": 21246.77, "comissao": 5171.1, "extrasMeta": 381, "produtosMeta": 42}, "II": {"clientes": 180, "servicos": 525, "extras": 134, "produtos": 21, "produtosRs": 1488, "fatServ": 6983, "cadeira": 12504.67, "comissao": 2966.75, "extrasMeta": 221, "produtosMeta": 32}, "III": {"clientes": 86, "servicos": 252, "extras": 46, "produtos": 2, "produtosRs": 135, "fatServ": 1999, "cadeira": 4484.61, "comissao": 799.6, "extrasMeta": 103, "produtosMeta": 12}, "rede": {"clientes": 538, "servicos": 1671, "extras": 394, "produtos": 58, "produtosRs": 3933.5, "fatServ": 20651.5, "cadeira": 38236.05, "comissao": 8937.45, "extrasMeta": 705, "produtosMeta": 86}}, "passada": {"I": {"clientes": null, "servicos": null, "extras": 72, "extrasMeta": 100, "produtos": 11, "produtosMeta": 9, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "II": {"clientes": null, "servicos": null, "extras": 42, "extrasMeta": 70, "produtos": 9, "produtosMeta": 9, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "III": {"clientes": null, "servicos": null, "extras": 16, "extrasMeta": 30, "produtos": 0, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "rede": {"clientes": null, "servicos": null, "extras": 130, "extrasMeta": 200, "produtos": 20, "produtosMeta": 21, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}}}, "WHATSAPP": {"murilo": "47989280803", "samuel": "92986044359", "simas": "47992658133", "redy": "47996904079", "gabriel": "47991671719", "juan": "47996677225", "alexandre": "47992127391", "rubilar": "47997152730", "ozzy": "47988824274"}, "LEADER_BY_UNIT": {"I": "murilo", "II": "gabriel"}, "PERIOD_LABEL": {"ontem": "Ontem · 18/12", "semana": "Semana em andamento · 14 a 18/12 fechado (19/12 ainda não fechado)", "passada": "Semana passada · 07 a 12/12", "mes": "Mês · 01 a 18/12"}, "EXTRA": {"assinaturas": {"novas": 44, "canceladas": 39, "upgrades": 12, "atrasadas": 27, "atrasadasPct": 7.0, "origem": "Outros 16 · Indicação 4 · Rubilar 4 · Redy 4 · Murilo 3 · App 2 · Gabriel Nogueira 2 · Ozzy 2 · Alexandre 1 · Juan 1 · Recepção 1 · Samuel 1 · Simas 1 · Site 1 · Não identificado 1", "cancelMotivos": "Financeiro 16 · Upgrade 12 · Mudança de cidade 4 · outros 7", "novosPump": "11 na semana · 43 no mês · 746 no ano · avaliação média 4,95 (melhor: Juan)"}, "recompra": {"vencidas": 453, "clientes": 285, "vencendo": 42, "vencendoLabel": "19 a 22/12", "mais30": 172, "de8a30": 183, "de1a7": 98, "devidasOntem": 25, "devidasSemana": 82, "estimativa": 5662.5, "itens": "sobrancelha 181 · depilação nariz 60 · depilação orelha 46 · hidratação 39 · limpeza de pele profunda 19 · shampoo 17 · sobrancelha na cera 11 · pomadas/balms ~40 somados"}, "agendaHojeRede": {"ocupacao": 32.5, "meta": 65}, "ano2026": {"acumulado": 433355.74, "meta2027": 866711.48, "mediaMes2027": 72225.96, "meses": [["mai", 6229.57], ["jun", 22776.3], ["jul", 43672.13], ["ago", 74498.25], ["set", 73475.55], ["out", 82108.77], ["nov", 74326.54], ["dez*", 60260.85]]}}, "capturedLabel": "19/12/2026 às 07:00", "periodRanges": {"ontem": {"from": "2026-12-18", "to": "2026-12-18"}, "semana": {"from": "2026-12-14", "to": "2026-12-18"}, "passada": {"from": "2026-12-07", "to": "2026-12-12"}, "mes": {"from": "2026-12-01", "to": "2026-12-18"}}};
+var DATA = {"PACE": {"rede": {"valor": 60260.85, "meta": 86086, "pct": 70}, "I": {"valor": 31887.99, "meta": 44111, "pct": 72.3}, "II": {"valor": 20800.61, "meta": 26540, "pct": 78.4}, "III": {"valor": 7572.25, "meta": 15436, "pct": 49.1}, "composicao": "assinaturas R$ 29.588 + comandas R$ 25.099 + assinaturas novas R$ 5.574", "aCair": 11342, "faltaComandas": 14483, "hojePede": 2120, "mediaDia": 1766, "projecao": 88035, "projecaoPct": 102.3}, "QUINZENA": {"rede": {"valor": 5298, "meta": 25427, "pct": 20.8}, "I": {"valor": 3139.5, "pct": 24.7, "hojePede": 1259}, "II": {"valor": 1887, "pct": 25.2, "hojePede": 624}, "III": {"valor": 271.4, "pct": 5.2, "hojePede": 864}}, "UNITS": {"I": {"nome": "Unidade I", "status": "g", "statusLabel": "Verde · dezembro (foto 07:00)", "why": "Pace de dezembro em 72,3% (foto de 19/12 às 07:00); no mês 01–19/12, extras 239/381 (63%) e produtos 36/42 (86%).", "extrasMes": {"n": 239, "meta": 381, "pct": 63}, "produtosMes": {"n": 36, "meta": 42, "pct": 86}, "agendaHoje": {"total": 30, "clube": 25, "semClube": 5}}, "II": {"nome": "Unidade II", "status": "y", "statusLabel": "Amarelo · atenção", "why": "Pace de dezembro em 78,4% (foto de 19/12 às 07:00) — o melhor % da rede — mas no mês 01–19/12 produtos em 22/32 (69%).", "extrasMes": {"n": 141, "meta": 221, "pct": 64, "nota": "sem o Gabriel Lima, que saiu em 16/12"}, "produtosMes": {"n": 22, "meta": 32, "pct": 69}, "agendaHoje": {"total": 15, "clube": 12, "semClube": 3}}, "III": {"nome": "Unidade III", "status": "r", "statusLabel": "Vermelho · gargalo", "why": "Pace de dezembro em só 49,1% (foto de 19/12 às 07:00) e, no mês 01–19/12, extras 54/103 (52%) e produtos 4/12 (33%).", "extrasMes": {"n": 54, "meta": 103, "pct": 52}, "produtosMes": {"n": 4, "meta": 12, "pct": 33}, "agendaHoje": {"total": 16, "clube": 12, "semClube": 4}, "plan": {"titulo": "Plano de ação da Unidade III — semana curta de 21 a 26/12 (24/12 até 12h, 25/12 fechado)", "diagnostico": "Semana fechada vermelha: extras 21/30 (70%) e produtos 2/3 (67%), menor volume da rede e Pace de dezembro em 49,1% (foto das 07:00).", "meta": "Rubilar 15 extras (10 até quarta) e 2 produtos; Ozzy pelo menos 10 extras e 1 produto até quarta. Unidade: pelo menos 25 extras e 3 produtos na semana curta (metas cheias de referência: 30 extras e 3 produtos).", "acoes": ["Rubilar: sobrancelha/bigode oferecidos em todo corte de segunda a quarta, para não depender do sábado; manter produto no pós-barba.", "Ozzy: primeiro produto da semana até quarta (balm/pomada apresentado a todo cliente de barba) e sobrancelha/bigode em todo corte.", "Recompra devida por barbeiro: não registrado (a fonte não cruza atendimento com recompra vencida) — não cobrar número que não existe."], "acompanha": "Emanoel acompanha Rubilar e Ozzy direto, todo dia (a Unidade III ainda não tem líder)."}}}, "BARBERS": [{"id": "murilo", "nome": "Murilo", "unidade": "I", "lider": true, "status": "g", "statusLabel": "Verde · semana fechada", "why": "Semana fechada: extras 43/40 (108%) e produtos 7/3 (233%), com 80 atendimentos.", "agenda": {"n": 15, "pct": 100}, "ontem": {"clientes": 14, "atendimentos": 14, "servicos": 32, "extras": 11, "produtos": 0, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 72, "atendimentos": 80, "servicos": 152, "extras": 43, "produtos": 7, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 40, "produtosMeta": 3, "extrasDetalhe": "sobrancelha 19, dep. nariz 9, hidratação 8, bigode 2, dep. orelha 2, camuflagem 1, limpeza 1, luzes 1", "produtosDetalhe": "tônico minoxidil 2, balm 1, esponja 1, óleo 1, pomada matte 1, shampoo 1"}, "mes": {"clientes": 118, "atendimentos": 230, "servicos": 435, "extras": 117, "produtos": 19, "assinaturas": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 174, "produtosMeta": 15}, "passada": {"clientes": 79, "atendimentos": null, "servicos": null, "extras": 39, "extrasMeta": 40, "produtos": 5, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": 2, "novos": 2}}, {"id": "samuel", "nome": "Samuel", "unidade": "I", "status": "g", "statusLabel": "Verde · semana fechada", "why": "Semana fechada: extras 33/30 (110%), produtos 3/3 (100%) e conversão de 63%, a melhor da rede.", "agenda": {"n": 8, "pct": 74}, "ontem": {"clientes": 11, "atendimentos": 11, "servicos": 27, "extras": 10, "produtos": 1, "assinaturas": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 47, "atendimentos": 52, "servicos": 110, "extras": 33, "produtos": 3, "assinaturas": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 30, "produtosMeta": 3, "extrasDetalhe": "sobrancelha 14, bigode 5, dep. nariz 4, hidratação 4, dep. orelha 1, limpeza 1, pigmentação barba 1, pigmentação global 1, platinado 1, relaxamento 1", "produtosDetalhe": "pomada efeito molhado 1, shampoo 1, tônico GHK 1"}, "mes": {"clientes": 72, "atendimentos": 142, "servicos": 292, "extras": 73, "produtos": 7, "assinaturas": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 107, "produtosMeta": 14}, "passada": {"clientes": null, "atendimentos": null, "servicos": null, "extras": 15, "extrasMeta": 30, "produtos": 2, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "simas", "nome": "Simas", "unidade": "I", "status": "y", "statusLabel": "Amarelo · atenção", "why": "Semana fechada: extras 12/15 (80%, faltaram 3) e nenhum produto (0/2).", "agenda": {"n": 6, "pct": 45}, "ontem": {"clientes": 9, "atendimentos": 9, "servicos": 12, "extras": 4, "produtos": 0, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 30, "atendimentos": 33, "servicos": 48, "extras": 12, "produtos": 0, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 15, "produtosMeta": 2, "extrasDetalhe": "sobrancelha 6, dep. nariz 2, luzes 2, bigode 1, limpeza 1", "produtosDetalhe": "nenhum produto na semana"}, "mes": {"clientes": 60, "atendimentos": 95, "servicos": 161, "extras": 42, "produtos": 4, "assinaturas": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 50, "produtosMeta": 9}, "passada": {"clientes": null, "atendimentos": null, "servicos": null, "extras": 15, "extrasMeta": 15, "produtos": 2, "produtosMeta": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "redy", "nome": "Redy", "unidade": "I", "status": "r", "statusLabel": "Vermelho · semana fechada", "why": "Semana fechada: extras 1/15 (7%, faltaram 14) — mas produtos 3/1 (300%) e 3 assinaturas, a melhor da semana.", "agenda": {"n": 1, "pct": 5}, "ontem": {"clientes": 3, "atendimentos": 4, "servicos": 6, "extras": 0, "produtos": 0, "assinaturas": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 20, "atendimentos": 24, "servicos": 35, "extras": 1, "produtos": 3, "assinaturas": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 15, "produtosMeta": 1, "extrasDetalhe": "sobrancelha 1", "produtosDetalhe": "shampoo 2, balm 1"}, "mes": {"clientes": 34, "atendimentos": 57, "servicos": 83, "extras": 7, "produtos": 6, "assinaturas": 5, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 50, "produtosMeta": 4}, "passada": {"clientes": null, "atendimentos": null, "servicos": null, "extras": 3, "extrasMeta": 15, "produtos": 2, "produtosMeta": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "gabriel", "nome": "Gabriel Nogueira", "unidade": "II", "lider": true, "status": "y", "statusLabel": "Amarelo · atenção", "why": "Semana fechada: extras 26/25 (104%), mas nenhum produto (0/3) sendo o líder da unidade.", "agenda": {"n": 11, "pct": 80}, "ontem": {"clientes": 11, "atendimentos": 11, "servicos": 19, "extras": 4, "produtos": 0, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 51, "atendimentos": 56, "servicos": 99, "extras": 26, "produtos": 0, "assinaturas": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 25, "produtosMeta": 3, "extrasDetalhe": "sobrancelha 10, bigode 6, dep. nariz 4, dep. orelha 4, limpeza 1, luzes 1", "produtosDetalhe": "nenhum produto na semana"}, "mes": {"clientes": 79, "atendimentos": 154, "servicos": 285, "extras": 83, "produtos": 7, "assinaturas": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 99, "produtosMeta": 14}, "passada": {"clientes": 52, "atendimentos": null, "servicos": null, "extras": 28, "extrasMeta": 25, "produtos": 3, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": 0, "novos": 1}}, {"id": "juan", "nome": "Juan", "unidade": "II", "status": "g", "statusLabel": "Verde · semana fechada", "why": "Semana fechada: extras 20/20 (100%) e produtos 5/3 (167%) — carregou os produtos da Unidade II.", "agenda": {"n": 2, "pct": 16}, "ontem": {"clientes": 6, "atendimentos": 7, "servicos": 12, "extras": 4, "produtos": 1, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 35, "atendimentos": 43, "servicos": 72, "extras": 20, "produtos": 5, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 20, "produtosMeta": 3, "extrasDetalhe": "sobrancelha 7, bigode 3, dep. nariz 3, dep. orelha 2, luzes 2, pigmentação global 2, hidratação 1", "produtosDetalhe": "leave-in 2, cera 1, pomada efeito molhado 1, tônico 1"}, "mes": {"clientes": 71, "atendimentos": 119, "servicos": 200, "extras": 50, "produtos": 14, "assinaturas": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 72, "produtosMeta": 14}, "passada": {"clientes": null, "atendimentos": null, "servicos": null, "extras": 14, "extrasMeta": 20, "produtos": 5, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "alexandre", "nome": "Alexandre", "unidade": "II", "status": "r", "statusLabel": "Vermelho · semana fechada", "why": "Semana fechada: só 10 clientes distintos e 12 atendimentos; extras 7/10 (70%) e nenhum produto (0/1).", "agenda": {"n": 2, "pct": 11}, "ontem": {"clientes": 2, "atendimentos": 3, "servicos": 6, "extras": 2, "produtos": 0, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 10, "atendimentos": 12, "servicos": 24, "extras": 7, "produtos": 0, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 10, "produtosMeta": 1, "extrasDetalhe": "sobrancelha 3, dep. nariz 2, hidratação 1, relaxamento 1", "produtosDetalhe": "nenhum produto na semana"}, "mes": {"clientes": 18, "atendimentos": 26, "servicos": 48, "extras": 8, "produtos": 1, "assinaturas": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 50, "produtosMeta": 4}, "passada": {"clientes": null, "atendimentos": null, "servicos": null, "extras": 0, "extrasMeta": 10, "produtos": 1, "produtosMeta": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}, {"id": "rubilar", "nome": "Rubilar", "unidade": "III", "status": "y", "statusLabel": "Amarelo · atenção", "why": "Semana fechada: extras 13/15 (87%, faltaram 2) e produtos 2/2 (100%), os únicos da Unidade III.", "agenda": {"n": 12, "pct": 84}, "ontem": {"clientes": 9, "atendimentos": 9, "servicos": 20, "extras": 6, "produtos": 2, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 33, "atendimentos": 36, "servicos": 60, "extras": 13, "produtos": 2, "assinaturas": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 15, "produtosMeta": 2, "extrasDetalhe": "sobrancelha 6, bigode 5, luzes 1, matização 1", "produtosDetalhe": "pomada 1, shampoo 1"}, "mes": {"clientes": 56, "atendimentos": 122, "servicos": 198, "extras": 43, "produtos": 4, "assinaturas": 4, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 53, "produtosMeta": 8}, "passada": {"clientes": 38, "atendimentos": null, "servicos": null, "extras": 16, "extrasMeta": 15, "produtos": 0, "produtosMeta": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": 1, "novos": 2}}, {"id": "ozzy", "nome": "Ozzy", "unidade": "III", "status": "r", "statusLabel": "Vermelho · semana fechada", "why": "Semana fechada: extras 8/15 (53%, faltaram 7) e nenhum produto (0/1; 0/4 no mês inteiro).", "agenda": {"n": 4, "pct": 26}, "ontem": {"clientes": 3, "atendimentos": 4, "servicos": 7, "extras": 2, "produtos": 0, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "semana": {"clientes": 19, "atendimentos": 23, "servicos": 36, "extras": 8, "produtos": 0, "assinaturas": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 15, "produtosMeta": 1, "extrasDetalhe": "bigode 5, sobrancelha 3", "produtosDetalhe": "nenhum produto na semana"}, "mes": {"clientes": 32, "atendimentos": 59, "servicos": 81, "extras": 11, "produtos": 0, "assinaturas": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "extrasMeta": 50, "produtosMeta": 4}, "passada": {"clientes": null, "atendimentos": null, "servicos": null, "extras": 0, "extrasMeta": 15, "produtos": 0, "produtosMeta": 1, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null, "assinaturas": null, "novos": null}}], "SUBTOTAL": {"ontem": {"I": {"clientes": 37, "atendimentos": 38, "servicos": 77, "extras": 25, "produtos": 1, "assinaturas": 2, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "II": {"clientes": 19, "atendimentos": 21, "servicos": 37, "extras": 10, "produtos": 1, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "III": {"clientes": 12, "atendimentos": 13, "servicos": 27, "extras": 8, "produtos": 2, "assinaturas": 0, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "rede": {"clientes": 68, "atendimentos": 72, "servicos": 141, "extras": 43, "produtos": 4, "assinaturas": 2, "assinaturasTotal": 4, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}}, "semana": {"I": {"clientes": 169, "atendimentos": 189, "servicos": 345, "extras": 89, "produtos": 13, "assinaturas": 5, "extrasMeta": 100, "produtosMeta": 9, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "II": {"clientes": 96, "atendimentos": 111, "servicos": 195, "extras": 53, "produtos": 5, "assinaturas": 1, "extrasMeta": 55, "produtosMeta": 7, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "III": {"clientes": 52, "atendimentos": 59, "servicos": 96, "extras": 21, "produtos": 2, "assinaturas": 3, "extrasMeta": 30, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "rede": {"clientes": 317, "atendimentos": 359, "servicos": 636, "extras": 163, "produtos": 20, "assinaturas": 9, "assinaturasTotal": 19, "extrasMeta": 185, "produtosMeta": 19, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}}, "mes": {"I": {"clientes": 284, "atendimentos": 524, "servicos": 971, "extras": 239, "produtos": 36, "assinaturas": 11, "extrasMeta": 381, "produtosMeta": 42, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "II": {"clientes": 168, "atendimentos": 299, "servicos": 533, "extras": 141, "produtos": 22, "assinaturas": 4, "extrasMeta": 221, "produtosMeta": 32, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "III": {"clientes": 88, "atendimentos": 181, "servicos": 279, "extras": 54, "produtos": 4, "assinaturas": 6, "extrasMeta": 103, "produtosMeta": 12, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "rede": {"clientes": 540, "atendimentos": 1004, "servicos": 1783, "extras": 434, "produtos": 62, "assinaturas": 21, "assinaturasTotal": 48, "extrasMeta": 705, "produtosMeta": 86, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}}, "passada": {"I": {"clientes": null, "servicos": null, "extras": 72, "extrasMeta": 100, "produtos": 11, "produtosMeta": 9, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "II": {"clientes": null, "servicos": null, "extras": 42, "extrasMeta": 70, "produtos": 9, "produtosMeta": 9, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "III": {"clientes": null, "servicos": null, "extras": 16, "extrasMeta": 30, "produtos": 0, "produtosMeta": 3, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}, "rede": {"clientes": null, "servicos": null, "extras": 130, "extrasMeta": 200, "produtos": 20, "produtosMeta": 21, "produtosRs": null, "fatServ": null, "cadeira": null, "comissao": null}}}, "WHATSAPP": {"murilo": "47989280803", "samuel": "92986044359", "simas": "47992658133", "redy": "47996904079", "gabriel": "47991671719", "juan": "47996677225", "alexandre": "47992127391", "rubilar": "47997152730", "ozzy": "47988824274"}, "LEADER_BY_UNIT": {"I": "murilo", "II": "gabriel"}, "PERIOD_LABEL": {"ontem": "Sábado · 19/12", "semana": "Semana fechada · 14–19/12", "passada": "Semana passada · 07–12/12", "mes": "Mês · 01–19/12"}, "EXTRA": {"assinaturas": {"novas": 44, "canceladas": 39, "upgrades": 12, "atrasadas": 27, "atrasadasPct": 7.0, "origem": "Outros 16 · Indicação 4 · Rubilar 4 · Redy 4 · Murilo 3 · App 2 · Gabriel Nogueira 2 · Ozzy 2 · Alexandre 1 · Juan 1 · Recepção 1 · Samuel 1 · Simas 1 · Site 1 · Não identificado 1", "cancelMotivos": "Financeiro 16 · Upgrade 12 · Mudança de cidade 4 · outros 7", "novosPump": "11 na semana · 43 no mês · 746 no ano · avaliação média 4,95 (melhor: Juan)"}, "recompra": {"vencidas": 453, "clientes": 285, "vencendo": 42, "vencendoLabel": "19 a 22/12", "mais30": 172, "de8a30": 183, "de1a7": 98, "devidasOntem": 25, "devidasSemana": 82, "estimativa": 5662.5, "itens": "sobrancelha 181 · depilação nariz 60 · depilação orelha 46 · hidratação 39 · limpeza de pele profunda 19 · shampoo 17 · sobrancelha na cera 11 · pomadas/balms ~40 somados"}, "agendaHojeRede": {"ocupacao": 32.5, "meta": 65}, "ano2026": {"acumulado": 433355.74, "meta2027": 866711.48, "mediaMes2027": 72225.96, "meses": [["mai", 6229.57], ["jun", 22776.3], ["jul", 43672.13], ["ago", 74498.25], ["set", 73475.55], ["out", 82108.77], ["nov", 74326.54], ["dez*", 60260.85]]}}, "capturedLabel": "19/12/2026 às 18:46 — semana 14–19/12 fechada (Pace/agenda: foto das 07:00)", "periodRanges": {"ontem": {"from": "2026-12-19", "to": "2026-12-19"}, "semana": {"from": "2026-12-14", "to": "2026-12-19"}, "passada": {"from": "2026-12-07", "to": "2026-12-12"}, "mes": {"from": "2026-12-01", "to": "2026-12-19"}}};
 var RAW = "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/";
-var state = {role:null, unit:null, tab:"gestao", period:"mes", barber:null, pin:"", tv:null, tvSel:null, tvEdited:false, radio:null, radioEdited:false, installDismissed:false};
+var state = {role:null, unit:null, tab:"gestao", period:"semana", barber:null, pin:"", tv:null, tvSel:null, tvEdited:false, radio:null, radioEdited:false, installDismissed:false};
 var $ = function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function brl(v){return "R$ "+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -2184,7 +2153,7 @@ function barberStatus(b,p){
     if((s.clientes||0)<5&&st==="g"){st="y";note=" Amostra pequena ("+s.clientes+" clientes), por isso não fica verde só por ontem."}
     return{status:st,label:statusLabel(st),why:"Ontem: "+conv+"% de conversão de extras ("+s.extras+" extras em "+s.clientes+" clientes) e "+s.produtos+" produto(s)."+note}}
   if(p==="semana"){var meta=b.passada.produtosMeta||0;var pc=meta?pctOf(s.produtos,meta):0;var st2=pc>=90?"g":pc>=40?"y":"r";
-    return{status:st2,label:statusLabel(st2),why:"Semana em andamento: "+s.extras+" extras ("+pctOf(s.extras||0,s.extrasMeta||0)+"% da meta semanal de "+s.extrasMeta+") e "+s.produtos+" de "+meta+" produtos da meta semanal ("+pc+"%)."}}
+    return{status:st2,label:statusLabel(st2),why:"Semana fechada 14–19/12: "+s.extras+" extras ("+pctOf(s.extras||0,s.extrasMeta||0)+"% da meta semanal de "+s.extrasMeta+") e "+s.produtos+" de "+meta+" produtos da meta semanal ("+pc+"%)."}}
   var ep=pctOf(s.extras||0,s.extrasMeta||0),pp=pctOf(s.produtos,s.produtosMeta||0);
   var avg=Math.round((Math.min(ep,100)+Math.min(pp,100))/2);var st3=avg>=85?"g":avg>=40?"y":"r";
   return{status:st3,label:statusLabel(st3),why:"Semana passada: extras "+s.extras+" de "+s.extrasMeta+" ("+ep+"% da meta) e produtos "+s.produtos+" de "+s.produtosMeta+" ("+pp+"% da meta)."};
@@ -2336,13 +2305,13 @@ function unitCard(u){
 function renderGestao(){
   var agenda=visibleUnits().map(function(u){
     var a=DATA.UNITS[u].agendaHoje;
-    return "<b>Unidade "+u+":</b> "+a.total+" agendamentos hoje ("+a.clube+" clube · "+a.semClube+" sem clube)";
+    return "<b>Unidade "+u+":</b> "+a.total+" agendados no sábado ("+a.clube+" clube · "+a.semClube+" sem clube)";
   }).join("<br>");
   $("app").innerHTML=header()+installBanner()+
    '<h1>Gestão completa</h1>'+
-   '<section class="card"><h2>Agenda de hoje por unidade</h2><p class="dim">'+agenda+'</p></section>'+
+   '<section class="card"><h2>Agenda do sábado 19/12 por unidade (foto das 07:00)</h2><p class="dim">'+agenda+'<br>Agenda e Pace são a foto de 19/12 às 07:00, antes do fechamento das 18:46.</p></section>'+
    '<iframe id="gestaoCompletaFrame" title="Gestão completa Sir Mustache" style="width:100%;height:calc(100dvh - 210px);min-height:640px;border:0;border-radius:16px;background:transparent"></iframe>'+
-   '<p class="dim">Foto real do Cash Barber de '+esc(DATA.capturedLabel)+'. Alimentação: seg–sex ~20h40 e sábado ~18h10. Nesta versão o PIN é trava de tela; login de verdade no servidor é o próximo passo.</p>';
+   '<p class="dim">Dados do Cash Barber de '+esc(DATA.capturedLabel)+'. Alimentação: seg–sex ~20h40 e sábado ~18h10. Nesta versão o PIN é trava de tela; login de verdade no servidor é o próximo passo.</p>';
   var tpl=document.getElementById("gestaoCompletaTpl");
   var frame=document.getElementById("gestaoCompletaFrame");
   if(tpl&&frame){frame.srcdoc=tpl.textContent.replace(/<\\\/script>/g,"</"+"script>");}

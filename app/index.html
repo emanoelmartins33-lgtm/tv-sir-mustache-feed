@@ -58,6 +58,44 @@ nav button.on{color:var(--accent)}nav button span{display:block;font-size:22px}
 .play{width:88px;height:88px;border-radius:50%;background:var(--accent);color:#fff;border:0;font-size:34px;font-weight:900}
 a.btn{display:block;text-align:center;text-decoration:none}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tvhead h1{letter-spacing:.02em}.tvcard{border-color:var(--accent)}
+.tvbig{font-size:17px;padding:16px;margin:10px 0}
+.tvstatus{border-radius:14px;padding:12px;margin:10px 0;line-height:1.5}
+.tvstatus.ok{background:rgba(46,204,113,.15);border:1px solid var(--green)}
+.tvstatus.warn{background:rgba(245,197,24,.13);border:1px solid var(--yellow)}
+.tvdetails{margin:10px 0}.tvdetails summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer}
+.tvdetails pre{white-space:pre-wrap;word-break:break-word;font-size:11px;max-height:300px;overflow:auto}
+.tvseg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tvseg button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:700;padding:8px}
+.tvseg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tvcheck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700}
+.tvcheck input{width:24px;height:24px}.tvon{justify-content:space-between}
+.tvfilebtn{display:block;text-align:center;cursor:pointer;margin:10px 0}
+.tvgrid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:900px){.tvgrid{grid-template-columns:repeat(3,1fr)}}
+.tvunit.sel{border-color:var(--accent);border-width:2px}.tvnew{border-style:dashed}
+.tvunithead{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:var(--text);text-align:left;padding:0;margin-bottom:8px;cursor:pointer}
+.tvunithead b{display:block;font-size:17px}.tvunithead .dim{display:block}
+.tvthumb{display:inline-flex;align-items:center;justify-content:center;width:44px;height:64px;flex:0 0 44px;background:#000;border-radius:8px;overflow:hidden;font-size:20px}
+.tvthumb.big{width:64px;height:96px;flex-basis:64px}.tvthumb.lib{width:100%;height:180px;flex:none}
+.tvthumb img{width:100%;height:100%;object-fit:cover}
+.tvcardfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.tvlinkbtn{background:none;border:0;color:var(--accent);font-weight:800;min-height:44px;padding:8px;text-decoration:none}
+.tvitem.off{opacity:.45}.tvnum{color:var(--accent);font-weight:900;min-width:24px;text-align:center}
+.tvsecs{display:flex;align-items:center;gap:2px}.tvsecs input{width:58px;min-height:44px}
+.tvarrows{display:flex;flex-direction:column;gap:4px}.tvarrows .iconbtn{width:40px;height:40px;flex-basis:40px}
+.tvlibgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:900px){.tvlibgrid{grid-template-columns:repeat(4,1fr)}}
+.tvlib{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.tvbadge{align-self:flex-start;background:var(--accent);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800}
+.tvtoggles{display:flex;gap:6px}.tvtoggles button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--dim);font-weight:800}
+.tvtoggles button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tvplayer{position:fixed;inset:0;background:#000;z-index:99;display:flex;flex-direction:column}
+.tvstage{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tvstage img,.tvstage video{max-width:100%;max-height:100%;object-fit:contain}
+.tvstage iframe{width:100%;height:100%;border:0}
+.tvticker{background:var(--accent);color:#fff;font-weight:800;padding:10px;text-align:center}
+.tvclose{position:absolute;top:12px;right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:20px}
 </style>
 </head>
 <body>
@@ -2352,87 +2390,329 @@ function loadTv(){
    .catch(function(e){state.tv={error:String(e.message||e)};if(state.tab==="tvs")render()});
 }
 function tvEdited(){state.tvEdited=true;render()}
+function tvKey(it){return (it.src||"")+"|"+it.title+"|"+(it.pending?JSON.stringify(it.pending):"")}
+function tvLib(){var seen={},lib=[],ids=Object.keys(state.tv.tvs);
+ ids.forEach(function(id){state.tv.tvs[id].items.forEach(function(it){var k=tvKey(it);if(!seen[k]){seen[k]=1;lib.push(it)}})});
+ return lib}
+function tvToday(){return new Date(new Date().toLocaleString("en-US",{timeZone:"America/Sao_Paulo"})).getDay()}
+function tvSeg(label,opts,cur,fn){return '<div class="tvseg" role="group" aria-label="'+esc(label)+'">'+opts.map(function(o){
+ return '<button type="button" class="'+(o[0]===cur?"on":"")+'" onclick="'+fn+'(\''+o[0]+'\')">'+o[1]+"</button>"}).join("")+"</div>"}
+function tvThumb(it,cls){var src=it.preview||"";
+ if(it.kind==="image"&&it.src&&/\.b64$/.test(it.src))return '<span class="tvthumb '+cls+'" data-b64="'+esc(it.src)+'">🖼</span>';
+ if(src)return '<span class="tvthumb '+cls+'"><img alt="" src="'+esc(src)+'"></span>';
+ return '<span class="tvthumb '+cls+'">'+(it.kind==="image"?"🖼":"▶")+"</span>"}
+function tvLoadThumbs(){document.querySelectorAll("[data-b64]").forEach(function(el){
+ var src=el.getAttribute("data-b64");window._tvThumbCache=window._tvThumbCache||{};
+ if(window._tvThumbCache[src]){el.innerHTML='<img alt="" src="'+window._tvThumbCache[src]+'">';return}
+ fetch(RAW+src).then(function(r){return r.text()}).then(function(t){
+  var bin=atob(t.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  var url=URL.createObjectURL(new Blob([bytes],{type:"image/jpeg"}));
+  window._tvThumbCache[src]=url;el.innerHTML='<img alt="" src="'+url+'">';
+ }).catch(function(){})})}
 function renderTvs(){
-  loadTv();
-  var html=header()+"<h1>TVs</h1>";
-  if(!state.tv){$("app").innerHTML=html+'<p class="dim">Ligando as TVs…</p>';return}
-  if(state.tv.error){$("app").innerHTML=html+'<p role="alert">Não consegui ler a playlist das TVs agora ('+esc(state.tv.error)+'). Confere a internet e abre de novo.</p>';return}
-  var tvs=state.tv.tvs,ids=Object.keys(tvs),sel=state.tvSel&&tvs[state.tvSel]?state.tvSel:ids[0],tv=tvs[sel];
-  html+='<div class="notice">'+(state.tvEdited?
-    "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperta <b>Publicar nas TVs</b> pra gerar o arquivo pronto.":
-    "✅ No ar · última publicação "+esc(new Date(state.tv.publishedAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})))+"</div>";
-  html+='<section class="card"><h2>Adicionar mídia</h2>'+
-   '<label for="tvlink">Link do Instagram, YouTube, Vimeo ou direto</label>'+
-   '<input id="tvlink" type="url" placeholder="Cola o link aqui" autocomplete="off">'+
-   '<label for="tvtitle">Título</label><input id="tvtitle" type="text" placeholder="Ex.: Assinatura Club Mustache">'+
-   '<label><input type="checkbox" id="tvall" checked style="width:22px;height:22px;vertical-align:middle"> Entrar na playlist de todas as TVs</label>'+
-   '<div style="height:10px"></div><button class="btn" onclick="addTvLink()">Adicionar mídia</button>'+
-   '<div style="height:10px"></div><label for="tvfile">Ou arquivo do celular (imagem/vídeo)</label>'+
-   '<input id="tvfile" type="file" accept="image/*,video/*" onchange="addTvFile(this)">'+
-   '<p class="dim" id="tvmsg"></p></section>';
-  html+='<div class="chips">'+ids.map(function(id){
-    return '<button class="chip '+(id===sel?"on":"")+'" onclick="state.tvSel=\''+id+'\';render()">'+esc(tvs[id].name)+(tvs[id].isOn?"":" (desligada)")+"</button>"}).join("")+"</div>";
-  html+='<section class="card"><h2>'+esc(tv.name)+'</h2>'+
-   '<label><input type="checkbox" '+(tv.isOn?"checked":"")+' style="width:22px;height:22px;vertical-align:middle" onchange="state.tv.tvs[state.tvSel].isOn=this.checked;tvEdited()"> TV ligada</label>'+
-   '<label for="tvsec">Segundos por mídia</label><input id="tvsec" type="number" min="3" max="120" value="'+(tv.defaultSeconds||10)+'" onchange="state.tv.tvs[state.tvSel].defaultSeconds=Number(this.value)||10;tvEdited()">'+
-   '<label for="tvticker">Letreiro</label><textarea id="tvticker" rows="2" onchange="state.tv.tvs[state.tvSel].tickerText=this.value;tvEdited()">'+esc(tv.tickerText||"")+"</textarea>"+
-   "<h3>Playlist ("+tv.items.length+" mídias)</h3>"+
-   (tv.items.length?"":'<p class="dim">Nenhuma propaganda na playlist desta TV. Adiciona pelo topo.</p>')+
-   tv.items.map(function(it,i){
-     return '<div class="item"><span class="t"><b>'+esc(it.title)+'</b><span class="dim">'+esc(it.kind)+(it.weekday!=null?" · só "+WEEKDAY[it.weekday]:"")+(it.pending?" · nova, entra na publicação":"")+"</span></span>"+
-      '<button class="iconbtn" aria-label="Subir" onclick="moveTv('+i+',-1)">↑</button>'+
-      '<button class="iconbtn" aria-label="Descer" onclick="moveTv('+i+',1)">↓</button>'+
-      '<button class="iconbtn" aria-label="Renomear" onclick="renameTv('+i+')">✎</button>'+
-      '<button class="iconbtn" aria-label="Remover" onclick="removeTv('+i+')">🗑</button></div>'}).join("")+
-   "</section>";
-  var seen={},lib=[];
-  ids.forEach(function(id){tvs[id].items.forEach(function(it){var k=it.src||it.title;if(!seen[k]){seen[k]=1;lib.push(it)}})});
-  html+='<section class="card"><h2>Biblioteca</h2><p class="dim">Mídias que já estão nas TVs. Toca em + pra colocar na TV selecionada.</p>'+
-   lib.map(function(it,i){return '<div class="item"><span class="t"><b>'+esc(it.title)+'</b><span class="dim">'+esc(it.kind)+"</span></span>"+
-     '<button class="iconbtn" aria-label="Adicionar na TV selecionada" onclick="libAdd('+i+')">+</button></div>'}).join("")+"</section>";
-  window._lib=lib;
-  html+='<section class="card"><h2>Publicar</h2>'+
-   '<p class="dim">Nesta versão de link (teste do dono), o Publicar gera o <b>playlist.json</b> pronto pra subir no canal das TVs — o envio direto de dentro do app continua no App Sir Mustache do Muse, que tem servidor. As TVs atualizam em 2–3 min depois da publicação no canal.</p>'+
-   '<div class="row"><button class="btn" onclick="publishTv()">Publicar nas TVs (baixar playlist.json)</button>'+
-   '<button class="btn sec" onclick="copyText(JSON.stringify(state.tv,null,1),this)">Copiar playlist</button></div></section>';
-  $("app").innerHTML=html;
+ loadTv();
+ var html=header()+'<div class="tvhead"><h1>PAINEL DAS TVS</h1><p class="dim">O que cada TV das 3 unidades está rodando — troca daqui, muda lá na hora.</p></div>';
+ if(!state.tv){$("app").innerHTML=html+'<p class="dim">Ligando as TVs…</p>';return}
+ if(state.tv.error){$("app").innerHTML=html+'<p role="alert">Não consegui ler a playlist das TVs agora ('+esc(state.tv.error)+'). Confere a internet e abre de novo.</p>';return}
+ var tvs=state.tv.tvs,ids=Object.keys(tvs),sel=state.tvSel&&tvs[state.tvSel]?state.tvSel:ids[0],tv=tvs[sel];
+ state.tvSel=sel;state.tvTag=state.tvTag||"propaganda";state.tvFilter=state.tvFilter||"tudo";
+ var pubDate=state.tv.publishedAt?new Date(state.tv.publishedAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"}):"";
+ /* BLOCO 1 — adicionar mídia no topo, igual ao painel */
+ html+='<section class="card tvcard"><h2>COLAR LINK E RODAR NA TV</h2>'+
+  '<p class="dim">Cola o link de um post ou reel do Instagram, de um vídeo (YouTube, Vimeo ou arquivo .mp4) ou de uma imagem — ele entra na playlist e roda centralizado, no padrão. Também dá para enviar a arte/vídeo do celular.</p>'+
+  '<label for="tvlink">LINK DO INSTAGRAM, VÍDEO OU IMAGEM</label>'+
+  '<input id="tvlink" type="url" placeholder="https://www.instagram.com/reel/… ou link do vídeo" autocomplete="off">'+
+  '<button class="btn tvbig" onclick="addTvLink()">RODAR NAS TVS</button>'+
+  '<label for="tvtitle">Nome</label><input id="tvtitle" type="text" placeholder="Nome (opcional — ex.: Reel do platinado, Parceiro Academia X)">'+
+  '<div class="tvseg" role="group" aria-label="Tipo da mídia">'+
+   [["propaganda","Propaganda"],["parceiro","Parceiro"],["entretenimento","Entretenimento"]].map(function(o){
+    return '<button type="button" class="'+(state.tvTag===o[0]?"on":"")+'" onclick="state.tvTag=\''+o[0]+'\';render()">'+o[1]+"</button>"}).join("")+"</div>"+
+  '<label class="tvcheck"><input type="checkbox" id="tvall" checked> Já colocar na playlist de todas as TVs</label>'+
+  '<label class="btn sec tvfilebtn" for="tvfile">ENVIAR ARQUIVO</label>'+
+  '<input id="tvfile" type="file" accept="image/*,video/*" class="hidden" onchange="addTvFile(this)">'+
+  '<p class="dim" id="tvmsg"></p>'+
+  '<p class="dim">Reel do Instagram: ao publicar, o vídeo é baixado e roda inteiro na tela da TV, igual Reels — sem capa, sem bordas laterais, tocando direto igual aos outros vídeos. Vídeo de link e YouTube rodam mudos, em loop.</p></section>';
+ /* BLOCO 2 — publicar */
+ html+='<section class="card tvcard"><h2>SUBIU ARQUIVO? DÁ O PLAY</h2>'+
+  '<p class="dim">Terminou de subir os arquivos e montar as playlists, aperta o play: ele publica a programação de todas as TVs automaticamente — não precisa avisar ninguém. Só vai o que mudou: renomear ou reordenar manda só a playlist, rapidinho; mídia antiga não sobe de novo. Quando entrar no ar, as TVs atualizam sozinhas em 2–3 minutos. Sem internet, a TV continua rodando a última programação salva nela.</p>'+
+  '<button class="btn tvbig" id="tvpubbtn" onclick="publishTv()">▶ PUBLICAR NAS TVS</button>'+
+  '<div class="tvstatus '+(state.tvEdited?"warn":"ok")+'">'+(state.tvEdited?
+   "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperta <b>PUBLICAR NAS TVS</b>.":
+   "No ar nas TVs ✓"+(pubDate?" · última publicação "+esc(pubDate):"")+". As TVs pegam a programação nova em 2–3 minutos.")+"</div>"+
+  '<p class="dim" id="tvpubmsg"></p>'+
+  '<button class="btn sec" onclick="downloadTvPlaylist()">Baixar playlist.json</button>'+
+  '<details class="tvdetails"><summary>Ver o playlist.json gerado</summary><pre>'+esc(JSON.stringify(tvOut(),null,1).slice(0,6000))+"</pre></details>"+
+  '<details class="tvdetails"><summary>Publicação direta neste aparelho</summary>'+
+  '<p class="dim">Uma vez só: cola aqui a chave de publicação do canal das TVs e ela fica salva só neste aparelho. Depois disso, o botão PUBLICAR NAS TVS manda direto pro mesmo canal que as TVs leem, sem baixar arquivo. Sem a chave, o botão gera o pacote pronto (playlist + mídias novas) pra enviar ao Mustachinho publicar.</p>'+
+  '<label for="tvtoken">Chave de publicação</label><input id="tvtoken" type="password" autocomplete="off" placeholder="'+(localStorage.getItem("tvPublishToken")?"Chave já salva neste aparelho":"Cola a chave aqui")+'">'+
+  '<div class="row"><button class="btn sec" onclick="saveTvToken()">Salvar chave</button>'+
+  '<button class="btn sec" onclick="localStorage.removeItem(\'tvPublishToken\');render()">Apagar chave</button></div></details></section>';
+ /* BLOCO 3 — padrão */
+ var allStd=ids.every(function(id){return tvs[id].orientation==="vertical"&&tvs[id].fit==="padrao"});
+ html+='<section class="card tvcard"><h2>PADRÃO DE TODAS AS TVS</h2>'+
+  '<p class="dim">Todas as TVs na vertical (em pé na parede): a arte 9:16 fica em pé, bem centralizada, inteira e sem distorcer. O espaço que sobra vira o fundo desfocado da própria arte — nada fica cortado, esticado nem deitado. TV nova já nasce assim.'+(allStd?" Todas as TVs já estão no padrão.":"")+"</p>"+
+  '<button class="btn" onclick="applyTvStandard()">Aplicar em todas as TVs</button></section>';
+ /* BLOCO 4 — cartões das TVs */
+ html+='<div class="tvgrid">'+ids.map(function(id){var t=tvs[id];
+  var first=t.items.filter(function(it){return it.weekday==null||it.weekday===tvToday()})[0]||t.items[0];
+  return '<section class="card tvunit'+(id===sel?" sel":"")+'">'+
+   '<button type="button" class="tvunithead" onclick="state.tvSel=\''+id+'\';render()">'+
+   (first?tvThumb(first,"big"):'<span class="tvthumb big">📺</span>')+
+   '<span><b>'+esc(t.name.toUpperCase())+'</b><span class="dim">'+t.items.length+" propagandas na playlist · "+(t.defaultSeconds||10)+"s cada</span></span></button>"+
+   '<label class="tvcheck tvon"><span>TV ligada</span><input type="checkbox" '+(t.isOn?"checked":"")+' onchange="tvSet(\''+id+'\',\'isOn\',this.checked)"></label>'+
+   '<label>ORIENTAÇÃO</label>'+tvSeg("Orientação",[["horizontal","Horizontal"],["vertical","Vertical"]],t.orientation||"vertical","function(v){tvSet('"+id+"','orientation',v)}")+
+   '<label>ESTILO DE TELA</label>'+tvSeg("Estilo de tela",[["fullscreen","Tela cheia"],["ticker","Faixa embaixo"],["side","Coluna lateral"]],t.style||"fullscreen","function(v){tvSet('"+id+"','style',v)}")+
+   (t.style==="ticker"?'<label>Texto da faixa</label><textarea rows="2" onchange="tvSet(\''+id+'\',\'tickerText\',this.value)">'+esc(t.tickerText||"")+"</textarea>":"")+
+   '<label>FORMATO NA TELA</label>'+tvSeg("Formato na tela",[["padrao","Padrão Instagram"],["preencher","Preencher (corta)"],["inteira","Inteira (fundo preto)"]],t.fit||"padrao","function(v){tvSet('"+id+"','fit',v)}")+
+   '<label>SEGUNDOS POR MÍDIA</label><input type="number" min="3" max="120" value="'+(t.defaultSeconds||10)+'" onchange="tvSet(\''+id+'\',\'defaultSeconds\',Number(this.value)||10)">'+
+   '<button class="btn" onclick="playTv(\''+id+'\')">Rodar nesta tela</button>'+
+   '<p class="dim">É esse botão que tu aperta na TV da unidade.</p>'+
+   (state.tvRename===id?
+    '<label>Novo nome</label><input id="tvrename" type="text" value="'+esc(t.name)+'"><div class="row"><button class="btn" onclick="renameTvUnit(\''+id+'\')">Salvar</button><button class="btn sec" onclick="state.tvRename=null;render()">Cancelar</button></div>':
+    state.tvRemove===id?
+    '<p>Remover TV? <button class="btn sec" onclick="removeTvUnit(\''+id+'\')">Sim</button> <button class="btn sec" onclick="state.tvRemove=null;render()">Não</button></p>':
+    '<div class="tvcardfoot"><button type="button" class="tvlinkbtn" onclick="state.tvRename=\''+id+'\';render()">✎ Renomear</button>'+
+    '<button type="button" class="tvlinkbtn" onclick="state.tvRemove=\''+id+'\';render()">🗑 Remover</button></div>')+
+   "</section>"}).join("")+
+  '<section class="card tvunit tvnew"><h2>Nova TV</h2><p class="dim">Tem mais TV com TV Box? Adiciona aqui — o painel aguenta 6 ou mais.</p>'+
+  '<input id="tvnewname" type="text" placeholder="Ex.: Unidade I · TV da espera">'+
+  '<button class="btn" onclick="addTvUnit()">Adicionar TV</button></section></div>';
+ /* BLOCO 5 — playlist da selecionada */
+ html+='<section class="card tvcard"><h2>PLAYLIST · '+esc(tv.name.toUpperCase())+'</h2>'+
+  '<p class="dim">Roda nessa ordem, em loop. Arte com dia da semana só entra no dia dela — o Barato do Dia troca sozinho.</p>'+
+  (tv.items.length?"":'<p class="dim">Nenhuma propaganda na playlist desta TV. Adiciona pelo topo.</p>')+
+  tv.items.map(function(it,i){var off=it.weekday!=null&&it.weekday!==tvToday();
+   return '<div class="item tvitem'+(off?" off":"")+'"><span class="tvnum">'+(i+1)+"</span>"+tvThumb(it,"")+
+    '<span class="t"><b>'+esc(it.title)+'</b><span class="dim">'+(it.weekday==null?"Todo dia":WEEKDAY[it.weekday].replace(/^./,function(c){return c.toUpperCase()})+(off?" · fora do ar hoje":" · no ar hoje"))+(it.pending?" · nova, entra na publicação":"")+"</span></span>"+
+    '<span class="tvsecs"><input type="number" min="3" max="300" placeholder="'+(tv.defaultSeconds||10)+'" value="'+(it.seconds||"")+'" onchange="setTvSeconds('+i+',this.value)" aria-label="Segundos desta mídia">s</span>'+
+    '<span class="tvarrows"><button class="iconbtn" aria-label="Subir" '+(i===0?"disabled":"")+' onclick="moveTv('+i+',-1)">↑</button>'+
+    '<button class="iconbtn" aria-label="Descer" '+(i===tv.items.length-1?"disabled":"")+' onclick="moveTv('+i+',1)">↓</button></span>'+
+    '<button class="iconbtn" aria-label="Tirar desta TV" onclick="removeTv('+i+')">✕</button></div>'}).join("")+"</section>";
+ /* BLOCO 6 — biblioteca */
+ var lib=tvLib();window._lib=lib;
+ html+='<section class="card tvcard"><h2>BIBLIOTECA</h2>'+
+  '<p class="dim">Marca em quais TVs cada mídia roda. Parceiro é anúncio de outra empresa na tua tela; entretenimento é vídeo/YouTube de futebol, notícias e afins intercalado com as tuas propagandas.</p>'+
+  '<div class="chips">'+[["tudo","Tudo"],["propaganda","Propaganda"],["parceiro","Parceiro"],["entretenimento","Entretenimento"]].map(function(o){
+   return '<button type="button" class="chip '+(state.tvFilter===o[0]?"on":"")+'" onclick="state.tvFilter=\''+o[0]+'\';render()">'+o[1]+"</button>"}).join("")+"</div>"+
+  '<div class="tvlibgrid">'+lib.map(function(it,i){
+   if(state.tvFilter!=="tudo"&&(it.tag||"propaganda")!==state.tvFilter)return "";
+   var k=tvKey(it);
+   return '<div class="tvlib">'+tvThumb(it,"lib")+'<b>'+esc(it.title)+'</b>'+
+    (it.kind==="video"?'<span class="tvbadge">Vídeo</span>':it.pending&&it.pending.type==="instagram"?'<span class="tvbadge">Reel do Instagram</span>':"")+
+    '<label>📅 Dia</label><select onchange="setTvWeekday('+i+',this.value)">'+
+     [[ "", "Todo dia"],[1,"Segunda"],[2,"Terça"],[3,"Quarta"],[4,"Quinta"],[5,"Sexta"]].map(function(o){
+      return '<option value="'+o[0]+'"'+(String(it.weekday==null?"":it.weekday)===String(o[0])?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>"+
+    '<div class="tvtoggles">'+ids.map(function(id,ix){
+      var on=tvs[id].items.some(function(x){return tvKey(x)===k});
+      return '<button type="button" class="'+(on?"on":"")+'" onclick="toggleTvLib('+i+',\''+id+'\')">TV '+(ix+1)+"</button>"}).join("")+"</div>"+
+    '<div class="tvcardfoot">'+(it.kind==="image"&&it.src&&/\.b64$/.test(it.src)?'<button type="button" class="tvlinkbtn" onclick="downloadTvMedia('+i+')">Pendrive</button>':
+      it.pending&&it.pending.type==="instagram"?'<a class="tvlinkbtn" target="_blank" rel="noopener" href="'+esc(it.pending.url)+'">Instagram</a>':"<span></span>")+
+     (state.tvDeleteLib===i?'<span>Apagar? <button type="button" class="tvlinkbtn" onclick="deleteTvLib('+i+')">Sim</button> <button type="button" class="tvlinkbtn" onclick="state.tvDeleteLib=null;render()">Não</button></span>':
+      '<button type="button" class="tvlinkbtn" onclick="state.tvDeleteLib='+i+';render()">🗑 Apagar</button>')+"</div></div>"}).join("")+"</div></section>";
+ /* BLOCO 7 — como colocar na TV */
+ html+='<section class="card tvcard"><h2>COMO COLOCAR NA TV</h2>'+
+  '<h3>ANDROID TV OU FIRE STICK</h3><p class="dim">Abre o navegador na TV, abre este app, entra com teu PIN, vai na aba TVs e no cartão da unidade aperta “Rodar nesta tela”. Toca na tela e aperta tela cheia. Trocar propaganda, estilo ou desligar pelo celular: publica e a TV atualiza sozinha em 2–3 minutos. O padrão já é Vertical.</p>'+
+  '<h3>ROKU TV</h3><p class="dim">Não tem navegador nem instala o app Android. Caminho mais simples: Fire Stick ou TV Box Android no HDMI. Espelhar celular/PC só pra testar.</p>'+
+  '<h3>PENDRIVE (SEM INTERNET)</h3><p class="dim">Baixa pelo botão Pendrive da biblioteca, copia pro pendrive e roda em loop pela galeria da TV. Não troca à distância.</p>'+
+  '<h3>INSTAGRAM, FUTEBOL, NOTÍCIAS E PARCEIROS</h3><p class="dim">Cola o link em “Colar link e rodar na TV” que entra em todas as TVs centralizado. Anúncio de outra empresa entra como Parceiro, com o tempo definido na playlist.</p>'+
+  '<p class="dim">Hoje são '+ids.length+" TVs e "+lib.length+" mídias no canal.</p></section>";
+ $("app").innerHTML=html;tvLoadThumbs();
 }
+function tvSet(id,field,value){state.tv.tvs[id][field]=value;tvEdited()}
+function applyTvStandard(){Object.keys(state.tv.tvs).forEach(function(id){
+ state.tv.tvs[id].orientation="vertical";state.tv.tvs[id].fit="padrao"});tvEdited()}
+function addTvUnit(){var name=($("tvnewname").value||"").trim()||"Nova TV";
+ var ids=Object.keys(state.tv.tvs).map(Number),id=String(Math.max.apply(null,ids.concat([0]))+1);
+ state.tv.tvs[id]={name:name,orientation:"vertical",style:"fullscreen",fit:"padrao",defaultSeconds:10,
+  tickerText:"CLUB MUSTACHE — corte ilimitado a partir de R$ 89,99/mês  •  Agende: cashbarber.com.br/sirmustache  •  WhatsApp 47 98418-2253  •  @barbersirmustache",
+  isOn:true,items:[]};state.tvSel=id;tvEdited()}
+function renameTvUnit(id){var name=($("tvrename").value||"").trim();
+ if(name)state.tv.tvs[id].name=name;state.tvRename=null;tvEdited()}
+function removeTvUnit(id){delete state.tv.tvs[id];state.tvRemove=null;
+ state.tvSel=Object.keys(state.tv.tvs)[0];tvEdited()}
+function setTvSeconds(i,v){var it=state.tv.tvs[state.tvSel].items[i];
+ it.seconds=v?Math.max(3,Number(v)||0):null;if(!it.seconds)delete it.seconds;tvEdited()}
+function setTvWeekday(i,v){var k=tvKey(window._lib[i]);
+ Object.keys(state.tv.tvs).forEach(function(id){state.tv.tvs[id].items.forEach(function(it){
+  if(tvKey(it)===k){if(v==="")delete it.weekday;else it.weekday=Number(v)}})});tvEdited()}
+function toggleTvLib(i,id){var it=window._lib[i],k=tvKey(it),items=state.tv.tvs[id].items;
+ var ix=items.findIndex(function(x){return tvKey(x)===k});
+ if(ix>=0)items.splice(ix,1);else items.push(JSON.parse(JSON.stringify(it)));tvEdited()}
+function deleteTvLib(i){var k=tvKey(window._lib[i]);
+ Object.keys(state.tv.tvs).forEach(function(id){
+  state.tv.tvs[id].items=state.tv.tvs[id].items.filter(function(x){return tvKey(x)!==k})});
+ state.tvDeleteLib=null;tvEdited()}
+function downloadTvMedia(i){var it=window._lib[i];
+ fetch(RAW+it.src).then(function(r){return r.text()}).then(function(t){
+  var bin=atob(t.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+  for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"image/jpeg"}));
+  a.download=it.title.replace(/[^\w\- ]+/g,"")+".jpg";a.click()})}
 function addTvItem(item){
-  var ids=Object.keys(state.tv.tvs),all=$("tvall")&&$("tvall").checked;
-  (all?ids:[state.tvSel]).forEach(function(id){state.tv.tvs[id].items.push(JSON.parse(JSON.stringify(item)))});
-  tvEdited();
+ var ids=Object.keys(state.tv.tvs),all=$("tvall")&&$("tvall").checked;
+ item.tag=state.tvTag||"propaganda";
+ (all?ids:[state.tvSel]).forEach(function(id){state.tv.tvs[id].items.push(JSON.parse(JSON.stringify(item)))});
+ tvEdited();
 }
 function addTvLink(){
-  var url=$("tvlink").value.trim(),title=$("tvtitle").value.trim()||"Nova mídia";
-  if(!url){$("tvmsg").textContent="Cola o link primeiro.";return}
-  var item;
-  if(/instagram\.com\/(p|reel|reels|tv)\//.test(url))item={kind:"video",title:title,pending:{type:"instagram",url:url,file:"app-"+Date.now().toString(36)+".mp4"}};
-  else{var m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
-    if(m)item={kind:"youtube",title:title,src:"https://www.youtube.com/embed/"+m[1]+"?autoplay=1&mute=1&loop=1&playlist="+m[1]};
-    else{var v=url.match(/vimeo\.com\/(\d+)/);
-      if(v)item={kind:"vimeo",title:title,src:"https://player.vimeo.com/video/"+v[1]+"?autoplay=1&muted=1&loop=1"};
-      else item={kind:/\.(mp4|webm|mov)(\?|$)/i.test(url)?"video":"image",title:title,src:url,pending:{type:"direct",url:url,file:"app-"+Date.now().toString(36)}}}}
-  addTvItem(item);
+ var url=$("tvlink").value.trim(),title=$("tvtitle").value.trim(),item;
+ if(!url){$("tvmsg").textContent="Cola o link primeiro.";return}
+ var ig=url.match(/instagram\.com\/(?:p|reel|reels|tv)\/([\w-]+)/);
+ if(ig)item={kind:"video",title:title||"Reel do Instagram",
+  pending:{type:"instagram",url:url,file:"reel-"+ig[1]+".mp4"}};
+ else{var m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
+  if(m)item={kind:"youtube",title:title||"Vídeo do YouTube",
+   src:"https://www.youtube.com/embed/"+m[1]+"?autoplay=1&mute=1&loop=1&playlist="+m[1]};
+  else{var v=url.match(/vimeo\.com\/(\d+)/);
+   if(v)item={kind:"vimeo",title:title||"Vídeo do Vimeo",
+    src:"https://player.vimeo.com/video/"+v[1]+"?autoplay=1&muted=1&loop=1"};
+   else item={kind:/\.(mp4|webm|mov)(\?|$)/i.test(url)?"video":"image",
+    title:title||"Nova mídia",src:url,
+    pending:{type:"direct",url:url,file:"app-"+Date.now().toString(36)}}}}
+ addTvItem(item);
 }
 function addTvFile(input){
-  var f=input.files&&input.files[0];if(!f)return;
-  addTvItem({kind:f.type.indexOf("video")===0?"video":"image",title:f.name.replace(/\.[^.]+$/,""),
-    pending:{type:"upload",file:f.name}});
+ var f=input.files&&input.files[0];if(!f)return;
+ var title=($("tvtitle")&&$("tvtitle").value.trim())||f.name.replace(/\.[^.]+$/,"");
+ var key="f"+Date.now().toString(36);window._tvFiles=window._tvFiles||{};window._tvFiles[key]=f;
+ if(f.type.indexOf("image")===0){
+  var img=new Image();img.onload=function(){
+   var c=document.createElement("canvas");c.width=1080;c.height=1920;var x=c.getContext("2d");
+   var s=Math.max(1080/img.width,1920/img.height);
+   x.filter="blur(40px) brightness(.7)";x.drawImage(img,(1080-img.width*s)/2,(1920-img.height*s)/2,img.width*s,img.height*s);
+   x.filter="none";var s2=Math.min(1080/img.width,1920/img.height);
+   x.drawImage(img,(1080-img.width*s2)/2,(1920-img.height*s2)/2,img.width*s2,img.height*s2);
+   var data=c.toDataURL("image/jpeg",0.82);
+   addTvItem({kind:"image",title:title,preview:data,
+    pending:{type:"upload",file:key+".jpg",dataUrl:data}});
+  };img.src=URL.createObjectURL(f);
+ }else{
+  addTvItem({kind:"video",title:title,preview:URL.createObjectURL(f),
+   pending:{type:"upload",file:key+".mp4",fileKey:key}});
+ }
 }
 function moveTv(i,d){var items=state.tv.tvs[state.tvSel].items,j=i+d;if(j<0||j>=items.length)return;
-  var t=items[i];items[i]=items[j];items[j]=t;tvEdited()}
+ var t=items[i];items[i]=items[j];items[j]=t;tvEdited()}
 function removeTv(i){state.tv.tvs[state.tvSel].items.splice(i,1);tvEdited()}
-function renameTv(i){var it=state.tv.tvs[state.tvSel].items[i];
-  var box=document.createElement("div");box.className="notice";
-  box.innerHTML='<label>Novo título<input type="text" id="rn" value="'+esc(it.title)+'"></label>'+
-   '<div class="row"><button class="btn" id="rnok">Salvar</button><button class="btn sec" onclick="render()">Cancelar</button></div>';
-  $("app").prepend(box);$("rn").focus();
-  $("rnok").onclick=function(){it.title=$("rn").value.trim()||it.title;tvEdited()}}
-function libAdd(i){state.tv.tvs[state.tvSel].items.push(JSON.parse(JSON.stringify(window._lib[i])));tvEdited()}
-function publishTv(){
-  var out=JSON.parse(JSON.stringify(state.tv));out.publishedAt=new Date().toISOString();
-  download("playlist.json",JSON.stringify(out,null,1));
+function tvOut(){
+ var out=JSON.parse(JSON.stringify(state.tv));out.version=1;
+ Object.keys(out.tvs).forEach(function(id){var t=out.tvs[id];
+  t.orientation=t.orientation||"vertical";t.style=t.style||"fullscreen";t.fit=t.fit||"padrao";
+  t.items=t.items.map(function(it){
+   if(it.pending){
+    if(it.pending.type==="instagram")it.src="media/"+it.pending.file+".b64";
+    else if(it.pending.type==="upload")it.src="media/"+it.pending.file+".b64";
+    else if(it.pending.type==="direct"&&it.kind==="image")it.src=it.pending.url;
+   }
+   delete it.pending;delete it.preview;return it})});
+ return out;
 }
+function downloadTvPlaylist(){var out=tvOut();out.publishedAt=new Date().toISOString();
+ download("playlist.json",JSON.stringify(out,null,1))}
+function saveTvToken(){var v=$("tvtoken").value.trim();
+ if(v){localStorage.setItem("tvPublishToken",v);$("tvpubmsg").textContent="Chave salva neste aparelho. Agora o PUBLICAR NAS TVS manda direto.";render()}}
+function tvPendingFiles(){
+ var seen={},files=[];
+ Object.keys(state.tv.tvs).forEach(function(id){state.tv.tvs[id].items.forEach(function(it){
+  if(it.pending&&(it.pending.type==="upload"||it.pending.type==="instagram")){
+   var name="media/"+it.pending.file+".b64";if(!seen[name]){seen[name]=1;files.push({name:name,it:it})}}})});
+ return files;
+}
+function tvFileB64(f){return new Promise(function(res,rej){
+ if(f.it.pending.dataUrl){res(f.it.pending.dataUrl.split(",")[1]);return}
+ var file=window._tvFiles&&window._tvFiles[f.it.pending.fileKey];
+ if(!file){rej(new Error("arquivo "+f.it.title+" não está mais neste aparelho; envia de novo"));return}
+ if(file.size>3700000){rej(new Error("vídeo "+f.it.title+" passou do tamanho do canal; manda pro Mustachinho comprimir"));return}
+ var r=new FileReader();r.onload=function(){res(String(r.result).split(",")[1])};
+ r.onerror=rej;r.readAsDataURL(file)})}
+function publishTv(){
+ var msg=$("tvpubmsg"),btn=$("tvpubbtn"),token=localStorage.getItem("tvPublishToken");
+ var out=tvOut();out.publishedAt=new Date().toISOString();
+ var files=tvPendingFiles().filter(function(f){return f.it.pending.type==="upload"});
+ var ig=tvPendingFiles().filter(function(f){return f.it.pending.type==="instagram"});
+ if(ig.length&&!token){/* pacote abaixo inclui o link pro Mustachinho converter */}
+ if(!token){
+  download("playlist.json",JSON.stringify(out,null,1));
+  var notes=["Pacote de publicação TV Sir Mustache — "+out.publishedAt,
+   "Subir playlist.json no canal emanoelmartins33-lgtm/tv-sir-mustache-feed (branch main)."];
+  ig.forEach(function(f){notes.push("Instagram (baixar e converter 720x1280, .b64 <=5MB): "+f.it.pending.url+" -> "+f.name)});
+  files.forEach(function(f){notes.push("Mídia nova: "+f.name+" ("+f.it.title+")")});
+  setTimeout(function(){download("PUBLICAR-TV.txt",notes.join("\n"))},400);
+  files.forEach(function(f,ix){tvFileB64(f).then(function(b64){
+   setTimeout(function(){download(f.name.split("/").pop(),b64)},800*(ix+1))})
+   .catch(function(e){msg.textContent="⚠️ "+e.message})});
+  msg.textContent="Pacote pronto baixado (playlist.json"+(files.length?" + "+files.length+" mídia(s) nova(s)":"")+
+   "). Envia esses arquivos pro Mustachinho que ele publica no canal e as TVs atualizam em 2–3 min. "+
+   "Pra publicar direto daqui sem baixar nada, salva a chave em “Publicação direta neste aparelho”.";
+  return;
+ }
+ btn.disabled=true;btn.textContent="Publicando…";msg.textContent="Publicando no canal das TVs…";
+ var api="https://api.github.com/repos/emanoelmartins33-lgtm/tv-sir-mustache-feed/contents/";
+ function put(path,contentB64,message){
+  return fetch(api+path,{headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}})
+   .then(function(r){return r.ok?r.json():null})
+   .then(function(cur){
+    var body={message:message,branch:"main",content:contentB64};
+    if(cur&&cur.sha)body.sha=cur.sha;
+    return fetch(api+path,{method:"PUT",headers:{Authorization:"Bearer "+token,
+     Accept:"application/vnd.github+json","Content-Type":"application/json"},body:JSON.stringify(body)});
+   }).then(function(r){if(!r.ok)throw new Error("GitHub respondeu "+r.status+" em "+path);return r.json()});
+ }
+ var chain=Promise.resolve();
+ files.forEach(function(f){chain=chain.then(function(){return tvFileB64(f)})
+  .then(function(b64){return put(f.name,btoa(b64),"TV: mídia nova "+f.it.title)})});
+ chain.then(function(){
+   if(ig.length)throw new Error("reel do Instagram precisa da conversão do Mustachinho antes de ir pro ar");
+   return put("playlist.json",btoa(unescape(encodeURIComponent(JSON.stringify(out,null,1)))),
+    "TV: publicar programação das TVs");
+  }).then(function(){
+   state.tv.publishedAt=out.publishedAt;state.tvEdited=false;
+   Object.keys(state.tv.tvs).forEach(function(id){state.tv.tvs[id].items.forEach(function(it){
+    if(it.pending&&it.pending.type==="upload"){it.src="media/"+it.pending.file+".b64";delete it.pending}})});
+   render();var m=$("tvpubmsg");if(m)m.textContent="✅ Publicado! As TVs atualizam sozinhas em 2–3 minutos.";
+  }).catch(function(e){btn.disabled=false;btn.textContent="▶ PUBLICAR NAS TVS";
+   msg.textContent="⚠️ Não publicou: "+e.message+". Nada mudou nas TVs."});
+}
+function playTv(id){
+ var t=state.tv.tvs[id],items=t.items.filter(function(it){return it.weekday==null||it.weekday===tvToday()});
+ if(!t.isOn||!items.length){alert(t.isOn?"Nenhuma mídia pra hoje nesta TV.":"Esta TV está desligada no painel.");return}
+ var ov=document.createElement("div");ov.className="tvplayer";ov.id="tvplayer";
+ ov.innerHTML='<div class="tvstage"></div>'+(t.style==="ticker"?'<div class="tvticker">'+esc(t.tickerText||"")+"</div>":"")+
+  '<button class="tvclose" onclick="closeTvPlayer()">✕</button>';
+ document.body.appendChild(ov);
+ if(ov.requestFullscreen)ov.requestFullscreen().catch(function(){});
+ var ix=0,timer=null;
+ function show(){
+  var it=items[ix%items.length],stage=ov.querySelector(".tvstage");
+  var secs=(it.seconds||t.defaultSeconds||10)*1000;
+  if(it.kind==="youtube"||it.kind==="vimeo"){
+   stage.innerHTML='<iframe src="'+esc(it.src)+'" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+   timer=setTimeout(next,Math.max(secs,15000));return;
+  }
+  if(it.src&&/\.b64$/.test(it.src)){
+   fetch(RAW+it.src).then(function(r){return r.text()}).then(function(txt){
+    var bin=atob(txt.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    var url=URL.createObjectURL(new Blob([bytes],{type:it.kind==="video"?"video/mp4":"image/jpeg"}));
+    stage.innerHTML=it.kind==="video"?'<video src="'+url+'" autoplay muted playsinline></video>':'<img alt="" src="'+url+'">';
+    if(it.kind==="video"){var v=stage.querySelector("video");v.onended=next;timer=setTimeout(next,180000)}
+    else timer=setTimeout(next,secs);
+   }).catch(function(){timer=setTimeout(next,2000)});return;
+  }
+  var src=it.preview||it.src||"";
+  stage.innerHTML=it.kind==="video"?'<video src="'+esc(src)+'" autoplay muted playsinline></video>':'<img alt="" src="'+esc(src)+'">';
+  if(it.kind==="video"){var v2=stage.querySelector("video");if(v2)v2.onended=next;timer=setTimeout(next,180000)}
+  else timer=setTimeout(next,secs);
+ }
+ function next(){clearTimeout(timer);ix++;show()}
+ window._tvPlayerTimer=function(){return timer};
+ show();
+}
+function closeTvPlayer(){var ov=$("tvplayer");if(ov)ov.remove();
+ if(document.fullscreenElement)document.exitFullscreen().catch(function(){})}
+
+
 /* ---------- Rádio sincronizada + grade editável ---------- */
 var audio=null,playing=false,radioTimer=null,nowInfo=null;
 function loadRadio(){

@@ -61,6 +61,11 @@ canvas.arte{width:100%;height:auto;display:block;border-radius:16px;border:1px s
 .stat .nr{font-size:15px;font-weight:800;color:var(--dim)}
 nav button{font-size:12px;line-height:1.15}
 @media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+input[type=password]{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px;min-height:48px;margin:6px 0}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:50;overflow:auto;padding:16px}
+.modal-card{max-width:560px;margin:24px auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:20px}
+.modal-card ol{padding-left:22px;line-height:1.65}
+details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);font-size:14px;font-weight:700;padding:8px 0}
 </style>
 </head>
 <body>
@@ -467,7 +472,7 @@ function renderTvs(){
   if(state.tv.error){$("app").innerHTML=html+'<p role="alert">Não consegui ler a playlist das TVs agora ('+esc(state.tv.error)+'). Confere a internet e abre de novo.</p>';return}
   var tvs=state.tv.tvs,ids=Object.keys(tvs),sel=state.tvSel&&tvs[state.tvSel]?state.tvSel:ids[0],tv=tvs[sel];
   html+='<div class="notice">'+(state.tvEdited?
-    "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperta <b>Publicar nas TVs</b> pra gerar o arquivo pronto.":
+    "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperta <b>Publicar nas TVs</b> pra publicar.":
     "✅ No ar · última publicação "+esc(new Date(state.tv.publishedAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})))+"</div>";
   html+='<section class="card"><h2>Adicionar mídia</h2>'+
    '<label for="tvlink">Link do Instagram, YouTube, Vimeo ou direto</label>'+
@@ -500,9 +505,17 @@ function renderTvs(){
      '<button class="iconbtn" aria-label="Adicionar na TV selecionada" onclick="libAdd('+i+')">+</button></div>'}).join("")+"</section>";
   window._lib=lib;
   html+='<section class="card"><h2>Publicar</h2>'+
-   '<p class="dim">Nesta versão de link (teste do dono), o Publicar gera o <b>playlist.json</b> pronto pra subir no canal das TVs — o envio direto de dentro do app continua no App Sir Mustache do Muse, que tem servidor. As TVs atualizam em 2–3 min depois da publicação no canal.</p>'+
-   '<div class="row"><button class="btn" onclick="publishTv()">Publicar nas TVs (baixar playlist.json)</button>'+
-   '<button class="btn sec" onclick="copyText(JSON.stringify(state.tv,null,1),this)">Copiar playlist</button></div></section>';
+   '<p class="dim">Aperta o botão e a playlist vai direto pro canal das TVs. As TVs atualizam em 2–3 minutos.</p>'+
+   '<button class="btn" id="tvPublishBtn" onclick="publishTv()">Publicar nas TVs</button>'+
+   '<p class="dim" id="tvPublishMsg" role="status" aria-live="polite"></p>'+
+   (tvHasKey()?
+     '<p class="dim">🔑 Chave salva neste aparelho.</p>'+
+     '<div class="row"><button class="btn sec" onclick="openTvKeyModal(true)">Trocar chave</button>'+
+     '<button class="btn sec" onclick="removeTvKey()">Remover chave</button></div>':
+     '<p class="dim">Na primeira publicação, o app pede um passo único: colar a chave do canal das TVs. Ela fica salva só neste aparelho.</p>')+
+   '<details class="adv"><summary>Opções avançadas</summary>'+
+   '<div class="row"><button class="btn sec" onclick="downloadPlaylistTv()">Baixar playlist.json</button>'+
+   '<button class="btn sec" onclick="copyText(JSON.stringify(state.tv,null,1),this)">Copiar playlist</button></div></details></section>';
   $("app").innerHTML=html;
 }
 function addTvItem(item){
@@ -537,9 +550,127 @@ function renameTv(i){var it=state.tv.tvs[state.tvSel].items[i];
   $("app").prepend(box);$("rn").focus();
   $("rnok").onclick=function(){it.title=$("rn").value.trim()||it.title;tvEdited()}}
 function libAdd(i){state.tv.tvs[state.tvSel].items.push(JSON.parse(JSON.stringify(window._lib[i])));tvEdited()}
-function publishTv(){
+/* ---------- Publicar nas TVs de verdade (canal GitHub, chave só neste aparelho) ---------- */
+var TV_REPO_API="https://api.github.com/repos/emanoelmartins33-lgtm/tv-sir-mustache-feed";
+var TV_PLAYLIST_API=TV_REPO_API+"/contents/playlist.json";
+var TV_KEY_LS="sm_tv_publish_key";
+var tvPublishing=false;
+function tvKey(){try{return localStorage.getItem(TV_KEY_LS)||""}catch(e){return ""}}
+function tvHasKey(){return !!tvKey()}
+function tvSaveKey(k){try{localStorage.setItem(TV_KEY_LS,k)}catch(e){}}
+function tvClearKey(){try{localStorage.removeItem(TV_KEY_LS)}catch(e){}}
+function removeTvKey(){tvClearKey();render();tvMsg("Chave removida deste aparelho. Na próxima publicação, o app pede a chave de novo.")}
+function tvMsg(text,isError){
+  var m=$("tvPublishMsg");if(!m)return;
+  m.textContent=text;m.style.color=isError?"var(--red)":"var(--green)";m.style.fontWeight="800";
+}
+function tvSetPublishing(on){
+  var b=$("tvPublishBtn");if(!b)return;
+  b.disabled=!!on;b.textContent=on?"Publicando…":"Publicar nas TVs";
+}
+function b64Utf8(text){
+  var bytes=new TextEncoder().encode(text),bin="";
+  for(var i=0;i<bytes.length;i+=0x8000)bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function ghHeaders(key){return {"Authorization":"Bearer "+key,"Accept":"application/vnd.github+json"}}
+function downloadPlaylistTv(){
   var out=JSON.parse(JSON.stringify(state.tv));out.publishedAt=new Date().toISOString();
   download("playlist.json",JSON.stringify(out,null,1));
+}
+function publishTv(){
+  if(tvPublishing)return;
+  var key=tvKey();
+  if(!key){openTvKeyModal(false);return}
+  doPublishTv(key);
+}
+function doPublishTv(key){
+  if(tvPublishing)return;
+  tvPublishing=true;tvSetPublishing(true);tvMsg("Publicando nas TVs…");
+  var out=JSON.parse(JSON.stringify(state.tv));out.publishedAt=new Date().toISOString();
+  var content=b64Utf8(JSON.stringify(out,null,1));
+  function attempt(canRetry){
+    return fetch(TV_PLAYLIST_API,{headers:ghHeaders(key)}).then(function(r){
+      if(r.status===401||r.status===403||r.status===404)throw {tvErr:"key"};
+      if(!r.ok)throw {tvErr:"http",status:r.status};
+      return r.json();
+    }).then(function(cur){
+      return fetch(TV_PLAYLIST_API,{method:"PUT",
+        headers:Object.assign({"Content-Type":"application/json"},ghHeaders(key)),
+        body:JSON.stringify({message:"Publicar playlist das TVs pelo app Sir Mustache",
+          content:content,sha:cur.sha})});
+    }).then(function(r){
+      if(r.status===409&&canRetry)return attempt(false);
+      if(r.status===401||r.status===403||r.status===404)throw {tvErr:"key"};
+      if(r.status===409)throw {tvErr:"conflict"};
+      if(!r.ok)throw {tvErr:"http",status:r.status};
+      return r.json();
+    });
+  }
+  attempt(true).then(function(){
+    state.tv=out;state.tvEdited=false;render();
+    tvMsg("Publicado nas TVs ✓ Atualiza em 2–3 minutos.");
+  }).catch(function(e){
+    if(e&&e.tvErr==="key"){
+      tvMsg("A chave salva neste aparelho foi recusada (inválida ou sem permissão). Gera uma chave nova e cola aqui pra trocar.",true);
+      openTvKeyModal(true);
+    }else if(e&&e.tvErr==="conflict"){
+      tvMsg("Outra publicação entrou na frente e deu conflito. Aperta Publicar nas TVs de novo.",true);
+    }else if(e&&e.tvErr==="http"){
+      tvMsg("O canal das TVs recusou a publicação (erro "+e.status+"). Tenta de novo em instantes; se repetir, avisa o Mustachinho.",true);
+    }else{
+      tvMsg("Sem internet ou conexão falhou — nada foi publicado. Confere a internet e aperta Publicar nas TVs de novo.",true);
+    }
+  }).then(function(){tvPublishing=false;tvSetPublishing(false)});
+}
+function openTvKeyModal(trocar){
+  closeTvKeyModal();
+  var ov=document.createElement("div");ov.className="modal-overlay";ov.id="tvKeyModal";
+  ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tvKeyTitle">'+
+   '<h2 id="tvKeyTitle">'+(trocar?"Trocar a chave":"Falta um passo único")+"</h2>"+
+   '<p class="dim">Pra publicar direto do celular, o app precisa de uma chave do canal das TVs. É <b>uma vez só</b>: a chave fica salva só neste aparelho e depois é só apertar Publicar.</p>'+
+   "<ol>"+
+   '<li>Toca no botão abaixo pra abrir o GitHub. (Ou vai em <b>github.com</b> → tua foto/perfil → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.)</li>'+
+   '<li>Em <b>Token name</b>, escreve: <b>TV Sir Mustache</b></li>'+
+   '<li>Em <b>Repository access</b>, escolhe <b>Only select repositories</b> e seleciona <b>tv-sir-mustache-feed</b>.</li>'+
+   '<li>Em <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>, escolhe <b>Read and write</b>.</li>'+
+   '<li>Toca em <b>Generate token</b>, copia a chave, volta pra cá e cola no campo abaixo.</li>'+
+   "</ol>"+
+   '<a class="btn sec" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">Abrir o GitHub para gerar a chave</a>'+
+   '<div style="height:12px"></div>'+
+   '<label for="tvKeyInput">Cola a chave aqui</label>'+
+   '<input id="tvKeyInput" type="password" placeholder="Cola a chave aqui" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
+   '<p class="dim" id="tvKeyErr" role="alert"></p>'+
+   '<button class="btn" id="tvKeySaveBtn" onclick="saveTvKeyAndPublish()">Salvar chave e publicar</button>'+
+   '<div style="height:10px"></div>'+
+   '<button class="btn sec" onclick="closeTvKeyModal()">Cancelar</button>'+
+   "</div>";
+  document.body.appendChild(ov);
+  var inp=$("tvKeyInput");if(inp)inp.focus();
+}
+function closeTvKeyModal(){var m=$("tvKeyModal");if(m)m.remove()}
+function saveTvKeyAndPublish(){
+  var inp=$("tvKeyInput"),err=$("tvKeyErr"),btn=$("tvKeySaveBtn");
+  var key=inp?inp.value.trim():"";
+  function fail(text){if(err){err.textContent=text;err.style.color="var(--red)";err.style.fontWeight="800"}
+    if(btn){btn.disabled=false;btn.textContent="Salvar chave e publicar"}}
+  if(!key){fail("Cola a chave no campo primeiro.");return}
+  if(btn){btn.disabled=true;btn.textContent="Conferindo a chave…"}
+  if(err)err.textContent="";
+  fetch(TV_REPO_API,{headers:ghHeaders(key)}).then(function(r){
+    if(r.status===401){fail("Chave inválida — o GitHub recusou. Confere se colou a chave inteira, sem espaço, e tenta de novo. Nada foi salvo.");return null}
+    if(r.status===403||r.status===404){fail("Essa chave não tem acesso ao canal das TVs. Gera de novo escolhendo Only select repositories → tv-sir-mustache-feed e Contents: Read and write. Nada foi salvo.");return null}
+    if(!r.ok){fail("O GitHub respondeu erro "+r.status+". Tenta de novo em instantes. Nada foi salvo.");return null}
+    return r.json();
+  }).then(function(repo){
+    if(!repo)return;
+    if(repo.permissions&&repo.permissions.push===false){
+      fail("Essa chave só lê, não publica. Gera de novo com Contents: Read and write. Nada foi salvo.");return;
+    }
+    tvSaveKey(key);closeTvKeyModal();render();publishTv();
+  }).catch(function(){
+    fail("Sem internet ou conexão falhou — não deu pra conferir a chave. Confere a internet e tenta de novo. Nada foi salvo.");
+  });
 }
 /* ---------- Rádio sincronizada + grade editável ---------- */
 var audio=null,playing=false,radioTimer=null,nowInfo=null;

@@ -651,9 +651,10 @@ function syncTvSelUI(){
   });
   var sums=document.querySelectorAll(".tvSelSummary");
   Array.prototype.forEach.call(sums,function(el){el.textContent=tvSelSummaryText()});
-  var b=$("tvPublishBtn");
-  if(b&&!tvPublishing){b.disabled=!sel.length;
-    b.textContent=sel.length?"Publicar nas TVs selecionadas ("+sel.length+")":"Marca uma TV pra publicar"}
+  var btns=document.querySelectorAll(".tvPublishBtn");
+  Array.prototype.forEach.call(btns,function(b){
+    if(!tvPublishing){b.disabled=!sel.length;
+      b.textContent=sel.length?"Publicar nas TVs selecionadas ("+sel.length+")":"Marca uma TV pra publicar"}})
 }
 function tvSelBoxesHtml(){
   var sel=tvSelectedIds();
@@ -671,17 +672,29 @@ function renderTvs(){
   if(state.tv.error){$("app").innerHTML=html+'<p role="alert">Não consegui ler a playlist das TVs agora ('+esc(state.tv.error)+'). Confere a internet e abre de novo.</p>';return}
   var tvs=state.tv.tvs,ids=Object.keys(tvs),sel=state.tvSel&&tvs[state.tvSel]?state.tvSel:ids[0],tv=tvs[sel];
   html+='<div class="notice">'+(state.tvEdited?
-    "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperta <b>Publicar nas TVs</b> pra publicar.":
+    "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperta <b>Publicar</b> ali em cima, no card Postar nas TVs.":
     "✅ No ar · última publicação "+esc(new Date(state.tv.publishedAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})))+"</div>";
-  html+='<section class="card"><h2>Adicionar mídia</h2>'+
-   '<label for="tvlink">Link do Instagram, YouTube, Vimeo ou direto</label>'+
+  html+='<section class="card"><h2>Postar nas TVs</h2>'+
+   '<p class="dim" style="margin-top:0">1) Escolhe a foto/vídeo ou cola o link &nbsp;·&nbsp; 2) Marca as TVs &nbsp;·&nbsp; 3) Aperta Publicar. Pronto — vai só nas marcadas, sem descer pra publicar a lista depois.</p>'+
+   '<label for="tvfile"><b>1 · Foto ou vídeo do celular</b></label>'+
+   '<input id="tvfile" type="file" accept="image/*,video/*" onchange="addTvFile(this)">'+
+   stagedTvHtml()+
+   '<label for="tvlink">Ou cola um link (Instagram, YouTube, Vimeo ou direto)</label>'+
    '<input id="tvlink" type="url" placeholder="Cola o link aqui" autocomplete="off">'+
    '<label for="tvtitle">Título</label><input id="tvtitle" type="text" placeholder="Ex.: Assinatura Club Mustache">'+
-   '<p style="margin:12px 0 4px"><b>Entrar em quais TVs?</b> <span class="dim">Marca só as que vão receber. A desmarcada não recebe.</span></p>'+tvSelBoxesHtml()+
-   '<div style="height:10px"></div><button class="btn" onclick="addTvLink()">Adicionar mídia</button>'+
-   '<div style="height:10px"></div><label for="tvfile">Ou arquivo do celular (imagem/vídeo)</label>'+
-   '<input id="tvfile" type="file" accept="image/*,video/*" onchange="addTvFile(this)">'+
-   '<p class="dim" id="tvmsg"></p></section>';
+   '<p style="margin:12px 0 4px"><b>2 · Entrar em quais TVs?</b> <span class="dim">Marca só as que vão receber. A desmarcada não recebe e fica exatamente como está.</span></p>'+tvSelBoxesHtml()+
+   '<div style="height:10px"></div>'+
+   '<button class="btn tvPublishBtn" id="tvPublishBtn" onclick="publishTv()">Publicar nas TVs selecionadas ('+tvSelectedIds().length+')</button>'+
+   '<p class="dim" id="tvPublishMsg" role="status" aria-live="polite"></p>'+
+   '<p class="dim" id="tvmsg"></p>'+
+   (tvHasKey()?
+     '<p class="dim">✅ Conectado neste aparelho. É só marcar as TVs e publicar.</p>'+
+     '<div class="row"><button class="btn sec" onclick="openTvKeyModal(true)">Reconectar</button>'+
+     '<button class="btn sec" onclick="removeTvKey()">Desconectar</button></div>':
+     '<p class="dim">Na primeira publicação, conecta uma vez só — sem gerar nem colar chave. Fica salvo só neste aparelho.</p>')+
+   '<details class="adv"><summary>Opções avançadas</summary>'+
+   '<div class="row"><button class="btn sec" onclick="downloadPlaylistTv()">Baixar playlist.json</button>'+
+   '<button class="btn sec" onclick="copyText(JSON.stringify(state.tv,null,1),this)">Copiar playlist</button></div></details></section>';
   html+='<p class="dim" style="margin:14px 0 6px">Ver e editar a playlist de uma TV:</p><div class="chips">'+ids.map(function(id){
     return '<button class="chip '+(id===sel?"on":"")+'" onclick="state.tvSel=\''+id+'\';render()">'+esc(tvs[id].name)+(tvs[id].isOn?"":" (desligada)")+"</button>"}).join("")+"</div>";
   html+='<section class="card"><h2>'+esc(tv.name)+'</h2>'+
@@ -703,32 +716,30 @@ function renderTvs(){
    lib.map(function(it,i){return '<div class="item">'+thumbHtml(it,"lib"+i)+'<span class="t"><b>'+esc(it.title)+'</b><span class="dim">'+esc(tvKindLabel(it)[1])+"</span></span>"+
      '<button class="iconbtn" aria-label="Adicionar na TV selecionada" onclick="libAdd('+i+')">+</button></div>'}).join("")+"</section>";
   window._lib=lib;
-  html+='<section class="card"><h2>Publicar</h2>'+
-   '<p class="dim">Marca as TVs que vão receber e aperta o botão. As selecionadas atualizam em 2–3 minutos. TV desmarcada fica exatamente como está — não muda nada nela.</p>'+
-   tvSelBoxesHtml()+
-   '<button class="btn" id="tvPublishBtn" onclick="publishTv()">Publicar nas TVs selecionadas ('+tvSelectedIds().length+')</button>'+
-   '<p class="dim" id="tvPublishMsg" role="status" aria-live="polite"></p>'+
-   (tvHasKey()?
-     '<p class="dim">✅ Conectado neste aparelho. É só marcar as TVs e publicar.</p>'+
-     '<div class="row"><button class="btn sec" onclick="openTvKeyModal(true)">Reconectar</button>'+
-     '<button class="btn sec" onclick="removeTvKey()">Desconectar</button></div>':
-     '<p class="dim">Pra publicar daqui, conecta uma vez só — sem gerar nem colar chave. Fica salvo só neste aparelho.</p>'+
-     '<button class="btn sec" onclick="openTvKeyModal(false)">Conectar uma vez pra publicar</button><div style="height:8px"></div>')+
-   '<details class="adv"><summary>Opções avançadas</summary>'+
-   '<div class="row"><button class="btn sec" onclick="downloadPlaylistTv()">Baixar playlist.json</button>'+
-   '<button class="btn sec" onclick="copyText(JSON.stringify(state.tv,null,1),this)">Copiar playlist</button></div></details></section>';
   $("app").innerHTML=html;
   hydrateThumbs();
 }
+/* Mídia escolhida fica preparada aqui; só entra nas TVs marcadas
+   quando ele aperta Publicar (um lugar só, sem etapa separada). */
+function stagedTvHtml(){
+  var st=window._tvStaged;
+  if(!st)return "";
+  return '<div class="item" style="margin-top:10px">'+
+   (st.preview?'<img src="'+st.preview+'" alt="" style="width:45px;height:80px;object-fit:cover;border-radius:10px;flex:0 0 45px">':'<span style="width:45px;height:80px;display:flex;align-items:center;justify-content:center;flex:0 0 45px">🎬</span>')+
+   '<span class="t"><b>'+esc(st.item.title)+'</b><span class="dim">pronta — marca as TVs e aperta Publicar</span></span>'+
+   '<button class="iconbtn" aria-label="Tirar esta mídia" onclick="window._tvStaged=null;render()">✕</button></div>';
+}
 function addTvItem(item){
   var sel=tvSelectedIds();
-  if(!sel.length){var m=$("tvmsg");if(m)m.textContent="Marca pelo menos uma TV em “Entrar em quais TVs?” — nenhuma marcada, a mídia não entra em nenhuma.";return}
+  if(!sel.length){var m=$("tvmsg");if(m)m.textContent="Marca pelo menos uma TV em “Entrar em quais TVs?” — nenhuma marcada, a mídia não entra em nenhuma.";return false}
   sel.forEach(function(id){state.tv.tvs[id].items.push(JSON.parse(JSON.stringify(item)))});
-  tvEdited();
+  state.tvEdited=true;
+  return true;
 }
-function addTvLink(){
-  var url=$("tvlink").value.trim(),title=$("tvtitle").value.trim()||"Nova mídia";
-  if(!url){$("tvmsg").textContent="Cola o link primeiro.";return}
+function tvLinkItem(){
+  var urlEl=$("tvlink"),url=urlEl?urlEl.value.trim():"";
+  if(!url)return null;
+  var title=($("tvtitle")&&$("tvtitle").value.trim())||"Nova mídia";
   var item;
   if(/instagram\.com\/(p|reel|reels|tv)\//.test(url))item={kind:"video",title:title,pending:{type:"instagram",url:url,file:"app-"+Date.now().toString(36)+".mp4"}};
   else{var m=url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([\w-]{6,})/);
@@ -736,12 +747,53 @@ function addTvLink(){
     else{var v=url.match(/vimeo\.com\/(\d+)/);
       if(v)item={kind:"vimeo",title:title,src:"https://player.vimeo.com/video/"+v[1]+"?autoplay=1&muted=1&loop=1"};
       else item={kind:/\.(mp4|webm|mov)(\?|$)/i.test(url)?"video":"image",title:title,src:url,pending:{type:"direct",url:url,file:"app-"+Date.now().toString(36)}}}}
-  addTvItem(item);
+  return item;
+}
+function addTvLink(){
+  var item=tvLinkItem();
+  if(!item){$("tvmsg").textContent="Cola o link primeiro.";return}
+  window._tvStaged={item:item,preview:""};
+  render();
 }
 function addTvFile(input){
   var f=input.files&&input.files[0];if(!f)return;
-  addTvItem({kind:f.type.indexOf("video")===0?"video":"image",title:f.name.replace(/\.[^.]+$/,""),
-    pending:{type:"upload",file:f.name}});
+  var isVideo=f.type.indexOf("video")===0;
+  var title=f.name.replace(/\.[^.]+$/,"");
+  var ext=(f.name.match(/\.([a-z0-9]+)$/i)||[])[1]||(isVideo?"mp4":"jpg");
+  var fname="app-"+Date.now().toString(36)+"."+ext.toLowerCase();
+  function stage(dataB64,preview,kind,fileName){
+    if(dataB64.length>5200000){
+      var m=$("tvmsg");if(m)m.textContent="Esse arquivo é grande demais pras TVs (limite ~4 MB). Escolhe um menor ou manda pro Mustachinho comprimir.";
+      return;
+    }
+    if(!window._tvUploads)window._tvUploads={};
+    window._tvUploads[fileName]=dataB64;
+    window._tvStaged={item:{kind:kind,title:title,pending:{type:"upload",file:fileName}},preview:preview||""};
+    render();
+    var m2=$("tvmsg");if(m2)m2.textContent="Foto pronta. Marca as TVs que vão receber e aperta Publicar.";
+  }
+  var reader=new FileReader();
+  reader.onload=function(){
+    var dataUrl=String(reader.result||"");
+    var b64=dataUrl.split(",")[1]||"";
+    if(isVideo){stage(b64,"","video",fname);return}
+    /* foto: reduz pra caber nas TVs (máx 1080x1920, sem cortar) */
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var scale=Math.min(1,1080/img.width,1920/img.height);
+        var c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.width*scale));
+        c.height=Math.max(1,Math.round(img.height*scale));
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        var out=c.toDataURL("image/jpeg",0.85);
+        stage(out.split(",")[1]||"",out,"image",fname.replace(/\.[^.]+$/,".jpg"));
+      }catch(e){stage(b64,dataUrl,"image",fname)}
+    };
+    img.onerror=function(){stage(b64,dataUrl,"image",fname)};
+    img.src=dataUrl;
+  };
+  reader.readAsDataURL(f);
 }
 function moveTv(i,d){var items=state.tv.tvs[state.tvSel].items,j=i+d;if(j<0||j>=items.length)return;
   var t=items[i];items[i]=items[j];items[j]=t;tvEdited()}
@@ -777,8 +829,10 @@ function tvMsg(text,isError){
   m.textContent=text;m.style.color=isError?"var(--red)":"var(--green)";m.style.fontWeight="800";
 }
 function tvSetPublishing(on){
-  var b=$("tvPublishBtn");
-  if(b){b.disabled=!!on||!tvSelectedIds().length;b.textContent=on?"Publicando…":"Publicar nas TVs selecionadas ("+tvSelectedIds().length+")"}
+  var btns=document.querySelectorAll(".tvPublishBtn");
+  Array.prototype.forEach.call(btns,function(b){
+    b.disabled=!!on||!tvSelectedIds().length;
+    b.textContent=on?"Publicando…":"Publicar nas TVs selecionadas ("+tvSelectedIds().length+")"})
   var c=$("tvPublishConfirmBtn");
   if(c){c.disabled=!!on;c.textContent=on?"Publicando…":"Publicar nas TVs selecionadas"}
   var boxes=document.querySelectorAll(".pubtv input[type=checkbox]");
@@ -799,9 +853,20 @@ function publishTv(){
   var sel=tvSelectedIds();
   if(!sel.length){tvMsg("Marca pelo menos uma TV pra publicar. Nenhuma marcada = nada é publicado.",true);syncTvSelUI();return}
   window._tvPublishSel=sel.slice();
+  /* mídia escolhida (foto/link) entra agora, só nas TVs marcadas */
+  var linkItem=tvLinkItem();
+  if(linkItem&&window._tvStaged){
+    tvMsg("Escolhe uma mídia por vez: ou a foto escolhida ou o link. Tira uma e aperta Publicar de novo.",true);return;
+  }
+  var staged=linkItem?{item:linkItem}:window._tvStaged;
+  if(staged){
+    if(!addTvItem(staged.item))return;
+    window._tvStaged=null;
+    render(); /* mostra a mídia já na playlist; seleção preservada */
+  }
   var key=tvKey();
   if(!key){openTvKeyModal(false);return}
-  openTvPublishModal();
+  doPublishTv(key,sel);
 }
 /* Mescla: só as TVs selecionadas vêm desta tela; as outras ficam
    exatamente como estão no canal (relido na hora de gravar). */
@@ -899,6 +964,37 @@ function doPublishTv(key,selectedIds){
   if(!sel.length)return;
   tvPublishing=true;tvSetPublishing(true);tvMsg("Publicando nas TVs selecionadas…");
   var errEl=$("tvPublishErr");if(errEl)errEl.textContent="";
+  /* foto/vídeo novo: sobe o arquivo pro canal antes da playlist */
+  function uploadPending(){
+    var jobs=[];
+    sel.forEach(function(id){
+      (state.tv.tvs[id].items||[]).forEach(function(it){
+        if(it.pending&&it.pending.type==="upload"&&it.pending.file&&!it.src){
+          var data=window._tvUploads&&window._tvUploads[it.pending.file];
+          if(!data)throw {tvErr:"noupload",title:it.title};
+          if(jobs.indexOf(it.pending.file)<0)jobs.push(it.pending.file);
+        }
+      });
+    });
+    var chain=Promise.resolve();
+    jobs.forEach(function(file){
+      chain=chain.then(function(){
+        return fetch(TV_REPO_API+"/contents/media/"+file+".b64",{method:"PUT",
+          headers:Object.assign({"Content-Type":"application/json"},ghHeaders(key)),
+          body:JSON.stringify({message:"Mídia das TVs pelo app Sir Mustache: "+file,
+            content:b64Utf8(window._tvUploads[file])})}).then(function(r){
+          if(r.status===401||r.status===403||r.status===404)throw {tvErr:"key"};
+          if(!r.ok)throw {tvErr:"http",status:r.status};
+          sel.forEach(function(id){
+            (state.tv.tvs[id].items||[]).forEach(function(it){
+              if(it.pending&&it.pending.file===file){it.src="media/"+file+".b64";delete it.pending}
+            });
+          });
+        });
+      });
+    });
+    return chain;
+  }
   var publishedAt=new Date().toISOString(),out=null;
   function attempt(canRetry){
     return fetch(TV_PLAYLIST_API,{headers:ghHeaders(key)}).then(function(r){
@@ -924,7 +1020,7 @@ function doPublishTv(key,selectedIds){
       return r.json();
     });
   }
-  attempt(true).then(function(){
+  uploadPending().then(function(){return attempt(true)}).then(function(){
     var ids=Object.keys(state.tv.tvs);
     var rest=ids.filter(function(id){return sel.indexOf(id)<0});
     var names=function(list){return list.map(function(id){return state.tv.tvs[id].name}).join(", ")};
@@ -943,7 +1039,9 @@ function doPublishTv(key,selectedIds){
       text="A conexão salva neste aparelho foi recusada. Reconecta e confere se o app TV Sir Mustache Publicar está instalado só no repo tv-sir-mustache-feed.";
       closeTvPublishModal();tvMsg(text,true);openTvKeyModal(true);
     }else if(e&&e.tvErr==="conflict"){
-      text="Outra publicação entrou na frente e deu conflito. Confere a seleção e aperta Publicar nas TVs selecionadas de novo.";
+      text="Outra publicação entrou na frente e deu conflito. Confere a seleção e aperta Publicar de novo.";
+    }else if(e&&e.tvErr==="noupload"){
+      text="A mídia “"+(e.title||"nova")+"” foi escolhida numa sessão anterior e o arquivo não tá mais neste aparelho. Remove ela da playlist, escolhe a foto de novo e aperta Publicar.";
     }else if(e&&e.tvErr==="badchannel"){
       text="Não consegui ler a playlist atual do canal — nada foi publicado, pra não sobrescrever nenhuma TV. Tenta de novo em instantes.";
     }else if(e&&e.tvErr==="http"){

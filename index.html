@@ -692,11 +692,11 @@ function renderTvs(){
    '<p class="dim" id="tvPublishMsg" role="status" aria-live="polite"></p>'+
    '<p class="dim" id="tvmsg"></p>'+
    (tvHasKey()?
-     '<p class="dim">✅ Conectado neste aparelho. É só marcar as TVs e publicar.</p>'+
-     '<div class="row"><button class="btn sec" onclick="openTvKeyModal(true)">Reconectar</button>'+
-     '<button class="btn sec" onclick="removeTvKey()">Desconectar</button></div>':
+     '<p class="dim">✅ Conectado. É só apertar Publicar.</p>':
      '<p class="dim">Na primeira publicação, conecta uma vez só — sem gerar nem colar chave. Fica salvo só neste aparelho.</p>')+
    '<details class="adv"><summary>Opções avançadas</summary>'+
+   (tvHasKey()?'<div class="row"><button class="btn sec" onclick="openTvKeyModal(true)">Reconectar</button>'+
+     '<button class="btn sec" onclick="removeTvKey()">Desconectar</button></div>':'')+
    '<div class="row"><button class="btn sec" onclick="downloadPlaylistTv()">Baixar playlist.json</button>'+
    '<button class="btn sec" onclick="copyText(JSON.stringify(state.tv,null,1),this)">Copiar playlist</button></div></details></section>';
   html+='<p class="dim" style="margin:14px 0 6px">Ver e editar a playlist de uma TV:</p><div class="chips">'+ids.map(function(id){
@@ -828,6 +828,29 @@ function tvSaveKey(k){try{localStorage.setItem(TV_KEY_LS,k)}catch(e){}}
 function tvSaveOauth(o){try{localStorage.setItem(TV_OAUTH_LS,JSON.stringify(o))}catch(e){}}
 function tvClearKey(){try{localStorage.removeItem(TV_KEY_LS);localStorage.removeItem(TV_OAUTH_LS)}catch(e){}}
 function removeTvKey(){tvClearKey();render();tvMsg("Desconectado deste aparelho. Pra publicar de novo, toca em Conectar uma vez.")}
+function tvSaveTokens(t){
+  var old=tvOauth()||{};
+  tvSaveOauth({access_token:t.access_token,
+    refresh_token:t.refresh_token||old.refresh_token||"",
+    expires_at:t.expires_in?Date.now()+t.expires_in*1000:0});
+}
+/* Renova a conexão sozinho (sem código, sem tela). Resolve com a chave nova ou "". */
+function tvRefreshKey(){
+  var o=tvOauth();
+  if(!o||!o.refresh_token)return Promise.resolve("");
+  return tvFormPost("https://tv-connect-proxy.vercel.app/api/github-device?step=refresh",
+    {client_id:TV_CLIENT_ID,grant_type:"refresh_token",refresh_token:o.refresh_token})
+   .then(function(t){
+     if(t&&t.access_token){tvSaveTokens(t);return t.access_token}
+     return "";
+   }).catch(function(){return ""});
+}
+/* Chave pronta pra publicar: usa a salva; se venceu, renova sozinho antes. */
+function tvEnsureKey(){
+  var key=tvKey();
+  if(key)return Promise.resolve(key);
+  return tvRefreshKey();
+}
 function tvMsg(text,isError){
   var m=$("tvPublishMsg");if(!m)return;
   m.textContent=text;m.style.color=isError?"var(--red)":"var(--green)";m.style.fontWeight="800";
@@ -868,9 +891,10 @@ function publishTv(){
     window._tvStaged=null;
     render(); /* mostra a mídia já na playlist; seleção preservada */
   }
-  var key=tvKey();
-  if(!key){openTvKeyModal(false);return}
-  doPublishTv(key,sel);
+  tvEnsureKey().then(function(key){
+    if(!key){openTvKeyModal(false);return}
+    doPublishTv(key,sel);
+  });
 }
 /* Mescla: só as TVs selecionadas vêm desta tela; as outras ficam
    exatamente como estão no canal (relido na hora de gravar). */
@@ -953,17 +977,18 @@ function confirmPublishTv(){
     return;
   }
   window._tvPublishSel=sel.slice();state.tvPublishSel=sel.slice();
-  var key=tvKey();
-  if(!key){closeTvPublishModal();openTvKeyModal(false);return}
-  doPublishTv(key,sel);
+  tvEnsureKey().then(function(key){
+    if(!key){closeTvPublishModal();openTvKeyModal(false);return}
+    doPublishTv(key,sel);
+  });
 }
 function decodeGhContent(content){
   var bin=atob(String(content||"").replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return new TextDecoder().decode(bytes);
 }
-function doPublishTv(key,selectedIds){
-  if(tvPublishing)return;
+function doPublishTv(key,selectedIds,jaRenovou){
+  if(tvPublishing&&!jaRenovou)return;
   var sel=(selectedIds||[]).slice();
   if(!sel.length)return;
   tvPublishing=true;tvSetPublishing(true);tvMsg("Publicando nas TVs selecionadas…");
@@ -1039,9 +1064,23 @@ function doPublishTv(key,selectedIds){
       (rest.length?" "+names(rest)+" ficou exatamente como estava.":""));
   }).catch(function(e){
     var text;
-    if(e&&e.tvErr==="key"){
-      text="A conexão salva neste aparelho foi recusada. Reconecta e confere se o app TV Sir Mustache Publicar está instalado só no repo tv-sir-mustache-feed.";
-      closeTvPublishModal();tvMsg(text,true);openTvKeyModal(true);
+    if(e&&e.tvErr==="key"&&!jaRenovou){
+      /* token anterior à liberação ou vencido: renova sozinho e tenta de novo,
+         sem código e sem tela nenhuma pra ele */
+      window._tvRetrying=true;
+      tvMsg("Renovando a conexão e publicando…");
+      tvRefreshKey().then(function(nova){
+        window._tvRetrying=false;
+        if(nova){doPublishTv(nova,sel,true)}
+        else{tvPublishing=false;tvSetPublishing(false);
+          tvClearKey();closeTvPublishModal();render();
+          tvMsg("A conexão venceu. Toca em Publicar e aprova uma vez — depois é só publicar.",true);}
+      });
+      return;
+    }else if(e&&e.tvErr==="key"){
+      tvClearKey();closeTvPublishModal();render();
+      tvMsg("A conexão venceu. Toca em Publicar e aprova uma vez — depois é só publicar.",true);
+      return;
     }else if(e&&e.tvErr==="conflict"){
       text="Outra publicação entrou na frente e deu conflito. Confere a seleção e aperta Publicar de novo.";
     }else if(e&&e.tvErr==="noupload"){
@@ -1058,7 +1097,7 @@ function doPublishTv(key,selectedIds){
       if(m){m.textContent=text;m.style.color="var(--red)";m.style.fontWeight="800"}
       tvMsg(text,true);
     }
-  }).then(function(){tvPublishing=false;tvSetPublishing(false);updateTvPublishSummary()});
+  }).then(function(){if(!window._tvRetrying){tvPublishing=false;tvSetPublishing(false)}updateTvPublishSummary()});
 }
 var tvDeviceTimer=null;
 function tvConnectMsg(text,isError){

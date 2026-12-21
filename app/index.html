@@ -1219,96 +1219,373 @@ function saveTvKeyAndPublish(){
     fail("Sem internet ou conexão falhou — não deu pra conferir a chave. Confere a internet e tenta de novo. Nada foi salvo.");
   });
 }
-/* ---------- Rádio sincronizada + grade editável ---------- */
-var audio=null,playing=false,radioTimer=null,nowInfo=null;
-function loadRadio(){
-  if(state.radio)return;
-  fetch(RAW+"radio/radio.json").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
-   .then(function(j){state.radio=j;if(state.tab==="radio")render()})
-   .catch(function(e){state.radio={error:String(e.message||e)};if(state.tab==="radio")render()});
+/* ---------- Rádio sincronizada (grade da equipe, resiliente) ---------- */
+/* Correção 2026-12-21 ("a rádio tá caindo toda hora"): antes o app/site
+   tocava a grade v11 antiga (26 músicas, 21 do Kevin MacLeod — banido em
+   19/12) baixando o .b64 inteiro (3,6–4,7 MB) só no início de cada slot,
+   sem preload, e qualquer erro de rede/áudio fazia playing=false e parava
+   de vez até novo toque; sem handler de "ended"/stall, timer estrangulado
+   em segundo plano também matava a rádio. Agora: mesma grade 204 da
+   página da equipe (mesma âncora = mesmo ponto nas 3 unidades, 0 Kevin),
+   música por streaming direto com preload da próxima, vinheta .b64
+   pré-baixada com espelhos, erro pula/tenta sozinho, watchdog retoma no
+   ponto ao vivo — nunca exige novo toque pra continuar. */
+var RADIO_GRADE = {"name":"Radio Sir Mustache — grade 4 climas (BLUZZ & JAZZ + MJ + rock internacional + HipHop Blues)","version":"teste-2026-12-19-v3-4climas","anchorUtc":"2026-12-19T03:00:00Z","loopSec":38811.285,"baseUrl":"https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/","slots":[{"kind":"musica","title":"Cool and Crisp featuring OMB","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ItFfUASdK5CmSiwNKNcWEDNeuUJ0DsICqvyCgYfw.mp3","slotSec":181.551,"gainDb":-8.4},{"kind":"musica","title":"This Land","artist":"Pierce Murphy","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/56zIy3ge9eLx3e61VJ7vpoZrDsd4Cm1X3WOCNKRg.mp3","slotSec":142.942,"gainDb":-1},{"kind":"musica","title":"Dummy","artist":"Jahzzar","url":"https://archive.org/download/jamendo-112283/01-954501-Jahzzar-Dummy.mp3","slotSec":234.03,"gainDb":0},{"kind":"musica","title":"Same Boat","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-185422/04-1658276-Josh%20Woodward-Same%20Boat.mp3","slotSec":202.55,"gainDb":-1.8},{"kind":"musica","title":"Ectoplasm","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Ectoplasm.mp3","slotSec":157.159,"gainDb":-7},{"kind":"musica","title":"Crunchy Funk","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/wZvryVXh4EmDE9FLNb29HZVTsp7vJW0CfXIKQYss.mp3","slotSec":98.08,"gainDb":-3.5},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"Saturday","artist":"Josh Woodward","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/blocSonic/Josh_Woodward/The_Simple_Life_Part_1/Josh_Woodward_-_05_-_Saturday.mp3","slotSec":269.584,"gainDb":2},{"kind":"musica","title":"Wizard","artist":"Jahzzar","url":"https://archive.org/download/jamendo-116889/06-993749-Jahzzar-Wizard.mp3","slotSec":168.78,"gainDb":-4.6},{"kind":"musica","title":"Evolution","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-135128/05-1128220-Josh%20Woodward-Evolution.mp3","slotSec":237.32,"gainDb":-3.1},{"kind":"musica","title":"Boom","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Boom.mp3","slotSec":121.395,"gainDb":-4.7},{"kind":"musica","title":"Mission Accomplished","artist":"Luise Frentzel x Fachhochschule Dortmund","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/MZB0CoTouJKLeooZ8JL1vRREebAmLm2WUkAURhZy.mp3","slotSec":237.888,"gainDb":-0.6},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Cop A Feel","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/CopAFeel.mp3","slotSec":148.614,"gainDb":-6.5},{"kind":"musica","title":"Oh Mallory","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-112820/06-959587-Josh%20Woodward-Oh%20Mallory.mp3","slotSec":196.18,"gainDb":-5.8},{"kind":"musica","title":"Rhastafarian","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Rhastafarian.mp3","slotSec":232.419,"gainDb":-3.4},{"kind":"musica","title":"Dory Honey","artist":"Jahzzar","url":"https://archive.org/download/jamendo-150947/07-1262641-Jahzzar-Dory%20Honey.mp3","slotSec":188.6,"gainDb":2.4},{"kind":"musica","title":"HAIRCUT","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/NjyL65RFPZZOE3To7bguueTnqFHIH6NFQLuoY2Xg.mp3","slotSec":222.719,"gainDb":-9.7},{"kind":"musica","title":"Rising Sun","artist":"Jahzzar","url":"https://archive.org/download/jamendo-064878/01-558567-Jahzzar-Rising%20Sun.mp3","slotSec":182.6,"gainDb":-2},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Trash Town Boogie","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/7Ut5qXeAvN67oEKAhFpUg9RALGGC3kiITbAZY6VR.mp3","slotSec":112.3,"gainDb":-4.1},{"kind":"musica","title":"Rockets","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/1MqouG8WFNzngLViIKD1maYZ2uiYCO8ZUiBqm9dA.mp3","slotSec":182.779,"gainDb":-5.8},{"kind":"musica","title":"United We Groove","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/UnitedWeGroove.mp3","slotSec":159.538,"gainDb":-6.9},{"kind":"musica","title":"Frannie","artist":"Josh Woodward","url":"https://archive.org/download/Crawford_Street-17897/Josh_WoodwardJosh_Woodward_-_25_-_Frannie.mp3","slotSec":182.18,"gainDb":-4.5},{"kind":"musica","title":"Sidewalk","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Sidewalk.mp3","slotSec":146.602,"gainDb":-1},{"kind":"musica","title":"Quarterly Pursuit","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ZTKYA6dGD8mVtc8VixGdux8G9ka5yaaTOz599x1s.mp3","slotSec":166.023,"gainDb":-7.9},{"kind":"musica","title":"Drifting Space Jazz","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/YCAvNbAH9LfYV31nz3WhPOviv0SkFxJ9cKUjR9p7.mp3","slotSec":206.446,"gainDb":-6.6},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"Truth In Light","artist":"Avantist","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/MjrkmxmkVWZknapCumHlJK1BoGXbTTHKx1OwK8k3.mp3","slotSec":225.463,"gainDb":-4.6},{"kind":"musica","title":"Hellafunk","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Pn0tKDysxGYOq2JXuXtikg7g27B8TlTSzi0zCDSl.mp3","slotSec":78.575,"gainDb":-1},{"kind":"musica","title":"Sweet, Sour","artist":"Nexto","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/yJFQUzULM16Tos6IlVCSQVEQ4aDggASc6aH1ZrPQ.mp3","slotSec":190.276,"gainDb":-8.9},{"kind":"musica","title":"Total Breakdown","artist":"Brad Sucks","url":"https://archive.org/download/Out_Of_It-3406/Brad_Sucks_-_07_-_Total_Breakdown.mp3","slotSec":139,"gainDb":0},{"kind":"musica","title":"Hope Against Hope","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/HopeAgainstHope.mp3","slotSec":101.097,"gainDb":-6.2},{"kind":"musica","title":"Orbit","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-158415/13-1341636-Josh%20Woodward-Orbit.mp3","slotSec":152.11,"gainDb":0.7},{"kind":"musica","title":"Hot Salsa","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/HotSalsa.mp3","slotSec":140.754,"gainDb":-5.1},{"kind":"musica","title":"Badass","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/mjXIxfRO7VBdG33fOhcvIKzQohmTcAtR7CFmEeR9.mp3","slotSec":106.26,"gainDb":-2.6},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"All Out","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/1EnUQBEGy4BM12qS6B7QQVwAr2pfYs5Jlf3zdsBC.mp3","slotSec":188.395,"gainDb":-4.9},{"kind":"musica","title":"Hey Ruth","artist":"Josh Woodward","url":"https://archive.org/download/Crawford_Street-17897/Josh_Woodward_-_19_-_Hey_Ruth.mp3","slotSec":200.41,"gainDb":-6.6},{"kind":"musica","title":"Take It Out","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/vbbrIj1YFLVhtFinwaM0EGPG5pD9EfA9TTx57H55.mp3","slotSec":171.546,"gainDb":-5.2},{"kind":"musica","title":"Feel Good Rock","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/FeelGoodRock.mp3","slotSec":131.713,"gainDb":-7.5},{"kind":"musica","title":"Dirtbag (Blackberrys Dirtbeat Remix)","artist":"Brad Sucks","url":"https://archive.org/download/BlackberryfeatBradSucksBradSucksDirtbagBlackberrysDirtbeatRemix/bmth07BradSucksDirtbagBlackberrysDirtbeatRemix192kbps.mp3","slotSec":306.01,"gainDb":-6.6},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Funk Quest","artist":"Jesse Spillane","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/w7MoFXNLt76tvTmyWJolCqmqSQTtCegDELoDBbZq.mp3","slotSec":284.186,"gainDb":-1.1},{"kind":"musica","title":"Tidalwave","artist":"Avantist","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/OwbKrFsXBIBOKbk7XpZDDqL1FTsjaxOlNrZpfQTB.mp3","slotSec":177.241,"gainDb":-5.8},{"kind":"musica","title":"BETTER","artist":"Troigo","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/6bRTJeb6551RUPbopJ8ihHyZlvQGq0PPQSBsGtiC.mp3","slotSec":199.628,"gainDb":-7.1},{"kind":"musica","title":"With No Goodbye","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-185422/10-1658283-Josh%20Woodward-With%20No%20Goodbye.mp3","slotSec":210.81,"gainDb":-5.8},{"kind":"musica","title":"Double Blues","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/DoubleBlues.mp3","slotSec":126.57,"gainDb":-3.9},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"No Control","artist":"Jahzzar","url":"https://archive.org/download/jamendo-174647/03-1520006-Jahzzar-No%20Control.mp3","slotSec":216.03,"gainDb":-2.7},{"kind":"musica","title":"Knock","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-158415/02-1341627-Josh%20Woodward-Knock.mp3","slotSec":173.92,"gainDb":-4.7},{"kind":"musica","title":"The Hungry and the Hunted","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/cNj22rQGSw6o2mxaChE0n4pwYfCKIpfsgYK4PNJ8.mp3","slotSec":166.521,"gainDb":-6.8},{"kind":"musica","title":"A Message","artist":"Jahzzar","url":"https://archive.org/download/jamendo-150947/05-1262638-Jahzzar-A%20Message.mp3","slotSec":152.27,"gainDb":3},{"kind":"musica","title":"Overthrown","artist":"Josh Woodward","url":"https://archive.org/download/pandacd-1144-breadcrumbs/08%20-%20Josh%20Woodward%20-%20Overthrown.mp3","slotSec":276,"gainDb":-7.4},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Trust","artist":"Jahzzar","url":"https://archive.org/download/jamendo-112283/03-954489-Jahzzar-Trust.mp3","slotSec":254.04,"gainDb":-1.6},{"kind":"musica","title":"Big Disco Ball","artist":"Josh Woodward","url":"https://archive.org/download/Crawford_Street-17897/Josh_Woodward_-_07_-_Big_Disco_Ball.mp3","slotSec":236.04,"gainDb":-5.1},{"kind":"musica","title":"Hay Fever","artist":"Xennial","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/CNBrPRNm3tRO8IpMygv92g11bbWyzb1JJgber9G1.mp3","slotSec":330.083,"gainDb":-4.6},{"kind":"musica","title":"Ooh Baby You Drive Me Crazy Blues","artist":"Cullah","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/MC_Cullah/Be_Fear_Not_Love/MC_Cullah_-_12_-_Ooh_Baby_You_Drive_Me_Crazy_Blues.mp3","slotSec":250.306,"gainDb":-9.4},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Lowrider","artist":"Jahzzar","url":"https://archive.org/download/jamendo-116889/08-993703-Jahzzar-Lowrider.mp3","slotSec":172.38,"gainDb":-1.9},{"kind":"musica","title":"Redwood Highway","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/RedwoodHighway.mp3","slotSec":118.521,"gainDb":-6.9},{"kind":"musica","title":"The Maze","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-185422/12-1658282-Josh%20Woodward-The%20Maze.mp3","slotSec":167.39,"gainDb":2.1},{"kind":"musica","title":"Grow Old In Maine","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/uOWAbzH0SeHwau156XMxObGresDUueXy8bAFGqBl.mp3","slotSec":211.605,"gainDb":-11.2},{"kind":"musica","title":"Greek Dance","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/GreekDance.mp3","slotSec":131.713,"gainDb":-4.2},{"kind":"musica","title":"The Harbor","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/DEpTB9isBpkxALsqgmxvZ4vZqdtgiFPNQ7yhBRk4.mp3","slotSec":222.122,"gainDb":-10.2},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"Hi As Hats","artist":"Van Loon","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/lmim7Im0N3IDgk63WlRsu2jh0NKhX7Avzq3555RE.mp3","slotSec":213.42,"gainDb":-4.2},{"kind":"musica","title":"money","artist":"Jahzzar","url":"https://archive.org/download/jamendo-119816/15-1017176-Jahzzar-money.mp3","slotSec":242.5,"gainDb":-2.1},{"kind":"musica","title":"My Town","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/JOnZ5AWaNMDmCJLTRZlz03dFWybxbLZVNzVbthB6.mp3","slotSec":196.049,"gainDb":-5},{"kind":"musica","title":"Heraklion Strut","artist":"Pierce Murphy","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/RQiN3gStdfVZJ6WyJshQr1cGLLb4n82wmIxTroNY.mp3","slotSec":195.918,"gainDb":-3.2},{"kind":"musica","title":"Crush Pad","artist":"Gagmesharkoff","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/yIXmA2WUfbivLmakuJStxp5eXUj5haYbUILVKGgA.mp3","slotSec":130.978,"gainDb":-3.9},{"kind":"musica","title":"Airplane Mode","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-135128/11-1128214-Josh%20Woodward-Airplane%20Mode.mp3","slotSec":216.87,"gainDb":-4},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Cool Ride","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/CoolRide.mp3","slotSec":213.476,"gainDb":-7.8},{"kind":"musica","title":"Polygon Skies","artist":"John Bartmann","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ahiS8FDNegrh2Zkb9P7tbMMAdK9xfdbYB5jic8sc.mp3","slotSec":137.1,"gainDb":3.2},{"kind":"musica","title":"Clap Along","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/ClapAlong.mp3","slotSec":126.096,"gainDb":-5.6},{"kind":"musica","title":"Alejandra","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/gdopb3AVdWwBwh3qO1SV9XgzjJNb1minHUHzMX8e.mp3","slotSec":163.422,"gainDb":-5.8},{"kind":"musica","title":"Whatdafunk","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Whatdafunk.mp3","slotSec":277.115,"gainDb":-5.4},{"kind":"musica","title":"Dawn Faded","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/vNO9F5zgNu4OEmqWrRjEvHp4MCZyXxANrTANhMeb.mp3","slotSec":193.829,"gainDb":-4.3},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Halley","artist":"Jahzzar","url":"https://archive.org/download/jamendo-124007/11-1052778-Jahzzar-Halley.mp3","slotSec":192.03,"gainDb":-0.7},{"kind":"musica","title":"Ignite!","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/hFEEGaJPJazNibN05KdvUwvSYp6KAXxcYInSOpbt.mp3","slotSec":166.753,"gainDb":-8.9},{"kind":"musica","title":"Tropical Contact","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/TropicalContact.mp3","slotSec":205.061,"gainDb":-4.1},{"kind":"musica","title":"Me and Billy Barnum","artist":"Josh Woodward","url":"https://archive.org/download/The_Simple_Life_Part_2_1667-16369/Josh_Woodward_-_09_-_Me_and_Billy_Barnum.mp3","slotSec":210.83,"gainDb":-5.3},{"kind":"musica","title":"Guilty","artist":"Jahzzar","url":"https://archive.org/download/jamendo-112283/04-954502-Jahzzar-Guilty.mp3","slotSec":266.03,"gainDb":-2.1},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"Mall Walker","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/MallWalker.mp3","slotSec":272.359,"gainDb":-4},{"kind":"musica","title":"Bags of Water","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-130638/01-1095701-Josh%20Woodward-Bags%20of%20Water.mp3","slotSec":200.4,"gainDb":0},{"kind":"musica","title":"Bad Sign","artist":"Brad Sucks","url":"https://archive.org/download/Out_Of_It-3406/Brad_Sucks_-_04_-_Bad_Sign.mp3","slotSec":232.2,"gainDb":0},{"kind":"musica","title":"Code Blue","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/CodeBlue.mp3","slotSec":142.741,"gainDb":-4.1},{"kind":"musica","title":"No Quit","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/pw8eKWUWUKewpRByFlsttLx2TdpqVWxXiRu4qZJK.mp3","slotSec":209.345,"gainDb":-5.6},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Yellow Sticker Blues","artist":"Doctor Turtle","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ho3irfrBAqqBTHAi1v8fIq0G2p2BryBJxzJiap1g.mp3","slotSec":182.568,"gainDb":3.4},{"kind":"musica","title":"Night Flow Day Grow","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/pTiSef01xUYvXOC3NIGAhtnrUbfCVlaxovnb95aK.mp3","slotSec":203.624,"gainDb":-5},{"kind":"musica","title":"Soul of Orleans","artist":"Lopkerjo","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/p7JpwouYv7wZUFz6euizyHNK6qv6ciNShHbLdUKH.mp3","slotSec":202.776,"gainDb":-2.8},{"kind":"musica","title":"Watch It","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Qvim4XXzSpmC4EzKTc3AqddFauXnart1gd1b8qWg.mp3","slotSec":126.589,"gainDb":-3.1},{"kind":"musica","title":"Radio Rock","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/RadioRock.mp3","slotSec":177.244,"gainDb":-6.8},{"kind":"musica","title":"Funk Trunk","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/KbSJhLvTG1GrS00RjkzZwIdLXssNmBkRfQP9hNj5.mp3","slotSec":180.036,"gainDb":-4},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Xolotl","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ZqYZiCr9w2bLMbfDEMI9pHJF8KKTksKeaPEJyY47.mp3","slotSec":205.488,"gainDb":-6.5},{"kind":"musica","title":"Moon Dance","artist":"Jahzzar","url":"https://archive.org/download/jamendo-064878/07-558564-Jahzzar-Moon%20Dance.mp3","slotSec":321.05,"gainDb":-0.4},{"kind":"musica","title":"Go","artist":"Josh Woodward","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/blocSonic/Josh_Woodward/The_Simple_Life_Part_1/Josh_Woodward_-_03_-_Go.mp3","slotSec":226.508,"gainDb":-2.3},{"kind":"musica","title":"Funky Groove","artist":"Cedric Galke x Fachhochschule Dortmund","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Lu7JwjMY6DXhg0LlY7gyn1rquZlO25FRGw6gxNVE.mp3","slotSec":255.164,"gainDb":5.1},{"kind":"musica","title":"What?","artist":"Jahzzar","url":"https://archive.org/download/jamendo-150947/01-1262649-Jahzzar-What_.mp3","slotSec":131.66,"gainDb":0.4},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"Conquer","artist":"Avantist","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/crnFkPIZWzqWX7USrgT1uTOaEdtgHgaZArCh5HbH.mp3","slotSec":197.303,"gainDb":-4.9},{"kind":"musica","title":"Med Tempo Rock","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/MedTempoRock.mp3","slotSec":247.706,"gainDb":-5.7},{"kind":"musica","title":"Alarm","artist":"Jahzzar","url":"https://archive.org/download/jamendo-115313/04-979149-Jahzzar-Alarm.mp3","slotSec":172.54,"gainDb":-4.3},{"kind":"musica","title":"Feels Good 2 B","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/FeelsGood2B.mp3","slotSec":170.979,"gainDb":-6.7},{"kind":"musica","title":"Perfect","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-158415/05-1341624-Josh%20Woodward-Perfect.mp3","slotSec":171.34,"gainDb":-4.7},{"kind":"musica","title":"Priorities","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/tSWG0D37oFlHuCfqGVylQJBEMjbp7BjvVpXxdEf5.mp3","slotSec":207.882,"gainDb":-4.8},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Macaroon 5","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Macaroon5.mp3","slotSec":206.71,"gainDb":-5.1},{"kind":"musica","title":"Private Hurricane","artist":"Josh Woodward","url":"https://archive.org/download/pandacd-1144-breadcrumbs/04%20-%20Josh%20Woodward%20-%20Private%20Hurricane.mp3","slotSec":286,"gainDb":-5},{"kind":"musica","title":"... do it","artist":"Jahzzar","url":"https://archive.org/download/jamendo-119816/04-1017483-Jahzzar-...%20do%20it.mp3","slotSec":237.9,"gainDb":-1.3},{"kind":"musica","title":"Acoustic Blues","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/AcousticBlues.mp3","slotSec":152.578,"gainDb":-5.6},{"kind":"musica","title":"Off Days","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/3T2DAgSlHUcsbavs7eN0KNgdOlvM6psn3GSyI5Ao.mp3","slotSec":194.116,"gainDb":-5.2},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Yeah Yeah Yeah Long","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/YeahYeah.mp3","slotSec":138.61,"gainDb":-4.5},{"kind":"musica","title":"Importance","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/2asRXm6Mt6ilsVKE3UFS4Cn1mWYgTBYcnPSTNMsd.mp3","slotSec":194.873,"gainDb":-5.1},{"kind":"musica","title":"Pop Tune","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/PopTune.mp3","slotSec":216.845,"gainDb":-3.5},{"kind":"musica","title":"Crazy Glue","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-112820/04-959589-Josh%20Woodward-Crazy%20Glue.mp3","slotSec":164.52,"gainDb":-4.4},{"kind":"musica","title":"Roboskater","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Roboskater.mp3","slotSec":205.226,"gainDb":-5.1},{"kind":"musica","title":"Funkenstein","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/BzQs87fhI4ybbq1AxWArk5iyaASLK1es7cNaMexE.mp3","slotSec":143.047,"gainDb":0.5},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"The Goddess","artist":"Pierce Murphy","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Egq4EpnxZL6exw4Ps85v78AL15eIBkXo4yPdLSQf.mp3","slotSec":201.064,"gainDb":-1.6},{"kind":"musica","title":"Thorns Of Omar V2","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/ThornsOfOmarV2.mp3","slotSec":203.053,"gainDb":-2.8},{"kind":"musica","title":"Never Happen","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Mmt6TJajVYJnBpzu8BzJ41Qap2XaDdPGXR1hjeNs.mp3","slotSec":182.387,"gainDb":-4.6},{"kind":"musica","title":"Words","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Words.mp3","slotSec":155.567,"gainDb":-7.3},{"kind":"musica","title":"Soul Epic","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/yxKZ1GHRGm5dJTAR3EXk7qF1ZrbgUVUM057LDuyn.mp3","slotSec":197.381,"gainDb":-4.8},{"kind":"musica","title":"Over It, Out Of It","artist":"Troigo","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/kgA7QDnj9LzGWcmCpNcNCDXpL1fyKrwnTL1VdAQc.mp3","slotSec":144.065,"gainDb":-6},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Jazz for the Solstice","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/TP50eNW2HHlBLWsvDcxnwrHyVQOTWmPjt2muRQmX.mp3","slotSec":214.309,"gainDb":-6.5},{"kind":"musica","title":"Big Blues (no Lead)","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/BigBluesBed.mp3","slotSec":194.357,"gainDb":-3.5},{"kind":"musica","title":"Revolver","artist":"Jahzzar","url":"https://archive.org/download/jamendo-116889/03-993701-Jahzzar-Revolver.mp3","slotSec":186.62,"gainDb":-5},{"kind":"musica","title":"Worlds Away","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/WorldsAway.mp3","slotSec":305.558,"gainDb":-7},{"kind":"musica","title":"Feelin' Fine","artist":"Xennial","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/SthShStpjuLm9M0OjhrsLGeesaeEh0IVSrIL816J.mp3","slotSec":268.095,"gainDb":-5.7},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"get out","artist":"Jahzzar","url":"https://archive.org/download/jamendo-119816/01-1017288-Jahzzar-get%20out.mp3","slotSec":186.38,"gainDb":-2.5},{"kind":"musica","title":"Moment Of Magic","artist":"Scott Holmes Music","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Scott_Holmes/Music_for_Media_Vol_1/Scott_Holmes_-_05_-_Moment_Of_Magic.mp3","slotSec":107.05,"gainDb":-2},{"kind":"musica","title":"Dat Groove","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/DatGroove.mp3","slotSec":131.164,"gainDb":-5.4},{"kind":"musica","title":"Battle","artist":"Jahzzar","url":"https://archive.org/download/jamendo-115313/03-979146-Jahzzar-Battle.mp3","slotSec":188.03,"gainDb":-3.4},{"kind":"musica","title":"Groovy Baby","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/GroovyBaby.mp3","slotSec":147.938,"gainDb":-5.5},{"kind":"musica","title":"Chi Town Funk","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/r59CU3RieprndbL3REYDXXzDsvPMOMY9dK1rc6Ag.mp3","slotSec":115.495,"gainDb":0.8},{"kind":"musica","title":"Okey Dokey Smokey","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/OkeyDokeySmokey.mp3","slotSec":148.849,"gainDb":-7.1},{"kind":"musica","title":"Nomad","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/synHeHgUn1Wn5HBaHhTHutiVXWsMO5xg3ArSTJ5K.mp3","slotSec":99.135,"gainDb":-2.9},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"90 Seconds Of Funk","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/90SecondsOfFunk.mp3","slotSec":91.797,"gainDb":-4.8},{"kind":"musica","title":"Lift Off","artist":"Jahzzar","url":"https://archive.org/download/jamendo-124007/01-1052773-Jahzzar-Lift%20Off.mp3","slotSec":212.04,"gainDb":-2.8},{"kind":"musica","title":"Transportation","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Transportation.mp3","slotSec":190.122,"gainDb":-6.4},{"kind":"musica","title":"Shake It!","artist":"Jahzzar","url":"https://archive.org/download/jamendo-174647/01-1520002-Jahzzar-Shake%20It_.mp3","slotSec":272.95,"gainDb":-3.7},{"kind":"musica","title":"Marathon Man","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/MarathonMan.mp3","slotSec":144.568,"gainDb":-1.3},{"kind":"musica","title":"Vibrant Life","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/22aw6EHpIsY9gyFEDB6HQX3WWePLsbrF1tDvvbud.mp3","slotSec":193.829,"gainDb":-5},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Periscope","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Periscope.mp3","slotSec":126.958,"gainDb":-7.6},{"kind":"musica","title":"Moonlove Funk","artist":"Cullah","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/Music_for_Video/Cullah/Cullahsus/Cullah_-_01_-_Moonlove_Funk.mp3","slotSec":199.641,"gainDb":-4.2},{"kind":"musica","title":"Tide Turns","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/7YLIpqnoE0NRWWVnFhRegGUcRNR3g1dFQqvBqX49.mp3","slotSec":193.672,"gainDb":-4.7},{"kind":"musica","title":"Closer To Jazz","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/CloserToJazz.mp3","slotSec":142.948,"gainDb":5.9},{"kind":"musica","title":"Blueprint","artist":"Jahzzar","url":"https://archive.org/download/jamendo-181092/04-1598482-Jahzzar-Blueprint.mp3","slotSec":127.4,"gainDb":-5.3},{"kind":"musica","title":"Fat Caps","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/FatCaps.mp3","slotSec":178.475,"gainDb":-6},{"kind":"musica","title":"Always Faithful","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/eVBAhEIYEYxRq4JzkIs7087QQD1et64YBbJBRO1f.mp3","slotSec":193.149,"gainDb":-5},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Show Me","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-158415/14-1341637-Josh%20Woodward-Show%20Me.mp3","slotSec":186.41,"gainDb":-5.8},{"kind":"musica","title":"IceCold","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/IceCold.mp3","slotSec":161.678,"gainDb":-5.5},{"kind":"musica","title":"Border Blaster","artist":"Josh Woodward","url":"https://archive.org/download/pandacd-1144-breadcrumbs/03%20-%20Josh%20Woodward%20-%20Border%20Blaster.mp3","slotSec":280,"gainDb":-3.8},{"kind":"musica","title":"Escape Plan","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/9O07MD21wGvQqdm07GLHvl8XyAN4CfYtn8MNO0k5.mp3","slotSec":223.751,"gainDb":-8.7},{"kind":"musica","title":"Shower Scene","artist":"Josh Woodward","url":"https://archive.org/download/Crawford_Street-17897/Josh_Woodward_-_13_-_Shower_Scene.mp3","slotSec":130.69,"gainDb":-3.6},{"kind":"musica","title":"Wheels","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Wheels.mp3","slotSec":211.13,"gainDb":-1.5},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"Breaking Bad","artist":"Jahzzar","url":"https://archive.org/download/jamendo-115313/01-979147-Jahzzar-Breaking%20Bad.mp3","slotSec":192.03,"gainDb":-4.8},{"kind":"musica","title":"Spanish Summer","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/SpanishSummer.mp3","slotSec":168.493,"gainDb":-5.3},{"kind":"musica","title":"I Will Not Let You Let Me Down","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-112820/01-959588-Josh%20Woodward-I%20Will%20Not%20Let%20You%20Let%20Me%20Down.mp3","slotSec":181.94,"gainDb":-5},{"kind":"musica","title":"Kick It","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/ZzmdzKiTnWGYl75U5o3WG14hFxUuPr71xvlG6yyX.mp3","slotSec":170.224,"gainDb":-2.6},{"kind":"musica","title":"Doghouse","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/DogHouse.mp3","slotSec":200.78,"gainDb":-6.5},{"kind":"musica","title":"Seas of Mars","artist":"Jahzzar","url":"https://archive.org/download/jamendo-124007/05-1052774-Jahzzar-Seas%20of%20Mars.mp3","slotSec":252.03,"gainDb":-4.4},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"I Wanna Know","artist":"Josh Woodward","url":"https://archive.org/download/The_Simple_Life_Part_2_1667-16369/Josh_Woodward_-_19_-_I_Wanna_Know.mp3","slotSec":158.07,"gainDb":-3.5},{"kind":"musica","title":"Medium Rock","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/MediumRock.mp3","slotSec":233.804,"gainDb":-3.5},{"kind":"musica","title":"Deep Red Love","artist":"Avantist","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/yEuQ5sK87xa5Hdywhkyscbdgaz6HdWvdWoooXlZz.mp3","slotSec":242.808,"gainDb":-4.3},{"kind":"musica","title":"CONTRABAND","artist":"Troigo","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/eLmARv2UaxjKPe6OoK1eHqgaKQNBJh5RtqX7BquL.mp3","slotSec":187.246,"gainDb":-7.7},{"kind":"musica","title":"Soul Groove","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/SoulGroove.mp3","slotSec":181.476,"gainDb":-8},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Save My Soul","artist":"Cullah","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/MC_Cullah/Be_Fear_Not_Love/MC_Cullah_-_05_-_Save_My_Soul.mp3","slotSec":192.042,"gainDb":-9.1},{"kind":"musica","title":"Smooth Jazz Night","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/SmoothJazzNight.mp3","slotSec":109.757,"gainDb":-7.2},{"kind":"musica","title":"Sloppy Lazy Blues","artist":"Cullah","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/MC_Cullah/Be_Fear_Not_Love/MC_Cullah_-_14_-_Sloppy_Lazy_Blues.mp3","slotSec":80.996,"gainDb":-7.5},{"kind":"musica","title":"5 Cents Back","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/5CentsBack.mp3","slotSec":126.387,"gainDb":-3.6},{"kind":"musica","title":"Sculptures","artist":"Jahzzar","url":"https://archive.org/download/jamendo-173181/12-1501232-Jahzzar-Sculptures.mp3","slotSec":134.03,"gainDb":-1.2},{"kind":"musica","title":"I Like Peanuts","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/ILikePeanuts.mp3","slotSec":85.397,"gainDb":-5.6},{"kind":"musica","title":"Trapped in the Box","artist":"Xennial","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Wfd9EdqXmTx71Xlex6UQ0J3BWLZMzRH3hnpkWOFK.mp3","slotSec":280.085,"gainDb":-5.6},{"kind":"musica","title":"Jazz & Gin","artist":"legacyAlli","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/46yuv8LB1jfqqMjTs1fTUjZG9HCs9dnBo9h8ZF7r.mp3","slotSec":142.89,"gainDb":-0.3},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"Straighty Baby","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/StraightyBaby.mp3","slotSec":214.233,"gainDb":-4},{"kind":"musica","title":"Life is Great","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/t2nqrhb3Vq2te2PUdpK9FvXDkK04DmzEWtounI1l.mp3","slotSec":192.496,"gainDb":-5.6},{"kind":"musica","title":"Sk8board","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Sk8board.mp3","slotSec":126.149,"gainDb":-3.8},{"kind":"musica","title":"Ashes Of Paradise","artist":"Pierce Murphy","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/WPQ6T4CpoOiGD00DGfeIKgrmClkhDeVHaLjOIdEA.mp3","slotSec":274.678,"gainDb":-2.7},{"kind":"musica","title":"Latin House Bed","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/LatinHouseBed.mp3","slotSec":168.52,"gainDb":-3.9},{"kind":"musica","title":"Chip On Your Shoulder (Size of a Boulder)","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/bGHAh5s3HhmW326QiAor81BdRfsNRfgGCFALGLbb.mp3","slotSec":203.778,"gainDb":-9.2},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Grandmaster Blues","artist":"Cullah","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/MC_Cullah/Be_Fear_Not_Love/MC_Cullah_-_03_-_Grandmaster_Blues.mp3","slotSec":248.317,"gainDb":-8.6},{"kind":"musica","title":"Crushin'","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/Crushin.mp3","slotSec":255.066,"gainDb":-5.8},{"kind":"musica","title":"Encedalus","artist":"Jahzzar","url":"https://archive.org/download/jamendo-124007/07-1052770-Jahzzar-Encedalus.mp3","slotSec":184.03,"gainDb":-0.8},{"kind":"musica","title":"Real Bad Girl","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/RealBadGirl.mp3","slotSec":122.885,"gainDb":-3.2},{"kind":"musica","title":"Two Atomic Heroes","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/DdxyI3TaMUjyMbNHoDbLJMzPSYqjwl6fOjb7f04w.mp3","slotSec":184.791,"gainDb":-6},{"kind":"musica","title":"Get A Move On","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/GetAMoveOn.mp3","slotSec":155.719,"gainDb":-6},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Bobbing Head","artist":"TOMMASO CROCE","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Tx8Qt4jxuR3DleLTHr1xYOaCTZwf5Wt1FA1vdtN3.mp3","slotSec":246.361,"gainDb":0.4},{"kind":"musica","title":"Lion's Heart","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/LionsHeart.mp3","slotSec":188.268,"gainDb":1.6},{"kind":"musica","title":"Dog Town Hustle","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/7QDnCbNRmWyKarPUnG9ZxfAloXNll65Cqq94nBff.mp3","slotSec":122.971,"gainDb":-0.8},{"kind":"musica","title":"V Is For Victory","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/VforVictory.mp3","slotSec":207.311,"gainDb":-7.5},{"kind":"musica","title":"Put Me Down","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/QkKPe1XaaCSqLyhbmgGQrX1EgCZrByevaL0x2Fjx.mp3","slotSec":197.277,"gainDb":-5.1},{"kind":"musica","title":"Funky Junky","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/FunkyJunky.mp3","slotSec":138.452,"gainDb":-6.5},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"The Voices","artist":"Josh Woodward","url":"https://archive.org/download/pandacd-1144-breadcrumbs/10%20-%20Josh%20Woodward%20-%20The%20Voices.mp3","slotSec":201,"gainDb":-4.7},{"kind":"musica","title":"Salud","artist":"Troigo","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/OjvvwlKf6XZ0gL8gKgWrIZQxPktJXTZ0dDyNcYKR.mp3","slotSec":129.332,"gainDb":-8.1},{"kind":"musica","title":"Smooth Sailing","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/SmoothSailing.mp3","slotSec":168.258,"gainDb":-4.3},{"kind":"musica","title":"Release","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-158415/01-1341625-Josh%20Woodward-Release.mp3","slotSec":230.5,"gainDb":0},{"kind":"musica","title":"Gonzo","artist":"Jahzzar","url":"https://archive.org/download/jamendo-150947/03-1262642-Jahzzar-Gonzo.mp3","slotSec":126.43,"gainDb":0.5},{"kind":"musica","title":"Teach Me Jazz","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/xLO6SBdFugcMJx4bFic1RpYnK6qetnyYcZuZCauS.mp3","slotSec":199.367,"gainDb":-6.2},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]},{"kind":"musica","title":"Modern Rock Boy","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/ModernRockBoy.mp3","slotSec":166.482,"gainDb":-6.1},{"kind":"musica","title":"Bully","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-185422/03-1658277-Josh%20Woodward-Bully.mp3","slotSec":244.69,"gainDb":-4.5},{"kind":"musica","title":"Latin Life","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/h8BghSYihMIuaLpoVPLwcZ9AK8LIgg7tpuKN9MN0.mp3","slotSec":190.276,"gainDb":-3.8},{"kind":"musica","title":"Sideways Samba","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/SidewaysSamba.mp3","slotSec":190.958,"gainDb":-3.1},{"kind":"musica","title":"March Madness","artist":"Jahzzar","url":"https://archive.org/download/jamendo-150947/04-1262646-Jahzzar-March%20Madness.mp3","slotSec":180.51,"gainDb":0.3},{"kind":"vinheta","title":"Vinheta — Sir Mustache","slotSec":11.5,"variants":[{"file":"radio/vinheta-03-agendamento-nome-aprovado.mp3.b64","title":"Agendamento","durationSec":11.5},{"file":"radio/vinheta-07-instagram-nome-aprovado.mp3.b64","title":"Instagram @barbersirmustache","durationSec":11.5},{"file":"radio/vinheta-04-produtos-animada-direta.mp3.b64","title":"Produtos e adicionais","durationSec":11.5},{"file":"radio/vinheta-05-boas-vindas-animada-direta.mp3.b64","title":"Boas-vindas / marca","durationSec":11.5},{"file":"radio/vinheta-06-identificacao-nome-aprovado.mp3.b64","title":"Identificação Rádio Sir Mustache","durationSec":11.5}]},{"kind":"musica","title":"Invisible Light","artist":"Josh Woodward","url":"https://archive.org/download/jamendo-112820/07-959594-Josh%20Woodward-Invisible%20Light.mp3","slotSec":250.93,"gainDb":-5.2},{"kind":"musica","title":"Brazilian Sunsets","artist":"Ketsa","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/cDU3g3k4cpDuz9GDZ8o0dCZsubMTh5TgIAGZClEo.mp3","slotSec":212.036,"gainDb":-5.6},{"kind":"musica","title":"Cherry","artist":"Josh Woodward","url":"https://archive.org/download/Crawford_Street-17897/Josh_Woodward_-_03_-_Cherry.mp3","slotSec":251.17,"gainDb":-7.1},{"kind":"musica","title":"Pilots Of Stone","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/PilotsOfStone.mp3","slotSec":135.814,"gainDb":-6.4},{"kind":"musica","title":"Bones","artist":"Jahzzar","url":"https://archive.org/download/jamendo-116889/05-993697-Jahzzar-Bones.mp3","slotSec":193.78,"gainDb":-3},{"kind":"musica","title":"Love Grenade","artist":"Mr Smith","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/addOHsWC2GoLkHx0dIORpMQsvoei65dsmKTLCNfn.mp3","slotSec":111.315,"gainDb":-1},{"kind":"vinheta","title":"Vinheta — Assinatura","slotSec":16.591,"variants":[{"file":"radio/vinheta-01-assinatura-animada-direta.mp3.b64","title":"Assinatura Sir Mustache","durationSec":16.591}]},{"kind":"musica","title":"THE GOOD BROTHER","artist":"Pipe Choir","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/Z9ZIS1FzYqorliAc7MbEAxx3vSoRjPfFnkVqLmEH.mp3","slotSec":245.029,"gainDb":2.6},{"kind":"musica","title":"Forever Believe","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/ForeverBelieve.mp3","slotSec":162.357,"gainDb":-0.2},{"kind":"musica","title":"Big Car Theft","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/BigCarTheft.mp3","slotSec":163.895,"gainDb":-6.3},{"kind":"musica","title":"Melody's Number","artist":"Lemon Knife","url":"https://files.freemusicarchive.org/storage-freemusicarchive-org/tracks/R23ogq7hxDkzVQ0sy0lNU1qM6JLoULUsNVuDTYAA.mp3","slotSec":224.933,"gainDb":-5.9},{"kind":"musica","title":"Heading West","artist":"Jason Shaw (Audionautix)","url":"https://audionautix.com/Music/HeadingWest.mp3","slotSec":279.563,"gainDb":-3.2},{"kind":"vinheta","title":"Vinheta — Barato do Dia","slotSec":10.409,"variants":[{"file":"radio/vinheta-barato-segunda-nome-aprovado.mp3.b64","title":"Barato do Dia — Segunda","durationSec":10.409,"weekday":1},{"file":"radio/vinheta-barato-terca-nome-aprovado.mp3.b64","title":"Barato do Dia — Terça","durationSec":10.409,"weekday":2},{"file":"radio/vinheta-barato-quarta-nome-aprovado.mp3.b64","title":"Barato do Dia — Quarta","durationSec":10.409,"weekday":3},{"file":"radio/vinheta-barato-quinta-animada-direta.mp3.b64","title":"Barato do Dia — Quinta","durationSec":10.409,"weekday":4},{"file":"radio/vinheta-barato-sexta-animada-direta.mp3.b64","title":"Barato do Dia — Sexta","durationSec":10.409,"weekday":5},{"file":"radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64","title":"Barato do Dia (genérica)","durationSec":10.409}]}]};
+var RADIO_MIRRORS = [
+  "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/",
+  "https://cdn.jsdelivr.net/gh/emanoelmartins33-lgtm/tv-sir-mustache-feed@main/",
+  "https://raw.githack.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/"
+];
+var audio = null, playing = false, radioTimer = null, nowInfo = null;
+var radioIntent = false;        /* dono apertou play e não pausou */
+var radioCur = null;            /* info do slot tocando */
+var radioLoading = false;
+var radioPreloadEl = null, radioPreloadedKey = null;
+var radioBlobCache = {};        /* file -> blob URL (vinhetas) */
+var radioFailCount = {};        /* key -> falhas seguidas */
+var radioLastPos = 0, radioLastPosAt = 0, radioLastSeekAt = 0;
+var radioVolume = 0.9, radioMsg = "";
+var radioWatch = null, radioRetryTimer = null, radioForceReload = false;
+
+function loadRadio() {
+  if (!state.radio) state.radio = JSON.parse(JSON.stringify(RADIO_GRADE));
 }
-function weekdaySP(d){var wd=new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short"}).format(d);
-  return{Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:0}[wd]||0}
-function resolveRadio(g,nowMs){
-  var anchor=Date.parse(g.anchorUtc),elapsed=(nowMs-anchor)/1000;
-  var loopIndex=Math.floor(elapsed/g.loopSec),pos=elapsed-loopIndex*g.loopSec,index=0;
-  for(var i=0;i<g.slots.length;i++){if(pos<g.slots[i].slotSec){index=i;break}pos-=g.slots[i].slotSec;index=i}
-  var slot=g.slots[index],file=slot.file||"",title=slot.title;
-  if(slot.variants&&slot.variants.length){var variant=null;
-    if(slot.variantBy==="weekday"){var wd=weekdaySP(new Date(nowMs-pos*1000));
-      variant=slot.variants.filter(function(v){return v.weekday===wd})[0]||
-              slot.variants.filter(function(v){return v.weekday==null})[0]||slot.variants[0]}
-    else if(slot.variantBy==="loop-index")variant=slot.variants[Math.abs(loopIndex)%slot.variants.length];
-    else variant=slot.variants[0];
-    if(variant){file=variant.file;title=variant.title}}
-  return{slot:slot,index:index,offset:pos,file:file,title:title};
+function weekdaySP(d) {
+  var wd = new Intl.DateTimeFormat("en-US", { timeZone: "America/Sao_Paulo", weekday: "short" }).format(d);
+  return { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 0 }[wd] || 0;
 }
-function renderRadio(){
+function pickVariant(slot, slotStartMs, loopIndex, index) {
+  var variants = slot.variants || [];
+  if (!variants.length) return null;
+  if (variants.length === 1) return variants[0];
+  var hasWeekday = variants.some(function (v) { return v.weekday !== undefined; });
+  if (hasWeekday) {
+    var wd = weekdaySP(new Date(slotStartMs));
+    for (var i = 0; i < variants.length; i++) if (variants[i].weekday === wd) return variants[i];
+    var generic = variants.filter(function (v) { return v.weekday === undefined; });
+    if (generic.length) return generic[Math.abs(loopIndex + index) % generic.length];
+    return variants[0];
+  }
+  return variants[Math.abs(loopIndex + index) % variants.length];
+}
+function slotStarts(g) {
+  if (g._starts) return g._starts;
+  var starts = [], acc = 0;
+  for (var i = 0; i < g.slots.length; i++) { starts.push(acc); acc += g.slots[i].slotSec; }
+  g._starts = starts;
+  return starts;
+}
+function infoForSlot(g, index, slotStartMs, loopIndex) {
+  var slot = g.slots[index];
+  var variant = pickVariant(slot, slotStartMs, loopIndex, index);
+  return {
+    slot: slot, index: index, loopIndex: loopIndex,
+    title: (variant && variant.title) || slot.title,
+    artist: slot.artist || "",
+    file: (variant && variant.file) || slot.file || "",
+    url: slot.url || "",
+    gainDb: slot.gainDb || 0,
+    slotStartMs: slotStartMs,
+    slotEndMs: slotStartMs + slot.slotSec * 1000,
+    key: index + "@" + Math.round(slotStartMs)
+  };
+}
+function resolveRadio(g, nowMs) {
+  var anchor = Date.parse(g.anchorUtc), elapsed = (nowMs - anchor) / 1000;
+  var loopIndex = Math.floor(elapsed / g.loopSec);
+  var pos = elapsed - loopIndex * g.loopSec, starts = slotStarts(g), index = g.slots.length - 1;
+  for (var i = 0; i < g.slots.length; i++) {
+    if (pos < starts[i] + g.slots[i].slotSec) { index = i; break; }
+  }
+  var slotStartMs = anchor + (loopIndex * g.loopSec + starts[index]) * 1000;
+  var info = infoForSlot(g, index, slotStartMs, loopIndex);
+  info.offset = pos - starts[index];
+  return info;
+}
+function nextInfo(g, info) {
+  var index = (info.index + 1) % g.slots.length;
+  var loopIndex = info.loopIndex + (index === 0 ? 1 : 0);
+  return infoForSlot(g, index, info.slotEndMs, loopIndex);
+}
+function radioSetMsg(m) {
+  radioMsg = m || "";
+  var el = $("radiomsg");
+  if (el) el.textContent = radioMsg;
+}
+function radioApplyVolume() {
+  if (!audio) return;
+  var gain = radioCur ? Math.pow(10, (radioCur.gainDb || 0) / 20) : 1;
+  audio.volume = Math.max(0, Math.min(1, radioVolume * gain));
+}
+function fetchB64Blob(file) {
+  if (radioBlobCache[file]) return Promise.resolve(radioBlobCache[file]);
+  var attempt = function (i) {
+    if (i >= RADIO_MIRRORS.length) return Promise.reject(new Error("vinheta não baixou"));
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var to = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    return fetch(RADIO_MIRRORS[i] + file, ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.text(); })
+      .then(function (b64) {
+        if (to) clearTimeout(to);
+        var bin = atob(b64.replace(/\s/g, "")), bytes = new Uint8Array(bin.length);
+        for (var j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+        var url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
+        radioBlobCache[file] = url;
+        return url;
+      })
+      .catch(function (e) { if (to) clearTimeout(to); return attempt(i + 1); });
+  };
+  return attempt(0);
+}
+function srcFor(info) {
+  if (info.url) return Promise.resolve(info.url);
+  if (info.file) return fetchB64Blob(info.file);
+  return Promise.reject(new Error("slot sem áudio"));
+}
+function preloadNext() {
+  if (!radioIntent || !radioCur) return;
+  var nxt = nextInfo(RADIO_GRADE, radioCur);
+  if (radioPreloadedKey === nxt.key) return;
+  radioPreloadedKey = nxt.key;
+  if (nxt.url) {
+    if (!radioPreloadEl) { radioPreloadEl = new Audio(); radioPreloadEl.preload = "auto"; }
+    if (radioPreloadEl.getAttribute("src") !== nxt.url) {
+      radioPreloadEl.src = nxt.url;
+      radioPreloadEl.load();
+    }
+  } else if (nxt.file) {
+    fetchB64Blob(nxt.file).catch(function () { /* watchdog tenta na hora */ });
+  }
+}
+function ensureAudio() {
+  if (audio) return audio;
+  audio = new Audio();
+  audio.preload = "auto";
+  audio.addEventListener("playing", function () {
+    radioLastPos = audio.currentTime; radioLastPosAt = Date.now();
+    if (radioIntent) { playing = true; radioSetMsg(""); updateRadioNow(); }
+  });
+  audio.addEventListener("ended", function () {
+    if (radioIntent) radioAdvance("ended");
+  });
+  audio.addEventListener("error", function () {
+    if (radioIntent && !radioLoading) radioRecover("erro de áudio");
+  });
+  audio.addEventListener("stalled", function () {
+    if (radioIntent && !radioLoading) setTimeout(function () { radioWatchdog(); }, 4000);
+  });
+  return audio;
+}
+function playInfo(info, offsetSec) {
+  var el = ensureAudio();
+  radioLoading = true;
+  return srcFor(info).then(function (src) {
+    if (!radioIntent) { radioLoading = false; return; }
+    if (el.getAttribute("src") !== src) { el.src = src; el.load(); }
+    else if (radioForceReload) { radioForceReload = false; el.load(); }
+    radioCur = info;
+    radioApplyVolume();
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var to = setTimeout(function () { if (!done) { done = true; cleanup(); reject(new Error("demorou pra carregar")); } }, 12000);
+      function cleanup() {
+        clearTimeout(to);
+        el.removeEventListener("canplay", onReady);
+        el.removeEventListener("error", onErr);
+      }
+      function onReady() { if (!done) { done = true; cleanup(); resolve(); } }
+      function onErr() { if (!done) { done = true; cleanup(); reject(new Error("áudio não carregou")); } }
+      if (el.readyState >= 3) { onReady(); return; }
+      el.addEventListener("canplay", onReady);
+      el.addEventListener("error", onErr);
+    }).then(function () {
+      if (!radioIntent) return;
+      /* entra no ponto ao vivo (recalculado: o download não atrasa a grade) */
+      var live = resolveRadio(RADIO_GRADE, Date.now());
+      var target = (live.key === info.key) ? live.offset : offsetSec;
+      if (isFinite(el.duration) && el.duration > 0) {
+        target = Math.min(target, Math.max(0, el.duration - 0.3));
+      }
+      if (Math.abs(el.currentTime - target) > 1.5) {
+        try { el.currentTime = target; } catch (e) { /* seek recusado: watchdog corrige */ }
+      }
+      return el.play();
+    }).then(function () {
+      radioLoading = false;
+      if (!radioIntent) return;
+      playing = true;
+      radioFailCount[info.key] = 0;
+      radioLastPos = el.currentTime; radioLastPosAt = Date.now();
+      radioSetMsg("");
+      scheduleBoundary();
+      preloadNext();
+      updateRadioNow();
+      if ("mediaSession" in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: info.title, artist: info.artist || "Rádio Sir Mustache", album: "Rádio Sir Mustache"
+          });
+          navigator.mediaSession.setActionHandler("play", function () { if (!radioIntent) toggleRadio(); });
+          navigator.mediaSession.setActionHandler("pause", function () { if (radioIntent) toggleRadio(); });
+        } catch (e) { /* sem media session, sem problema */ }
+      }
+    });
+  }).catch(function (e) {
+    radioLoading = false;
+    if (radioIntent) radioRecover((e && e.message) || "erro");
+  });
+}
+function scheduleBoundary() {
+  if (radioTimer) clearTimeout(radioTimer);
+  if (!radioCur) return;
+  var ms = Math.max(250, radioCur.slotEndMs - Date.now());
+  radioTimer = setTimeout(function () { if (radioIntent) radioAdvance("boundary"); }, ms);
+}
+/* Troca de faixa: vai pro slot que está no ar pelo relógio (o preload já
+   aqueceu a próxima, então a troca é sem buraco). */
+function radioAdvance(why) {
+  if (!radioIntent || radioLoading) return;
+  var live = resolveRadio(RADIO_GRADE, Date.now());
+  if (radioCur && live.key === radioCur.key && why !== "ended") { scheduleBoundary(); return; }
+  playInfo(live, live.offset);
+}
+/* Erro/queda: tenta o ponto ao vivo de novo; se o mesmo slot falhar 2x,
+   pula pra próxima faixa tocável e realinha pelo relógio no fim dela.
+   Nunca para de vez nem pede novo toque. */
+function radioRecover(why) {
+  if (!radioIntent || radioLoading || radioRetryTimer) return;
+  var live = resolveRadio(RADIO_GRADE, Date.now());
+  var key = (radioCur && radioCur.key) || live.key;
+  radioFailCount[key] = (radioFailCount[key] || 0) + 1;
+  radioForceReload = true;
+  radioSetMsg("Reconectando a rádio sozinha…");
+  radioRetryTimer = setTimeout(function () {
+    radioRetryTimer = null;
+    if (!radioIntent) return;
+    if (radioFailCount[key] >= 2) {
+      var nxt = nextInfo(RADIO_GRADE, live);
+      radioFailCount[key] = 0;
+      playInfo(nxt, 0);
+    } else {
+      var now = resolveRadio(RADIO_GRADE, Date.now());
+      playInfo(now, now.offset);
+    }
+  }, 1200);
+}
+function radioWatchdog() {
+  if (!radioIntent || radioLoading || !audio) return;
+  var now = Date.now();
+  var live = resolveRadio(RADIO_GRADE, now);
+  /* passou do fim do slot (timer estrangulado em 2º plano): avança */
+  if (radioCur && now > radioCur.slotEndMs + 1500 && live.key !== radioCur.key) {
+    radioAdvance("watchdog-boundary");
+    return;
+  }
+  if (audio.paused || audio.ended) { radioRecover("pausou sozinha"); return; }
+  /* travou sem avançar */
+  if (Math.abs(audio.currentTime - radioLastPos) > 0.2) {
+    radioLastPos = audio.currentTime; radioLastPosAt = now;
+  } else if (now - radioLastPosAt > 7000) {
+    radioLastPosAt = now;
+    radioRecover("travou");
+    return;
+  }
+  /* deriva do ponto ao vivo: corrige com seek gentil, no máximo 1x/20s */
+  if (radioCur && live.key === radioCur.key && now - radioLastSeekAt > 20000) {
+    if (Math.abs(audio.currentTime - live.offset) > 4 && isFinite(audio.duration)) {
+      radioLastSeekAt = now;
+      try { audio.currentTime = Math.min(live.offset, Math.max(0, audio.duration - 0.3)); } catch (e) {}
+    }
+  }
+}
+function startRadioWatch() {
+  if (radioWatch) return;
+  radioWatch = setInterval(radioWatchdog, 2000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && radioIntent) radioWatchdog();
+  });
+  window.addEventListener("online", function () { if (radioIntent) radioWatchdog(); });
+}
+function toggleRadio() { radioIntent ? stopRadio() : playRadio(); }
+function stopRadio() {
+  radioIntent = false; playing = false; radioLoading = false;
+  if (audio) audio.pause();
+  if (radioTimer) clearTimeout(radioTimer);
+  if (radioRetryTimer) { clearTimeout(radioRetryTimer); radioRetryTimer = null; }
+  radioSetMsg("");
+  updateRadioNow();
+}
+function playRadio() {
+  radioIntent = true;
+  startRadioWatch();
+  radioSetMsg("Entrando no ponto ao vivo…");
+  var live = resolveRadio(RADIO_GRADE, Date.now());
+  playInfo(live, live.offset);
+  updateRadioNow();
+}
+function updateRadioNow() {
+  var titleEl = $("radionowtitle");
+  if (!titleEl) return;
+  var g = RADIO_GRADE, r = resolveRadio(g, Date.now()), next = nextInfo(g, r);
+  nowInfo = r;
+  var kindEl = $("radionowkind"), artistEl = $("radionowartist"),
+      barEl = $("radiobar"), nextEl = $("radionext"),
+      btnEl = $("radioplaybtn"), statusEl = $("radiostatus");
+  if (kindEl) kindEl.textContent = r.slot.kind === "vinheta" ? "Vinheta no ar" : "Tocando agora";
+  titleEl.textContent = r.title;
+  if (artistEl) artistEl.textContent = r.artist || "";
+  if (barEl) barEl.style.width = Math.min(100, r.offset / r.slot.slotSec * 100) + "%";
+  if (nextEl) nextEl.textContent = "A seguir: " + next.title;
+  if (btnEl) {
+    btnEl.textContent = radioIntent ? "❚❚" : "▶";
+    btnEl.setAttribute("aria-label", radioIntent ? "Pausar a rádio" : "Tocar a rádio ao vivo");
+  }
+  if (statusEl) statusEl.textContent = radioIntent ? "Tocando no ponto ao vivo" : "Toca pra entrar no ponto ao vivo";
+  if (radioMsg) radioSetMsg(radioMsg);
+}
+function renderRadio() {
   loadRadio();
-  var html=header()+"<h1>Rádio Sir Mustache</h1>";
-  if(!state.radio){$("app").innerHTML=html+'<p class="dim">Carregando a grade…</p>';return}
-  if(state.radio.error){$("app").innerHTML=html+'<p role="alert">Não consegui carregar a grade da rádio ('+esc(state.radio.error)+').</p>';return}
-  var g=state.radio,r=resolveRadio(g,Date.now()),next=g.slots[(r.index+1)%g.slots.length];
-  nowInfo=r;
-  var musicas=g.slots.filter(function(s){return s.kind==="musica"}).length;
-  html+='<section class="card" style="text-align:center"><p class="dim"><b style="color:var(--red)">●</b> AO VIVO · MESMA MÚSICA NAS 3 UNIDADES</p>'+
-   '<p class="dim">'+(r.slot.kind==="vinheta"?"Vinheta no ar":"Tocando agora")+'</p>'+
-   '<div style="font-size:26px;font-weight:900">'+esc(r.title)+"</div>"+
-   (r.slot.artist?'<p class="dim">'+esc(r.slot.artist)+"</p>":"")+
-   '<div class="bar"><i style="width:'+Math.min(100,r.offset/r.slot.slotSec*100)+'%"></i></div>'+
-   '<p class="dim">A seguir: '+esc(next?next.title:"")+"</p>"+
-   '<button class="play" aria-label="'+(playing?"Pausar a rádio":"Tocar a rádio ao vivo")+'" onclick="toggleRadio()">'+(playing?"❚❚":"▶")+"</button>"+
-   '<p><b>'+(playing?"Tocando no ponto ao vivo":"Toca pra entrar no ponto ao vivo")+"</b></p>"+
-   '<p class="dim" id="radiomsg"></p>'+
-   '<label>Volume <input type="range" min="0" max="1" step="0.05" value="0.9" style="width:180px;vertical-align:middle" oninput="if(audio)audio.volume=Number(this.value)"></label>'+
-   '<p class="dim">Grade v'+g.version+" · "+musicas+" músicas + vinhetas · loop de "+Math.round(g.loopSec/60)+" min sincronizado pelo relógio. Vinheta do Barato do Dia troca sozinha pelo dia da semana.</p></section>";
-  html+='<section class="card"><h2>Grade</h2>'+
-   (state.radioEdited?'<div class="notice">✏️ Alterações nesta tela ainda <b>não publicadas</b>. Aperta <b>Publicar a grade</b> pra gerar o arquivo pronto.</div>':"")+
-   g.slots.map(function(s,i){
-     return '<div class="item"><span class="t"><b>'+esc(s.title)+'</b><span class="dim">'+esc(s.kind)+(s.artist?" · "+esc(s.artist):"")+" · "+Math.round(s.slotSec)+"s</span></span>"+
-      '<button class="iconbtn" aria-label="Subir" onclick="moveSlot('+i+',-1)">↑</button>'+
-      '<button class="iconbtn" aria-label="Descer" onclick="moveSlot('+i+',1)">↓</button>'+
-      '<button class="iconbtn" aria-label="Remover" onclick="state.radio.slots.splice('+i+',1);state.radioEdited=true;render()">🗑</button></div>'}).join("")+
-   '<h3>Adicionar música/vinheta</h3><label for="rfile">Arquivo de áudio do celular</label>'+
-   '<input id="rfile" type="file" accept="audio/*" onchange="addSlotFile(this)">'+
-   '<p class="dim">Nesta versão de link (teste do dono), o Publicar gera o <b>radio.json</b> pronto pro canal da rádio — o envio direto de dentro do app continua no App Sir Mustache do Muse, que tem servidor. A sincronia (anchor) é preservada.</p>'+
-   '<div class="row"><button class="btn" onclick="publishRadio()">Publicar a grade (baixar radio.json)</button>'+
-   '<button class="btn sec" onclick="copyText(JSON.stringify(state.radio,null,1),this)">Copiar grade</button></div></section>';
-  $("app").innerHTML=html;
+  var g = RADIO_GRADE, r = resolveRadio(g, Date.now()), next = nextInfo(g, r);
+  nowInfo = r;
+  var musicas = g.slots.filter(function (s) { return s.kind === "musica"; }).length;
+  var html = header() + "<h1>Rádio Sir Mustache</h1>";
+  html += '<section class="card" style="text-align:center"><p class="dim"><b style="color:var(--red)">●</b> AO VIVO · MESMA MÚSICA NAS 3 UNIDADES</p>' +
+    '<p class="dim" id="radionowkind">' + (r.slot.kind === "vinheta" ? "Vinheta no ar" : "Tocando agora") + "</p>" +
+    '<div style="font-size:26px;font-weight:900" id="radionowtitle">' + esc(r.title) + "</div>" +
+    '<p class="dim" id="radionowartist">' + esc(r.artist || "") + "</p>" +
+    '<div class="bar"><i id="radiobar" style="width:' + Math.min(100, r.offset / r.slot.slotSec * 100) + '%"></i></div>' +
+    '<p class="dim" id="radionext">A seguir: ' + esc(next.title) + "</p>" +
+    '<button class="play" id="radioplaybtn" aria-label="' + (radioIntent ? "Pausar a rádio" : "Tocar a rádio ao vivo") + '" onclick="toggleRadio()">' + (radioIntent ? "❚❚" : "▶") + "</button>" +
+    '<p><b id="radiostatus">' + (radioIntent ? "Tocando no ponto ao vivo" : "Toca pra entrar no ponto ao vivo") + "</b></p>" +
+    '<p class="dim" id="radiomsg">' + esc(radioMsg) + "</p>" +
+    '<label>Volume <input type="range" min="0" max="1" step="0.05" value="' + radioVolume + '" style="width:180px;vertical-align:middle" oninput="radioVolume=Number(this.value);radioApplyVolume()"></label>' +
+    '<p class="dim">Grade da equipe · ' + musicas + " músicas + vinhetas a cada ~18 min · loop de " + Math.round(g.loopSec / 360) / 10 + "h sincronizado pelo relógio, igual ao link da equipe. Vinheta do Barato do Dia troca sozinha pelo dia da semana. Se cair, ela volta sozinha no ponto ao vivo.</p></section>";
+  html += '<section class="card"><details><summary style="font-weight:800;cursor:pointer">Grade completa (' + g.slots.length + " itens)</summary>" +
+    (state.radioEdited ? '<div class="notice">✏️ Alterações nesta lista ainda <b>não publicadas</b> — a rádio tocando segue a grade da equipe. Aperta <b>Publicar a grade</b> pra gerar o arquivo pronto.</div>' : "") +
+    state.radio.slots.map(function (s, i) {
+      return '<div class="item"><span class="t"><b>' + esc(s.title) + '</b><span class="dim">' + esc(s.kind) + (s.artist ? " · " + esc(s.artist) : "") + " · " + Math.round(s.slotSec) + "s</span></span>" +
+        '<button class="iconbtn" aria-label="Subir" onclick="moveSlot(' + i + ',-1)">↑</button>' +
+        '<button class="iconbtn" aria-label="Descer" onclick="moveSlot(' + i + ',1)">↓</button>' +
+        '<button class="iconbtn" aria-label="Remover" onclick="state.radio.slots.splice(' + i + ',1);state.radioEdited=true;render()">' + "🗑</button></div>";
+    }).join("") +
+    '<h3>Adicionar música/vinheta</h3><label for="rfile">Arquivo de áudio do celular</label>' +
+    '<input id="rfile" type="file" accept="audio/*" onchange="addSlotFile(this)">' +
+    '<p class="dim">Nesta versão de link (teste do dono), o Publicar gera o <b>radio.json</b> pronto pro canal da rádio — o envio direto de dentro do app continua no App Sir Mustache do Muse, que tem servidor. A sincronia (anchor) é preservada.</p>' +
+    '<div class="row"><button class="btn" onclick="publishRadio()">Publicar a grade (baixar radio.json)</button>' +
+    '<button class="btn sec" onclick="copyText(JSON.stringify(state.radio,null,1),this)">Copiar grade</button></div></details></section>';
+  $("app").innerHTML = html;
 }
-function moveSlot(i,d){var s=state.radio.slots,j=i+d;if(j<0||j>=s.length)return;var t=s[i];s[i]=s[j];s[j]=t;state.radioEdited=true;render()}
-function addSlotFile(input){var f=input.files&&input.files[0];if(!f)return;
-  state.radio.slots.push({kind:"musica",title:f.name.replace(/\.[^.]+$/,""),slotSec:180,pending:{type:"upload",file:f.name}});
-  state.radioEdited=true;render()}
-function publishRadio(){
-  var out=JSON.parse(JSON.stringify(state.radio));
-  out.loopSec=out.slots.reduce(function(a,s){return a+(s.slotSec||0)},0);
-  download("radio.json",JSON.stringify(out,null,1));
+function moveSlot(i, d) { var s = state.radio.slots, j = i + d; if (j < 0 || j >= s.length) return; var t = s[i]; s[i] = s[j]; s[j] = t; state.radioEdited = true; render(); }
+function addSlotFile(input) {
+  var f = input.files && input.files[0]; if (!f) return;
+  state.radio.slots.push({ kind: "musica", title: f.name.replace(/\.[^.]+$/, ""), slotSec: 180, pending: { type: "upload", file: f.name } });
+  state.radioEdited = true; render();
 }
-function toggleRadio(){playing?stopRadio():playRadio()}
-function stopRadio(){if(audio)audio.pause();if(radioTimer)clearTimeout(radioTimer);playing=false;render()}
-function playRadio(){
-  var g=state.radio,r=resolveRadio(g,Date.now()),msg=$("radiomsg");
-  if(msg)msg.textContent="Entrando no ponto ao vivo…";
-  fetch(g.baseUrl+r.file).then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.text()})
-   .then(function(b64){
-     var bin=atob(b64.replace(/\s/g,"")),bytes=new Uint8Array(bin.length);
-     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-     if(!audio)audio=new Audio();
-     if(audio.src.indexOf("blob:")===0)URL.revokeObjectURL(audio.src);
-     audio.src=URL.createObjectURL(new Blob([bytes],{type:"audio/mpeg"}));
-     return new Promise(function(resolve,reject){
-       audio.oncanplay=function(){resolve()};audio.onerror=function(){reject(new Error("áudio não carregou"))};audio.load()});
-   }).then(function(){
-     var live=resolveRadio(g,Date.now());
-     if(live.file===r.file&&isFinite(audio.duration))
-       audio.currentTime=Math.min(live.offset,Math.max(0,audio.duration-0.3));
-     return audio.play().then(function(){
-       playing=true;render();
-       if(radioTimer)clearTimeout(radioTimer);
-       radioTimer=setTimeout(function(){if(playing)playRadio()},Math.max(500,(live.slot.slotSec-live.offset)*1000));
-     });
-   }).catch(function(e){playing=false;var m=$("radiomsg");if(m)m.textContent="Não consegui tocar agora ("+(e.message||e)+"). Toca de novo pra tentar."});
+function publishRadio() {
+  var out = JSON.parse(JSON.stringify(state.radio));
+  delete out._starts;
+  out.loopSec = out.slots.reduce(function (a, s) { return a + (s.slotSec || 0); }, 0);
+  download("radio.json", JSON.stringify(out, null, 1));
 }
 /* ---------- instalar / render ---------- */
 function renderInstalar(){
@@ -1333,7 +1610,7 @@ function render(){
   else renderInstalar();
 }
 render();
-setInterval(function(){if(state.role&&state.tab==="radio"&&state.radio&&!state.radio.error)renderRadio()},15000);
+setInterval(function(){if(state.role&&state.tab==="radio")updateRadioNow()},5000);
 </script>
 </body>
 </html>

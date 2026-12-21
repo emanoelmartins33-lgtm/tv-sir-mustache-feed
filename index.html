@@ -74,8 +74,11 @@ details.adv{margin-top:14px}details.adv summary{cursor:pointer;color:var(--dim);
 .thumbbtn img.ok{opacity:1}
 .thumbbig{width:100%;max-height:62vh;object-fit:contain;border-radius:14px;background:#000;display:block}
 video.thumbbig{aspect-ratio:9/16}
-.pubtv{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:12px;margin:8px 0;cursor:pointer}
-.pubtv input{width:26px;height:26px;flex:0 0 26px;accent-color:var(--accent)}
+.pubtv{display:flex;align-items:center;gap:12px;background:var(--surface2);border:2px solid var(--border);border-radius:14px;padding:14px 12px;margin:8px 0;cursor:pointer;min-height:60px;-webkit-tap-highlight-color:transparent}
+.pubtv input{width:30px;height:30px;flex:0 0 30px;accent-color:var(--accent);margin:0}
+.pubtv.sel{border-color:var(--accent);background:var(--surface)}
+.pubtv .mark{flex:0 0 auto;font-weight:900;color:var(--accent);font-size:13px}
+.pubtv:not(.sel) .mark{color:var(--dim)}
 .pubtv .t{flex:1;min-width:0}
 .tvacts{display:grid;grid-template-columns:44px 44px;gap:6px;flex:0 0 auto}
 </style>
@@ -113,7 +116,7 @@ DATA.SUBTOTAL.fechada = {};
     assinaturas:sum("assinaturas"),cadeira:null};
 });
 var RAW = "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/";
-var state = {role:null, unit:null, tab:"gestao", period:"mes", barber:null, pin:"", tv:null, tvBase:null, tvSel:null, tvEdited:false, radio:null, radioEdited:false, installDismissed:false, imgPeriod:"fechada", imgUnit:null};
+var state = {role:null, unit:null, tab:"gestao", period:"mes", barber:null, pin:"", tv:null, tvBase:null, tvSel:null, tvPublishSel:null, tvEdited:false, radio:null, radioEdited:false, installDismissed:false, imgPeriod:"fechada", imgUnit:null};
 var $ = function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function brl(v){return "R$ "+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -613,6 +616,54 @@ function openTvPreview(key){
   fail();
 }
 function tvEdited(){state.tvEdited=true;render()}
+
+/* Seleção de TVs compartilhada: vale pra adicionar mídia e pra publicar.
+   state.tvPublishSel null = todas marcadas. Não precisa de chave pra selecionar. */
+function tvSelectedIds(){
+  var ids=Object.keys(state.tv.tvs);
+  if(!state.tvPublishSel)return ids.slice();
+  return ids.filter(function(id){return state.tvPublishSel.indexOf(id)>=0});
+}
+function setTvSelected(id,on){
+  var sel=tvSelectedIds(),i=sel.indexOf(id);
+  if(on&&i<0)sel.push(id);
+  if(!on&&i>=0)sel.splice(i,1);
+  state.tvPublishSel=sel;window._tvPublishSel=sel.slice();
+  syncTvSelUI();
+}
+function tvSelSummaryText(){
+  var ids=Object.keys(state.tv.tvs),sel=tvSelectedIds();
+  var names=function(l){return l.map(function(id){return state.tv.tvs[id].name}).join(", ")};
+  var rest=ids.filter(function(id){return sel.indexOf(id)<0});
+  if(!sel.length)return "Nenhuma TV marcada. Marca pelo menos uma TV — a desmarcada não recebe nada.";
+  return "Selecionadas ("+sel.length+" de "+ids.length+"): "+names(sel)+"."+
+    (rest.length?" Não vai mexer em: "+names(rest)+" — fica exatamente como está.":"");
+}
+function syncTvSelUI(){
+  var sel=tvSelectedIds();
+  var boxes=document.querySelectorAll("input[data-tvsel]");
+  Array.prototype.forEach.call(boxes,function(x){
+    var on=sel.indexOf(x.getAttribute("data-tvsel"))>=0;
+    x.checked=on;
+    var lab=x.closest?x.closest(".pubtv"):x.parentNode;
+    if(lab){lab.classList.toggle("sel",on);
+      var m=lab.querySelector(".mark");if(m)m.textContent=on?"✓ VAI":"NÃO VAI";}
+  });
+  var sums=document.querySelectorAll(".tvSelSummary");
+  Array.prototype.forEach.call(sums,function(el){el.textContent=tvSelSummaryText()});
+  var b=$("tvPublishBtn");
+  if(b&&!tvPublishing){b.disabled=!sel.length;
+    b.textContent=sel.length?"Publicar nas TVs selecionadas ("+sel.length+")":"Marca uma TV pra publicar"}
+}
+function tvSelBoxesHtml(){
+  var sel=tvSelectedIds();
+  return Object.keys(state.tv.tvs).map(function(id){
+    var tv=state.tv.tvs[id],on=sel.indexOf(id)>=0;
+    return '<label class="pubtv'+(on?" sel":"")+'"><input type="checkbox" data-tvsel="'+esc(id)+'"'+(on?" checked":"")+
+     ' onchange="setTvSelected(\''+id+'\',this.checked)"><span class="t"><b>'+esc(tv.name)+'</b><br><span class="dim">'+
+     tv.items.length+' mídias · '+(tv.isOn?"ligada":"desligada")+'</span></span><span class="mark">'+(on?"✓ VAI":"NÃO VAI")+'</span></label>';
+  }).join("")+'<p class="dim tvSelSummary" role="status" aria-live="polite">'+esc(tvSelSummaryText())+'</p>';
+}
 function renderTvs(){
   loadTv();
   var html=header()+"<h1>TVs</h1>";
@@ -626,12 +677,12 @@ function renderTvs(){
    '<label for="tvlink">Link do Instagram, YouTube, Vimeo ou direto</label>'+
    '<input id="tvlink" type="url" placeholder="Cola o link aqui" autocomplete="off">'+
    '<label for="tvtitle">Título</label><input id="tvtitle" type="text" placeholder="Ex.: Assinatura Club Mustache">'+
-   '<label><input type="checkbox" id="tvall" checked style="width:22px;height:22px;vertical-align:middle"> Entrar na playlist de todas as TVs</label>'+
+   '<p style="margin:12px 0 4px"><b>Entrar em quais TVs?</b> <span class="dim">Marca só as que vão receber. A desmarcada não recebe.</span></p>'+tvSelBoxesHtml()+
    '<div style="height:10px"></div><button class="btn" onclick="addTvLink()">Adicionar mídia</button>'+
    '<div style="height:10px"></div><label for="tvfile">Ou arquivo do celular (imagem/vídeo)</label>'+
    '<input id="tvfile" type="file" accept="image/*,video/*" onchange="addTvFile(this)">'+
    '<p class="dim" id="tvmsg"></p></section>';
-  html+='<div class="chips">'+ids.map(function(id){
+  html+='<p class="dim" style="margin:14px 0 6px">Ver e editar a playlist de uma TV:</p><div class="chips">'+ids.map(function(id){
     return '<button class="chip '+(id===sel?"on":"")+'" onclick="state.tvSel=\''+id+'\';render()">'+esc(tvs[id].name)+(tvs[id].isOn?"":" (desligada)")+"</button>"}).join("")+"</div>";
   html+='<section class="card"><h2>'+esc(tv.name)+'</h2>'+
    '<label><input type="checkbox" '+(tv.isOn?"checked":"")+' style="width:22px;height:22px;vertical-align:middle" onchange="state.tv.tvs[state.tvSel].isOn=this.checked;tvEdited()"> TV ligada</label>'+
@@ -653,14 +704,16 @@ function renderTvs(){
      '<button class="iconbtn" aria-label="Adicionar na TV selecionada" onclick="libAdd('+i+')">+</button></div>'}).join("")+"</section>";
   window._lib=lib;
   html+='<section class="card"><h2>Publicar</h2>'+
-   '<p class="dim">Aperta o botão, escolhe quais TVs vão receber e confirma. A playlist vai direto pro canal das TVs e as selecionadas atualizam em 2–3 minutos. TV desmarcada fica exatamente como está.</p>'+
-   '<button class="btn" id="tvPublishBtn" onclick="publishTv()">Publicar nas TVs</button>'+
+   '<p class="dim">Marca as TVs que vão receber e aperta o botão. As selecionadas atualizam em 2–3 minutos. TV desmarcada fica exatamente como está — não muda nada nela.</p>'+
+   tvSelBoxesHtml()+
+   '<button class="btn" id="tvPublishBtn" onclick="publishTv()">Publicar nas TVs selecionadas ('+tvSelectedIds().length+')</button>'+
    '<p class="dim" id="tvPublishMsg" role="status" aria-live="polite"></p>'+
    (tvHasKey()?
-     '<p class="dim">🔑 Chave salva neste aparelho.</p>'+
-     '<div class="row"><button class="btn sec" onclick="openTvKeyModal(true)">Trocar chave</button>'+
-     '<button class="btn sec" onclick="removeTvKey()">Remover chave</button></div>':
-     '<p class="dim">Na primeira publicação, o app pede um passo único: colar a chave do canal das TVs. Ela fica salva só neste aparelho.</p>')+
+     '<p class="dim">✅ Conectado neste aparelho. É só marcar as TVs e publicar.</p>'+
+     '<div class="row"><button class="btn sec" onclick="openTvKeyModal(true)">Reconectar</button>'+
+     '<button class="btn sec" onclick="removeTvKey()">Desconectar</button></div>':
+     '<p class="dim">Pra publicar daqui, conecta uma vez só — sem gerar nem colar chave. Fica salvo só neste aparelho.</p>'+
+     '<button class="btn sec" onclick="openTvKeyModal(false)">Conectar uma vez pra publicar</button><div style="height:8px"></div>')+
    '<details class="adv"><summary>Opções avançadas</summary>'+
    '<div class="row"><button class="btn sec" onclick="downloadPlaylistTv()">Baixar playlist.json</button>'+
    '<button class="btn sec" onclick="copyText(JSON.stringify(state.tv,null,1),this)">Copiar playlist</button></div></details></section>';
@@ -668,8 +721,9 @@ function renderTvs(){
   hydrateThumbs();
 }
 function addTvItem(item){
-  var ids=Object.keys(state.tv.tvs),all=$("tvall")&&$("tvall").checked;
-  (all?ids:[state.tvSel]).forEach(function(id){state.tv.tvs[id].items.push(JSON.parse(JSON.stringify(item)))});
+  var sel=tvSelectedIds();
+  if(!sel.length){var m=$("tvmsg");if(m)m.textContent="Marca pelo menos uma TV em “Entrar em quais TVs?” — nenhuma marcada, a mídia não entra em nenhuma.";return}
+  sel.forEach(function(id){state.tv.tvs[id].items.push(JSON.parse(JSON.stringify(item)))});
   tvEdited();
 }
 function addTvLink(){
@@ -703,19 +757,28 @@ function libAdd(i){state.tv.tvs[state.tvSel].items.push(JSON.parse(JSON.stringif
 var TV_REPO_API="https://api.github.com/repos/emanoelmartins33-lgtm/tv-sir-mustache-feed";
 var TV_PLAYLIST_API=TV_REPO_API+"/contents/playlist.json";
 var TV_KEY_LS="sm_tv_publish_key";
+var TV_OAUTH_LS="sm_tv_oauth";
+var TV_CLIENT_ID="Iv23litVflr8skfh1s6C"; /* público, sem segredo */
+var TV_APP_INSTALL_URL="https://github.com/apps/tv-sir-mustache-publicar/installations/new";
 var tvPublishing=false;
-function tvKey(){try{return localStorage.getItem(TV_KEY_LS)||""}catch(e){return ""}}
+function tvOauth(){try{return JSON.parse(localStorage.getItem(TV_OAUTH_LS)||"null")}catch(e){return null}}
+function tvKey(){
+  var o=tvOauth();
+  if(o&&o.access_token&&(!o.expires_at||o.expires_at>Date.now()+60000))return o.access_token;
+  try{return localStorage.getItem(TV_KEY_LS)||""}catch(e){return ""}
+}
 function tvHasKey(){return !!tvKey()}
 function tvSaveKey(k){try{localStorage.setItem(TV_KEY_LS,k)}catch(e){}}
-function tvClearKey(){try{localStorage.removeItem(TV_KEY_LS)}catch(e){}}
-function removeTvKey(){tvClearKey();render();tvMsg("Chave removida deste aparelho. Na próxima publicação, o app pede a chave de novo.")}
+function tvSaveOauth(o){try{localStorage.setItem(TV_OAUTH_LS,JSON.stringify(o))}catch(e){}}
+function tvClearKey(){try{localStorage.removeItem(TV_KEY_LS);localStorage.removeItem(TV_OAUTH_LS)}catch(e){}}
+function removeTvKey(){tvClearKey();render();tvMsg("Desconectado deste aparelho. Pra publicar de novo, toca em Conectar uma vez.")}
 function tvMsg(text,isError){
   var m=$("tvPublishMsg");if(!m)return;
   m.textContent=text;m.style.color=isError?"var(--red)":"var(--green)";m.style.fontWeight="800";
 }
 function tvSetPublishing(on){
   var b=$("tvPublishBtn");
-  if(b){b.disabled=!!on;b.textContent=on?"Publicando…":"Publicar nas TVs"}
+  if(b){b.disabled=!!on||!tvSelectedIds().length;b.textContent=on?"Publicando…":"Publicar nas TVs selecionadas ("+tvSelectedIds().length+")"}
   var c=$("tvPublishConfirmBtn");
   if(c){c.disabled=!!on;c.textContent=on?"Publicando…":"Publicar nas TVs selecionadas"}
   var boxes=document.querySelectorAll(".pubtv input[type=checkbox]");
@@ -733,6 +796,9 @@ function downloadPlaylistTv(){
 }
 function publishTv(){
   if(tvPublishing)return;
+  var sel=tvSelectedIds();
+  if(!sel.length){tvMsg("Marca pelo menos uma TV pra publicar. Nenhuma marcada = nada é publicado.",true);syncTvSelUI();return}
+  window._tvPublishSel=sel.slice();
   var key=tvKey();
   if(!key){openTvKeyModal(false);return}
   openTvPublishModal();
@@ -772,15 +838,15 @@ function openTvPublishModal(){
   if(!state.tv||!state.tv.tvs)return;
   closeTvPublishModal();
   var ids=Object.keys(state.tv.tvs);
-  var saved=window._tvPublishSel||null;
+  var saved=tvSelectedIds();
   var ov=document.createElement("div");ov.className="modal-overlay";ov.id="tvPublishModal";
   ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tvPublishTitle">'+
    '<h2 id="tvPublishTitle">Publicar em quais TVs?</h2>'+
    '<p class="dim">Marca só as TVs que vão receber esta playlist. A que ficar desmarcada continua exatamente como está no canal — não muda nada nela.</p>'+
    ids.map(function(id){
-     var tv=state.tv.tvs[id],checked=!saved||saved.indexOf(id)>=0;
-     return '<label class="pubtv"><input type="checkbox" data-tv-id="'+esc(id)+'"'+(checked?" checked":"")+' onchange="updateTvPublishSummary()">'+
-      '<span class="t"><b>'+esc(tv.name)+'</b><br><span class="dim">'+esc(tvDiffSummary(id))+'</span></span></label>';
+     var tv=state.tv.tvs[id],checked=saved.indexOf(id)>=0;
+     return '<label class="pubtv'+(checked?" sel":"")+'"><input type="checkbox" data-tv-id="'+esc(id)+'" data-tvsel="'+esc(id)+'"'+(checked?" checked":"")+' onchange="setTvSelected(\''+id+'\',this.checked);updateTvPublishSummary()">'+
+      '<span class="t"><b>'+esc(tv.name)+'</b><br><span class="dim">'+esc(tvDiffSummary(id))+'</span></span><span class="mark">'+(checked?"✓ VAI":"NÃO VAI")+'</span></label>';
    }).join("")+
    '<p class="dim" id="tvPublishSummary" role="status" aria-live="polite"></p>'+
    '<p class="dim" id="tvPublishErr" role="alert"></p>'+
@@ -817,7 +883,7 @@ function confirmPublishTv(){
     if(err){err.textContent="Marca pelo menos uma TV pra publicar. Nenhuma marcada = nada é publicado.";err.style.color="var(--red)";err.style.fontWeight="800"}
     return;
   }
-  window._tvPublishSel=sel.slice();
+  window._tvPublishSel=sel.slice();state.tvPublishSel=sel.slice();
   var key=tvKey();
   if(!key){closeTvPublishModal();openTvKeyModal(false);return}
   doPublishTv(key,sel);
@@ -874,7 +940,7 @@ function doPublishTv(key,selectedIds){
   }).catch(function(e){
     var text;
     if(e&&e.tvErr==="key"){
-      text="A chave salva neste aparelho foi recusada (inválida ou sem permissão). Gera uma chave nova e cola aqui pra trocar.";
+      text="A conexão salva neste aparelho foi recusada. Reconecta e confere se o app TV Sir Mustache Publicar está instalado só no repo tv-sir-mustache-feed.";
       closeTvPublishModal();tvMsg(text,true);openTvKeyModal(true);
     }else if(e&&e.tvErr==="conflict"){
       text="Outra publicação entrou na frente e deu conflito. Confere a seleção e aperta Publicar nas TVs selecionadas de novo.";
@@ -892,32 +958,103 @@ function doPublishTv(key,selectedIds){
     }
   }).then(function(){tvPublishing=false;tvSetPublishing(false);updateTvPublishSummary()});
 }
+var tvDeviceTimer=null;
+function tvConnectMsg(text,isError){
+  var m=$("tvConnectMsg");if(!m)return;
+  m.textContent=text;m.style.color=isError?"var(--red)":"var(--dim)";m.style.fontWeight=isError?"800":"400";
+}
+function tvInstallHtml(){
+  return '<p class="dim">Se publicar der erro de acesso, o app precisa estar <b>instalado só no repo tv-sir-mustache-feed</b>: '+
+   '<a target="_blank" rel="noopener" href="'+TV_APP_INSTALL_URL+'">instalar o app TV Sir Mustache Publicar</a> '+
+   '(escolhe <b>Only select repositories → tv-sir-mustache-feed</b>). Depois volta e conecta de novo.</p>';
+}
 function openTvKeyModal(trocar){
   closeTvKeyModal();
   var ov=document.createElement("div");ov.className="modal-overlay";ov.id="tvKeyModal";
   ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tvKeyTitle">'+
-   '<h2 id="tvKeyTitle">'+(trocar?"Trocar a chave":"Falta um passo único")+"</h2>"+
-   '<p class="dim">Pra publicar direto do celular, o app precisa de uma chave do canal das TVs. É <b>uma vez só</b>: a chave fica salva só neste aparelho e depois é só apertar Publicar.</p>'+
-   "<ol>"+
-   '<li>Toca no botão abaixo pra abrir o GitHub. (Ou vai em <b>github.com</b> → tua foto/perfil → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.)</li>'+
-   '<li>Em <b>Token name</b>, escreve: <b>TV Sir Mustache</b></li>'+
-   '<li>Em <b>Repository access</b>, escolhe <b>Only select repositories</b> e seleciona <b>tv-sir-mustache-feed</b>.</li>'+
-   '<li>Em <b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b>, escolhe <b>Read and write</b>.</li>'+
-   '<li>Toca em <b>Generate token</b>, copia a chave, volta pra cá e cola no campo abaixo.</li>'+
-   "</ol>"+
-   '<a class="btn sec" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">Abrir o GitHub para gerar a chave</a>'+
-   '<div style="height:12px"></div>'+
+   '<h2 id="tvKeyTitle">'+(trocar?"Reconectar":"Conectar uma vez")+"</h2>"+
+   '<p class="dim">Sem gerar nem colar chave. Toca em <b>Conectar</b>, o app mostra um código de 8 letras, tu aprova no GitHub e pronto: depois é só marcar as TVs e publicar. Fica salvo só neste aparelho.</p>'+
+   '<div id="tvConnectArea"><button class="btn" id="tvConnectBtn" onclick="startTvDeviceFlow()">Conectar</button></div>'+
+   '<p class="dim" id="tvConnectMsg" role="status" aria-live="polite"></p>'+
+   tvInstallHtml()+
+   '<details class="adv"><summary>Não funcionou? Colar chave manualmente</summary>'+
+   '<p class="dim">Só se o conectar falhar: gera uma chave fine-grained em <a target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">github.com/settings/personal-access-tokens/new</a> (Only select repositories → tv-sir-mustache-feed, Contents: Read and write) e cola abaixo.</p>'+
    '<label for="tvKeyInput">Cola a chave aqui</label>'+
    '<input id="tvKeyInput" type="password" placeholder="Cola a chave aqui" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">'+
    '<p class="dim" id="tvKeyErr" role="alert"></p>'+
-   '<button class="btn" id="tvKeySaveBtn" onclick="saveTvKeyAndPublish()">Salvar chave e publicar</button>'+
+   '<button class="btn sec" id="tvKeySaveBtn" onclick="saveTvKeyAndPublish()">Salvar chave e publicar</button></details>'+
    '<div style="height:10px"></div>'+
    '<button class="btn sec" onclick="closeTvKeyModal()">Cancelar</button>'+
    "</div>";
+  ov.onclick=function(e){if(e.target===ov)closeTvKeyModal()};
   document.body.appendChild(ov);
-  var inp=$("tvKeyInput");if(inp)inp.focus();
 }
-function closeTvKeyModal(){var m=$("tvKeyModal");if(m)m.remove()}
+function tvFormPost(url,params){
+  var body=Object.keys(params).map(function(k){
+    return encodeURIComponent(k)+"="+encodeURIComponent(params[k])}).join("&");
+  return fetch(url,{method:"POST",
+    headers:{"Accept":"application/json","Content-Type":"application/x-www-form-urlencoded"},
+    body:body}).then(function(r){return r.json()});
+}
+function startTvDeviceFlow(){
+  var btn=$("tvConnectBtn");
+  if(btn){btn.disabled=true;btn.textContent="Gerando código…"}
+  tvConnectMsg("");
+  tvFormPost("https://github.com/login/device/code",{client_id:TV_CLIENT_ID,scope:""})
+  .then(function(d){
+    if(!d||!d.device_code||!d.user_code)throw new Error("sem código");
+    var area=$("tvConnectArea");
+    if(area)area.innerHTML=
+      '<p style="text-align:center;font-size:34px;font-weight:900;letter-spacing:3px;margin:14px 0">'+esc(d.user_code)+'</p>'+
+      '<a class="btn" target="_blank" rel="noopener" href="https://github.com/login/device">Abrir o GitHub e aprovar</a>'+
+      '<p class="dim">Digita o código acima lá, aprova, e volta pra cá. Eu fico esperando a aprovação…</p>';
+    pollTvDevice(d.device_code,(d.interval||5)*1000,Date.now()+(d.expires_in||900)*1000);
+  }).catch(function(){
+    if(btn){btn.disabled=false;btn.textContent="Conectar"}
+    tvConnectMsg("Não consegui gerar o código neste navegador (o GitHub pode bloquear essa chamada direta). Tenta de novo; se repetir, usa o “Colar chave manualmente” aqui embaixo — ou manda pro Mustachinho publicar por ti.",true);
+  });
+}
+function pollTvDevice(deviceCode,intervalMs,deadline){
+  if(tvDeviceTimer)clearTimeout(tvDeviceTimer);
+  tvDeviceTimer=setTimeout(function(){
+    if(!$("tvKeyModal"))return; /* cancelou */
+    if(Date.now()>deadline){tvConnectMsg("O código expirou. Toca em Conectar pra gerar outro.",true);
+      var a=$("tvConnectArea");if(a)a.innerHTML='<button class="btn" id="tvConnectBtn" onclick="startTvDeviceFlow()">Conectar</button>';return}
+    tvFormPost("https://github.com/login/oauth/access_token",{
+      client_id:TV_CLIENT_ID,device_code:deviceCode,
+      grant_type:"urn:ietf:params:oauth:grant-type:device_code"})
+    .then(function(t){
+      if(t&&t.access_token){finishTvConnect(t);return}
+      var err=t&&t.error;
+      if(err==="authorization_pending"){pollTvDevice(deviceCode,intervalMs,deadline);return}
+      if(err==="slow_down"){pollTvDevice(deviceCode,intervalMs+5000,deadline);return}
+      if(err==="expired_token"){tvConnectMsg("O código expirou. Toca em Conectar pra gerar outro.",true);return}
+      if(err==="access_denied"){tvConnectMsg("Aprovação negada no GitHub. Se foi sem querer, toca em Conectar e aprova.",true);return}
+      tvConnectMsg("O GitHub respondeu: "+(err||"erro desconhecido")+". Tenta conectar de novo.",true);
+    }).catch(function(){pollTvDevice(deviceCode,intervalMs,deadline)});
+  },intervalMs);
+}
+function finishTvConnect(t){
+  tvSaveOauth({access_token:t.access_token,refresh_token:t.refresh_token||"",
+    expires_at:t.expires_in?Date.now()+t.expires_in*1000:0});
+  tvConnectMsg("Conectado! Conferindo acesso ao canal das TVs…");
+  fetch(TV_REPO_API,{headers:ghHeaders(t.access_token)}).then(function(r){
+    if(r.status===403||r.status===404){
+      tvConnectMsg("Conectou, mas o app ainda não tem acesso ao canal. Instala o app só no repo tv-sir-mustache-feed pelo link aqui embaixo e conecta de novo.",true);
+      return null;
+    }
+    if(!r.ok){tvConnectMsg("Conectou, mas a conferência deu erro "+r.status+". Tenta publicar; se falhar, instala o app no repo pelo link abaixo.",true);return null}
+    return r.json();
+  }).then(function(repo){
+    if(repo&&repo.permissions&&repo.permissions.push===false){
+      tvConnectMsg("Conectou, mas sem permissão de publicar. Instala o app só no repo tv-sir-mustache-feed pelo link aqui embaixo e conecta de novo.",true);return;
+    }
+    if(repo){closeTvKeyModal();render();publishTv()}
+  }).catch(function(){
+    tvConnectMsg("Conectou, mas não deu pra conferir agora. Tenta publicar; se falhar, instala o app no repo pelo link abaixo.",true);
+  });
+}
+function closeTvKeyModal(){if(tvDeviceTimer){clearTimeout(tvDeviceTimer);tvDeviceTimer=null}var m=$("tvKeyModal");if(m)m.remove()}
 function saveTvKeyAndPublish(){
   var inp=$("tvKeyInput"),err=$("tvKeyErr"),btn=$("tvKeySaveBtn");
   var key=inp?inp.value.trim():"";
@@ -928,7 +1065,7 @@ function saveTvKeyAndPublish(){
   if(err)err.textContent="";
   fetch(TV_REPO_API,{headers:ghHeaders(key)}).then(function(r){
     if(r.status===401){fail("Chave inválida — o GitHub recusou. Confere se colou a chave inteira, sem espaço, e tenta de novo. Nada foi salvo.");return null}
-    if(r.status===403||r.status===404){fail("Essa chave não tem acesso ao canal das TVs. Gera de novo escolhendo Only select repositories → tv-sir-mustache-feed e Contents: Read and write. Nada foi salvo.");return null}
+    if(r.status===403||r.status===404){fail("Essa chave não tem acesso ao canal das TVs. Gera de novo escolhendo Only select repositories → tv-sir-mustache-feed e Contents: Read and write — ou instala o app nesse repo e usa o Conectar. Nada foi salvo.");return null}
     if(!r.ok){fail("O GitHub respondeu erro "+r.status+". Tenta de novo em instantes. Nada foi salvo.");return null}
     return r.json();
   }).then(function(repo){

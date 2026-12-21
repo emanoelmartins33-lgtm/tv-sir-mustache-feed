@@ -1102,7 +1102,7 @@ function startTvDeviceFlow(){
   var btn=$("tvConnectBtn");
   if(btn){btn.disabled=true;btn.textContent="Gerando código…"}
   tvConnectMsg("");
-  tvFormPost("https://github.com/login/device/code",{client_id:TV_CLIENT_ID,scope:""})
+  tvFormPost("https://tv-connect-proxy.vercel.app/api/github-device?step=code",{client_id:TV_CLIENT_ID,scope:""})
   .then(function(d){
     if(!d||!d.device_code||!d.user_code)throw new Error("sem código");
     var area=$("tvConnectArea");
@@ -1122,7 +1122,7 @@ function pollTvDevice(deviceCode,intervalMs,deadline){
     if(!$("tvKeyModal"))return; /* cancelou */
     if(Date.now()>deadline){tvConnectMsg("O código expirou. Toca em Conectar pra gerar outro.",true);
       var a=$("tvConnectArea");if(a)a.innerHTML='<button class="btn" id="tvConnectBtn" onclick="startTvDeviceFlow()">Conectar</button>';return}
-    tvFormPost("https://github.com/login/oauth/access_token",{
+    tvFormPost("https://tv-connect-proxy.vercel.app/api/github-device?step=token",{
       client_id:TV_CLIENT_ID,device_code:deviceCode,
       grant_type:"urn:ietf:params:oauth:grant-type:device_code"})
     .then(function(t){

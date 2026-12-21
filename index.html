@@ -81,6 +81,9 @@ video.thumbbig{aspect-ratio:9/16}
 .pubtv:not(.sel) .mark{color:var(--dim)}
 .pubtv .t{flex:1;min-width:0}
 .tvacts{display:grid;grid-template-columns:44px 44px;gap:6px;flex:0 0 auto}
+.gallerybtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:18px 16px;font-size:18px;font-weight:900;text-align:center;cursor:pointer;min-height:64px;margin:8px 0 4px;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.gallerybtn:active{opacity:.85}
+#tvfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
 </style>
 </head>
 <body>
@@ -676,7 +679,8 @@ function renderTvs(){
     "✅ No ar · última publicação "+esc(new Date(state.tv.publishedAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})))+"</div>";
   html+='<section class="card"><h2>Postar nas TVs</h2>'+
    '<p class="dim" style="margin-top:0">1) Escolhe a foto/vídeo ou cola o link &nbsp;·&nbsp; 2) Marca as TVs &nbsp;·&nbsp; 3) Aperta Publicar. Pronto — vai só nas marcadas, sem descer pra publicar a lista depois.</p>'+
-   '<label for="tvfile"><b>1 · Foto ou vídeo do celular</b></label>'+
+   '<p style="margin:0 0 2px"><b>1 · Foto ou vídeo do celular</b></p>'+
+   '<label class="gallerybtn" for="tvfile">🖼️ Escolher foto ou vídeo da galeria</label>'+
    '<input id="tvfile" type="file" accept="image/*,video/*" onchange="addTvFile(this)">'+
    stagedTvHtml()+
    '<label for="tvlink">Ou cola um link (Instagram, YouTube, Vimeo ou direto)</label>'+

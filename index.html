@@ -84,6 +84,17 @@ video.thumbbig{aspect-ratio:9/16}
 .gallerybtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:18px 16px;font-size:18px;font-weight:900;text-align:center;cursor:pointer;min-height:64px;margin:8px 0 4px;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
 .gallerybtn:active{opacity:.85}
 #tvfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+
+.mode-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.mode-tab{flex:1 1 200px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px 14px;font-weight:800;min-height:52px}
+.mode-tab.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pl-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.pl-actions>*{flex:1 1 200px;width:auto}
+.pl-login-state{border:1px solid var(--border);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:700;line-height:1.5;color:var(--dim)}
+.pl-login-state.ok{border-color:var(--green);color:var(--text)}
+.pl-login-state.warn{border-color:var(--red);color:var(--text)}
+.pl-embed iframe{width:100%;height:152px;border:0;border-radius:12px;display:block}
+.pl-queue{padding-left:22px;line-height:1.6;margin:6px 0}
 </style>
 </head>
 <body>
@@ -1222,7 +1233,7 @@ function saveTvKeyAndPublish(){
     fail("Sem internet ou conexão falhou — não deu pra conferir a chave. Confere a internet e tenta de novo. Nada foi salvo.");
   });
 }
-/* ---------- Rádio sincronizada (grade da equipe, resiliente) ---------- */
+/* ---------- Rádio sincronizada (playlist da equipe, padrão sem login, resiliente) ---------- */
 /* Correção 2026-12-21 ("a rádio tá caindo toda hora"): antes o app/site
    tocava a grade v11 antiga (26 músicas, 21 do Kevin MacLeod — banido em
    19/12) baixando o .b64 inteiro (3,6–4,7 MB) só no início de cada slot,
@@ -1541,30 +1552,1088 @@ function updateRadioNow() {
   if (nextEl) nextEl.textContent = "A seguir: " + next.title;
   if (btnEl) {
     btnEl.textContent = radioIntent ? "❚❚" : "▶";
-    btnEl.setAttribute("aria-label", radioIntent ? "Pausar a rádio" : "Tocar a rádio ao vivo");
+    btnEl.setAttribute("aria-label", radioIntent ? "Pausar a playlist" : "Tocar a playlist ao vivo");
   }
-  if (statusEl) statusEl.textContent = radioIntent ? "Tocando no ponto ao vivo" : "Toca pra entrar no ponto ao vivo";
+  if (statusEl) statusEl.textContent = radioIntent ? "Tocando a playlist no ponto ao vivo" : "Toca pra entrar na playlist ao vivo — sem login";
   if (radioMsg) radioSetMsg(radioMsg);
 }
+/* ---------- Minha playlist (Spotify) — OPÇÃO, nunca o padrão ---------- */
+/* Decisão 2026-12-22: a rádio abre na playlist/grade sincronizada
+   (204 músicas + 35 vinhetas, sem login nenhum nos notebooks). O
+   Spotify NÃO foi removido: fica como opção nesta aba, com as 4
+   playlists do Emanoel misturadas faixa a faixa e sincronizadas pelo
+   relógio (mesma âncora/semente da página da equipe = mesma música,
+   mesmo ponto, vinheta junto). O problema era ter que logar o Premium
+   em cada notebook: sem Premium logado neste navegador o player
+   oficial toca só prévia de 30s, ignora o ponto do relógio e as
+   unidades desencontram — por isso o estado logado/prévia fica visível
+   e "Ressincronizar agora" recarrega o player já no ponto ao vivo
+   (sem recarregar, o embed aberto continua na sessão antiga de
+   prévia mesmo depois do login em outra aba). Se o Spotify não
+   responder por ~60s, a playlist sincronizada entra tocando sozinha
+   pra nunca ficar em silêncio, e volta quando ele responder. */
+var radioMode = "grade"; /* grade = padrão sem login | spotify = opção */
+var PL_SOURCES = {
+  bluzz: { name: "BLUZZ & JAZZ", playlistId: "3RcIMCsZ2Hjm7g8yf9Rxbq" },
+  mj: { name: "Michael Jackson — Só as Melhores", playlistId: "5gsry1AwE14K6OfB7TgIOc" },
+  rock: { name: "Rock Internacional 80-90-00", playlistId: "6sQa5sENCgn1tV3xdh9Cpb" },
+  hiphopblues: { name: "HipHop Blues", playlistId: "74OzOPsHfUH56nfzjwu5hJ" }
+};
+/* [fonte, id da faixa no Spotify, título, artista, duração em s] —
+   292 linhas, 291 únicas (1 repetida entre playlists entra 1 vez),
+   lidas das playlists públicas em 19/12/2026. Nenhum áudio do
+   Spotify é baixado/hospedado: quem toca é o player oficial. */
+var PL_TRACKS = [
+["bluzz", "4pdLyulbYLCrPmDzWWeJIZ", "I've Been Loving You Too Long", "Otis Redding", 182],
+["bluzz", "6FT83pFXKhDlXDsNJFAHWz", "You Never Can Tell", "Chuck Berry", 162],
+["bluzz", "6pPr1KLZit9FgFNhp7xE5m", "Cheek To Cheek", "Ella Fitzgerald, Louis Armstrong", 352],
+["bluzz", "4kP69y3GKHi9tXckfgp4bK", "For Once In My Life", "Stevie Wonder", 170],
+["bluzz", "0scrtPmtlIVwwk9s4LXJ8n", "Son Of A Preacher Man", "Dusty Springfield", 147],
+["bluzz", "33fdvicpRVPWCPz19Obajn", "Back To Black", "Amy Winehouse", 240],
+["bluzz", "3M8FzayQWtkvOhqMn2V4T2", "Lean on Me", "Bill Withers", 259],
+["bluzz", "1VKsbTJ78G5bnfyoPz46LA", "Feeling Good", "Nina Simone", 174],
+["bluzz", "1UH4viviUjZnS9aWgPGrk0", "La vie en rose - Single Version", "Louis Armstrong", 204],
+["bluzz", "0aWMVrwxPNYkKmFthzmpRi", "Blue in Green (feat. John Coltrane & Bill Evans)", "Miles Davis, John Coltrane, Bill Evans", 338],
+["bluzz", "1XPj5quoeV5Gd0paSUDpvm", "You Send Me - Mono", "Sam Cooke", 166],
+["bluzz", "5b7OgznPJJr1vHNYGyvxau", "Fly Me To The Moon (In Other Words)", "Frank Sinatra, Count Basie", 147],
+["bluzz", "3aEJMh1cXKEjgh52claxQp", "I've Got You Under My Skin - Remastered 1998", "Frank Sinatra", 224],
+["bluzz", "4vju55Ag7apDL2CfotuE7Q", "Sunny", "Bobby Hebb", 165],
+["bluzz", "6PchKwjaU56tU8HcFYhuGv", "Rescue Me - Single Version", "Fontella Bass", 171],
+["bluzz", "6zsZvVaKK3VR0s7STZUH5u", "And It Stoned Me", "Van Morrison", 274],
+["bluzz", "2rxIOjhXToXcnFc5uATd1D", "Stand by Me (Re-Recorded)", "Ben E. King", 173],
+["bluzz", "1fRYJWQZw6IGZU6u3rpqBO", "Valerie - Live At BBC Radio 1 Live Lounge, London / 2007", "Amy Winehouse", 231],
+["bluzz", "1jDd9tXVxIAKF2nTYlrfBg", "These Arms of Mine", "Otis Redding", 154],
+["bluzz", "5fdNHVZHbWB1AaXk4RBGVD", "Just the Two of Us", "Grover Washington, Jr., Bill Withers", 444],
+["bluzz", "6rNOKdqa2lThuBIJOZXSVa", "Learnin' The Blues", "Frank Sinatra", 182],
+["bluzz", "0f2489MzoisF9pKduawvce", "Autumn In New York", "Ella Fitzgerald, Louis Armstrong", 357],
+["bluzz", "78MI7mu1LV1k4IA2HzKmHe", "Dream A Little Dream Of Me - Single Version", "Ella Fitzgerald, Louis Armstrong", 185],
+["bluzz", "1qCQTy0fTXerET4x8VHyr9", "What A Wonderful World", "Louis Armstrong", 138],
+["bluzz", "7FXj7Qg3YorUxdrzvrcY25", "Fly Me To The Moon - 2008 Remastered", "Frank Sinatra, Count Basie", 148],
+["bluzz", "4FmCUATNIarCQh72JYdvnm", "That's Life", "Frank Sinatra", 187],
+["bluzz", "4tzkHJ5Si62WftfAeHfOpR", "Something Happened", "Paul Anka", 160],
+["bluzz", "4B4he3iBvnBRLmDv5v2LQq", "Hit The Road Jack", "Ray Charles", 118],
+["bluzz", "2gNjmvuQiEd2z9SqyYi8HH", "Summertime", "Ella Fitzgerald, Louis Armstrong", 298],
+["bluzz", "1k1Bqnv2R0uJXQN4u6LKYt", "Ain't No Sunshine", "Bill Withers", 126],
+["bluzz", "3NfxSdJnVdon1axzloJgba", "I Say a Little Prayer", "Aretha Franklin", 217],
+["bluzz", "2G0GextMwZJLkNxcSZ7ZJ3", "(What A) Wonderful World - Mono", "Sam Cooke", 129],
+["bluzz", "6cZrsaNb4Zo9E5KHk7gcz5", "Who's Lovin' You", "The Jackson 5", 236],
+["bluzz", "2xar08Fq5xra2KKZs5Bw9j", "I've Got a Woman", "Ray Charles", 171],
+["bluzz", "0sjxRg1VlYfx4YG7uxurrq", "I Put A Spell On You", "Nina Simone", 155],
+["bluzz", "1kPBT8S2wJFNAyBMnGVZgL", "I'd Rather Go Blind", "Etta James", 157],
+["bluzz", "4QxDOjgpYtQDxxbWPuEJOy", "L-O-V-E", "Nat King Cole", 155],
+["bluzz", "63xdwScd1Ai1GigAwQxE8y", "Let's Stay Together", "Al Green", 199],
+["bluzz", "5QC07jdKdQrH1cW7Ag3OJ2", "Something's Got A Hold On Me", "Etta James", 167],
+["bluzz", "3BcH252CGECgOWfKBjAaBC", "It's A Man's, Man's, Man's World", "James Brown", 176],
+["bluzz", "627teoJpK7qZOxRRY8TNnv", "Let's Get It On", "Marvin Gaye", 291],
+["bluzz", "3gsCAGsWr6pUm1Vy7CPPob", "Killing Me Softly With His Song", "Roberta Flack", 287],
+["bluzz", "5EoYc5wvRYOtkudLfrjsL1", "Bring It On Home to Me", "Sam Cooke", 164],
+["bluzz", "3gdewACMIVMEWVbyb8O9sY", "Rocket Man (I Think It's Going To Be A Long, Long Time)", "Elton John", 282],
+["bluzz", "0Q0IVlqMV64kNLlwjPj0Hl", "Killing Me Softly With His Song", "Fugees, Ms. Lauryn Hill", 299],
+["bluzz", "6kopmMZiyLmw7h66uXcXR7", "Valerie (feat. Amy Winehouse) - Version Revisited", "Mark Ronson, Amy Winehouse", 219],
+["mj", "7J1uxwnxfQLu4APicE5Rnj", "Billie Jean", "Michael Jackson", 294],
+["mj", "46eu3SBuFCXWsPT39Yg3tJ", "Don't Stop 'Til You Get Enough", "Michael Jackson", 364],
+["mj", "3BovdzfaX4jb5KFQwoPfAw", "Beat It", "Michael Jackson", 258],
+["mj", "5T7ywazdGIydr6JCW6t02j", "Smooth Criminal - 2012 Remaster", "Michael Jackson", 258],
+["mj", "2LlQb7Uoj1kKyGhlkBf9aC", "Thriller", "Michael Jackson", 359],
+["mj", "3wuCCNCnBhJlwkIJTBZFiv", "They Don't Care About Us", "Michael Jackson", 284],
+["mj", "7EsjkelQuoUlJXEw7SeVV4", "Black or White", "Michael Jackson", 256],
+["mj", "2gSNBigeWMVtY3QBIvPAEc", "Bad - 2012 Remaster", "Michael Jackson", 247],
+["mj", "4cgjA7B4fJBHyB9Ya2bu0t", "Human Nature", "Michael Jackson", 246],
+["mj", "3vZMkLS1jP7NdNhzqGfUSW", "Ben - Single Version", "Michael Jackson", 165],
+["mj", "3bAi9yzlzt6FnEAN3UFegb", "To Love Somebody", "Dennis Rogers", 176],
+["mj", "7oOOI85fVQvVnK5ynNMdW7", "Rock with You - Single Version", "Michael Jackson", 220],
+["mj", "1hu2s7qkm5bo03eODpRQO3", "Wanna Be Startin' Somethin'", "Michael Jackson", 363],
+["mj", "4jnFqNWeJCeCRHc4HCdxfd", "Remember the Time", "Michael Jackson", 240],
+["mj", "76HKOVWqsEg26SECtmw7Rz", "The Way You Make Me Feel - 2012 Remaster", "Michael Jackson", 298],
+["mj", "6XYbMGvtl6tlPoGWaiH7EY", "Baby Be Mine", "Michael Jackson", 260],
+["mj", "5BKKy9fIJL5uM9fz1SnqyP", "Chicago", "Michael Jackson", 246],
+["mj", "1AZXNAVDD9ZFIEKySgflFz", "Heaven Can Wait", "Michael Jackson", 290],
+["mj", "0AcgKF7kbSoCkh3n7vlHwK", "Dirty Diana - 2012 Remaster", "Michael Jackson", 281],
+["mj", "3zYpRGnnoegSpt3SguSo3W", "Off the Wall", "Michael Jackson", 246],
+["mj", "1Lhwn4PqeGpM4LTVUowW76", "You Rock My World", "Michael Jackson", 339],
+["mj", "1652voE1ZeLyehNC2kbHMb", "Hold My Hand (with Akon)", "Michael Jackson, Akon", 212],
+["mj", "4IT6vDuKprKl6jyVndlY8V", "The Girl Is Mine (with Paul McCartney)", "Michael Jackson, Paul McCartney", 222],
+["mj", "3AoeaZs8dFemFJr3JdzOL0", "You Are Not Alone", "Michael Jackson", 345],
+["mj", "11lw4bWbmxWIETHitBU0Gc", "Blood on the Dance Floor", "Michael Jackson", 254],
+["mj", "7woW97CfcWaKtuC6W5BP2K", "Heal the World", "Michael Jackson", 384],
+["mj", "2WzQbiXKpmRNLWXbqo8Z7b", "Liberian Girl - 2012 Remastered Version", "Michael Jackson", 233],
+["mj", "3u4RKvwDT3CKeYbjxqXEye", "Dangerous", "Michael Jackson", 419],
+["mj", "6J69x61f9wuyBBxjmYGFqb", "Hollywood Tonight", "Michael Jackson", 270],
+["mj", "3c7Ctlw9MKlIQPxRH3fOTt", "Man in the Mirror - 2012 Remaster", "Michael Jackson", 319],
+["mj", "0rT9f5BSZrZ6DvzfBEckG0", "Butterflies", "Michael Jackson", 281],
+["mj", "1CgmY8fVN7kstVDZmsdM5k", "P.Y.T. (Pretty Young Thing)", "Michael Jackson", 238],
+["mj", "2EI8uljBPaI23VUr2tv4eS", "Jam", "Michael Jackson", 340],
+["mj", "48td6xvpokdYwvbl3JIiXP", "Love Never Felt So Good", "Michael Jackson, Justin Timberlake", 246],
+["mj", "5DVK3a3p37V9cLjzNa32Xo", "I Just Can't Stop Loving You (feat. Siedah Garrett) - 2012 Remaster", "Michael Jackson, Siedah Garrett", 254],
+["mj", "5Fy40smNxk0j5OpFMtvfaU", "In the Closet", "Michael Jackson", 392],
+["mj", "5UHM8Z6GXhaB6RUlBemByI", "Break of Dawn", "Michael Jackson", 333],
+["mj", "6pJSulm9EBmsYGnp3uaEFl", "Leave Me Alone - 2012 Remaster", "Michael Jackson", 280],
+["mj", "0S5EEpFAHcT7cm5XOASc29", "Love Never Felt So Good", "Michael Jackson", 235],
+["mj", "7vtaQNW7QHtQsLeshQlm3D", "One Day In Your Life", "Michael Jackson", 258],
+["mj", "36lVpg8hgy37iZEazTOJBb", "Blue Gangsta", "Michael Jackson", 254],
+["mj", "1euDTbMNRPNfKd8zZz4zTT", "Give In to Me", "Michael Jackson", 330],
+["mj", "63gcHyuhAC8G2C0bVQUOJI", "Rockin' Robin", "Michael Jackson", 155],
+["mj", "5L9anTQJGLyRObYDYvLWdh", "Unbreakable", "Michael Jackson", 386],
+["mj", "2hBJgz4Ye9MkkmBbaDTTKx", "Another Part of Me - 2012 Remaster", "Michael Jackson", 235],
+["mj", "4GCGH6TJ69neckwITeBFXK", "Earth Song", "Michael Jackson", 406],
+["mj", "4HWcWgleTuUAWnVPNwW4CM", "Who Is It", "Michael Jackson", 395],
+["mj", "6BdiFsPMPkSEEO4fFXFVWX", "Workin' Day and Night", "Michael Jackson", 313],
+["mj", "5LxvwujISqiB8vpRYv887S", "I Want You Back", "The Jackson 5", 176],
+["mj", "5SpHSOne318K5q7EBYndT6", "Speed Demon - 2012 Remaster", "Michael Jackson", 242],
+["mj", "4LD5dhQ3kqpqe14sGPDtBC", "Scream", "Michael Jackson, Janet Jackson", 278],
+["mj", "4oY2T9ur7Ll5b2kpBlcWcb", "You Rock My World - Radio Edit", "Michael Jackson", 267],
+["mj", "07L1pzoVerhRSSaDGZHrKy", "The Lady in My Life", "Michael Jackson", 298],
+["mj", "64KrFHj9p5AyCX2yZQr4YJ", "Stranger in Moscow", "Michael Jackson", 344],
+["mj", "3T59S3Vh3DOatsmTD8clqP", "You Rock My World", "Michael Jackson", 307],
+["mj", "1db0gbTSKdRQum8VlbNkiO", "Say Say Say - Remastered 2015", "Paul McCartney, Michael Jackson", 236],
+["mj", "6wdviVWctiZnY6tVn6bh6A", "Black or White - Single Version", "Michael Jackson", 200],
+["mj", "78XG7U0UueeC86XpzF9O7f", "Get on the Floor", "Michael Jackson", 278],
+["mj", "7s51HyYKRGWqkH1UWnApHh", "Ghosts", "Michael Jackson", 313],
+["mj", "6D8kc7RO0rqBLSo2YPflJ5", "ABC", "The Jackson 5", 175],
+["mj", "3MayfpbIgeGye2ilwK3LII", "Just Good Friends - 2012 Remaster", "Michael Jackson", 247],
+["mj", "4h5KB1btt2aZBq9EJHmWF4", "Slave to the Rhythm", "Michael Jackson", 255],
+["mj", "6NGsHLZYGVAkXTFr75WWnn", "She's Out of My Life", "Michael Jackson", 218],
+["mj", "3kFMRdbxcBkPopY8mMFmSU", "Why You Wanna Trip on Me", "Michael Jackson", 325],
+["mj", "35SI5zFEhOeo4XDBMwS41S", "A Place With No Name", "Michael Jackson", 335],
+["mj", "3tE5OfatEheU3L5nSpW9FD", "Come Together", "Michael Jackson", 242],
+["mj", "1HibhNhwk2tljwC4BGGLXV", "I Can't Help It", "Michael Jackson", 269],
+["mj", "7n6DnNdKKhjyDa1GlGgLeQ", "Tabloid Junkie", "Michael Jackson", 273],
+["mj", "6aCs8gCrp4yrwvw7ylhau2", "Burn This Disco Out", "Michael Jackson", 221],
+["mj", "2VCSO1mqWPALcPbEQwgSd3", "Money", "Michael Jackson", 282],
+["mj", "1nCV2d1RAch7t2kRmwet5N", "Girlfriend", "Michael Jackson", 185],
+["rock", "0bVtevEgtDIeRjCJbK3Lmv", "Welcome To The Jungle", "Guns N' Roses", 272],
+["rock", "7o2CTH4ctstm8TNelqjb51", "Sweet Child O' Mine", "Guns N' Roses", 355],
+["rock", "08mG3Y1vljYA6bvDt4Wqkj", "Back In Black", "AC/DC", 256],
+["rock", "64BbK9SFKH2jk86U3dGj2P", "Otherside", "Red Hot Chili Peppers", 255],
+["rock", "59WN2psjkt1tyaxjspN8fp", "Killing In The Name", "Rage Against The Machine", 314],
+["rock", "2zYzyRzz6pRmhPzyfMEC8s", "Highway to Hell", "AC/DC", 208],
+["rock", "48UPSzbZjgc449aqz8bxox", "Californication", "Red Hot Chili Peppers", 330],
+["rock", "0TI8TP4FitVPoEHPTySx48", "Iron Man", "Black Sabbath", 355],
+["rock", "7LRMbd3LEoV5wZJvXT1Lwb", "T.N.T.", "AC/DC", 215],
+["rock", "5MMnwYs0hIxkENRsbkWJ2G", "Smoke On The Water - Remastered 2012", "Deep Purple", 341],
+["rock", "1jzDzZWeSDBg5fhNc3tczV", "Paranoid", "Black Sabbath", 168],
+["rock", "5sICkBXVmaCQk5aISGR3x1", "Enter Sandman", "Metallica", 331],
+["rock", "57bgtoPSgt236HzfBOd8kj", "Thunderstruck", "AC/DC", 292],
+["rock", "7HKez549fwJQDzx3zLjHKC", "Start Me Up - Remastered 2009", "The Rolling Stones", 213],
+["rock", "2SiXAy7TuUkycRVbbWDEpo", "You Shook Me All Night Long", "AC/DC", 210],
+["rock", "37ZJ0p5Jm13JPevGcx4SkF", "Livin' On A Prayer", "Bon Jovi", 249],
+["rock", "63T7DJ1AFDD6Bn8VzG6JE8", "Paint It, Black", "The Rolling Stones", 202],
+["rock", "3dPQuX8Gs42Y7b454ybpMR", "Seven Nation Army", "The White Stripes", 232],
+["rock", "4OROzZUy6gOWN4UGQVaZMF", "The Trooper - 2015 Remaster", "Iron Maiden", 253],
+["rock", "70YvYr2hGlS01bKRIho1HM", "La Grange - 2005 Remaster", "ZZ Top", 230],
+["rock", "4BP3uh0hFLFRb5cjsgLqDh", "Fortunate Son", "Creedence Clearwater Revival", 141],
+["rock", "0hCB0YR03f6AmQaHbwWDe8", "Whole Lotta Love - 1990 Remaster", "Led Zeppelin", 334],
+["rock", "2DlHlPMa4M17kufBvI2lEN", "Chop Suey!", "System Of A Down", 210],
+["rock", "0uppYCG86ajpV2hSR3dJJ0", "Give It Away", "Red Hot Chili Peppers", 283],
+["rock", "5awDvzxWfd53SSrsRZ8pXO", "Du hast", "Rammstein", 234],
+["rock", "0snQkGI5qnAmohLE7jTsTn", "Toxicity", "System Of A Down", 219],
+["rock", "7x8dCjCr0x6x2lXKujYD34", "The Pretender", "Foo Fighters", 269],
+["rock", "6nTiIhLmQ3FWhvrGafw2zj", "American Idiot", "Green Day", 176],
+["rock", "5vfjUAhefN7IjHbTvVCT4Z", "Holiday", "Green Day", 233],
+["rock", "5W8YXBz9MTIDyrpYaCg2Ky", "Last Resort", "Papa Roach", 200],
+["rock", "10Nmj3JCNoMeBQ87uw5j8k", "Dani California", "Red Hot Chili Peppers", 282],
+["rock", "1f2V8U1BiWaC9aJWmpOARe", "By the Way", "Red Hot Chili Peppers", 217],
+["rock", "0Puj4YlTm6xNzDDADXHMI9", "Sabotage", "Beastie Boys", 178],
+["rock", "1YVuJrfHHmD4ilULhAVqPW", "mOBSCENE", "Marilyn Manson", 206],
+["rock", "60a0Rd6pjrkxjPbaKzXjfq", "In the End", "Linkin Park", 217],
+["rock", "4Yf5bqU3NK4kNOypcrLYwU", "Faint", "Linkin Park", 162],
+["rock", "3IV4swNduIRunHREK80owz", "Rollin' (Air Raid Vehicle)", "Limp Bizkit", 214],
+["rock", "2aIB1CdRRG7YLBu9hNw9nR", "The Beautiful People", "Marilyn Manson", 219],
+["rock", "61mWefnWQOLf90gepjOCb3", "Duality", "Slipknot", 253],
+["rock", "3K4HG9evC7dg3N0R9cYqk4", "One Step Closer", "Linkin Park", 157],
+["rock", "57BrRMwf9LrcmuOsyGilwr", "Crawling", "Linkin Park", 209],
+["rock", "7CpbhqKUedOIrcvc94p60Y", "Bodies", "Drowning Pool", 202],
+["rock", "2nLtzopw4rPReszdYBJU6h", "Numb", "Linkin Park", 188],
+["rock", "5e3YOg6fIkP0wD5TyxcHOH", "Cult of Personality", "Living Colour", 295],
+["rock", "6W21LNLz9Sw7sUSNWMSHRu", "Freak On a Leash", "Korn", 256],
+["rock", "5RxCC8ecpIb6W9MVrJNmSF", "...To Be Loved", "Papa Roach", 182],
+["rock", "1jq28NGw6wdtFKx8MBPy6C", "Burn It to the Ground", "Nickelback", 212],
+["rock", "68AJgDAbi9ry1ZVc9eh7ll", "Psycho Killer", "Talking Heads", 261],
+["rock", "39shmbIHICJ2Wxnk1fPSdz", "Should I Stay or Should I Go - Remastered", "The Clash", 189],
+["rock", "6L89mwZXSOwYl76YXfX13s", "Basket Case", "Green Day", 182],
+["rock", "4CeeEOM32jQcH3eN9Q2dGj", "Smells Like Teen Spirit", "Nirvana", 302],
+["rock", "2RsAajgo0g7bMCHxwH3Sk0", "Come As You Are", "Nirvana", 219],
+["rock", "5vHLwhxxlGzmClMcxRRFPr", "Lithium", "Nirvana", 257],
+["rock", "3ZOEytgrvLwQaqXreDs2Jx", "Can't Stop", "Red Hot Chili Peppers", 269],
+["rock", "2m1hi0nfMR9vdGC8UcrnwU", "All The Small Things", "blink-182", 167],
+["rock", "0COqiPhxzoWICwFCS4eZcp", "Bring Me To Life", "Evanescence", 236],
+["rock", "663Karu2rvKLdnY0eo1n3M", "Call Me When You're Sober", "Evanescence", 215],
+["rock", "2VN7uPrbryJ7nE2MXX3f9a", "Burning Heart - From \"Rocky IV\" Soundtrack", "Survivor", 230],
+["rock", "34x6hEJgGAOQvmlMql5Ige", "Danger Zone - From \"Top Gun\" Original Soundtrack", "Kenny Loggins", 215],
+["rock", "3YBZIN3rekqsKxbJc9FZko", "Paradise City", "Guns N' Roses", 406],
+["rock", "2R6UrJ8uWbSIiHWmvRQvN8", "Whiskey In The Jar", "Metallica", 305],
+["rock", "2302lUwfZ4S4dVyPOCDFnQ", "Sweet Dreams (Are Made Of This)", "Marilyn Manson", 293],
+["rock", "0ZeKQudydO2uQJpfr6gNC8", "Tainted Love", "Marilyn Manson", 200],
+["rock", "6SyutgkQfLKfcsWvmh02k2", "Personal Jesus", "Marilyn Manson", 247],
+["rock", "5P13mfqn9o3ToFPTxowEgO", "This Is The New Shit", "Marilyn Manson", 260],
+["rock", "07ceEXOyS7ghQkyCOycXwP", "This Fire", "Killswitch Engage", 190],
+["rock", "3UULkHdmLDqBDPmBYltoRE", "Metalingus", "Alter Bridge", 260],
+["rock", "2UREu1Y8CO4jXkbvqAtP7g", "Monster", "Skillet", 178],
+["rock", "0i8JFpqe9cKwnrcvoNgl1L", "Feel Invincible", "Skillet", 230],
+["rock", "3YuaBvuZqcwN3CEAyyoaei", "Like a Stone", "Audioslave", 294],
+["rock", "0d28khcov6AiegSCpG5TuT", "Feel Good Inc.", "Gorillaz, De La Soul", 223],
+["rock", "1RKUoGiLEbcXN4GY4spQDx", "Clint Eastwood", "Gorillaz, Del The Funky Homosapien", 341],
+["rock", "2VSbEXqs6NbNiZSTcHlIDR", "My Sacrifice", "Creed", 295],
+["rock", "5NLuC70kZQv8q34QyQa1DP", "Fight For Your Right", "Beastie Boys", 209],
+["rock", "3cfOd4CMv2snFaKAnMdnvK", "All Star", "Smash Mouth", 200],
+["rock", "20OFwXhEXf12DzwXmaV7fj", "Bad Moon Rising", "Creedence Clearwater Revival", 142],
+["rock", "5hovMibWoLF2nfgqLWUFys", "The Reason", "Hoobastank", 233],
+["rock", "5GorCbAP4aL0EJ16frG2hd", "Boulevard of Broken Dreams", "Green Day", 262],
+["rock", "64F1ojnPPiJiFZtYQtHB7r", "Eye of the Tiger", "Survivor", 246],
+["rock", "6qUEOWqOzu1rLPUPQ1ECpx", "Walk This Way (feat. Aerosmith)", "Run–D.M.C., Aerosmith", 310],
+["rock", "4RvWPyQ5RL0ao9LPZeSouE", "Everybody Wants To Rule The World", "Tears For Fears", 251],
+["rock", "5wj4E6IsrVtn8IBJQOd0Cl", "Wonderwall (Remastered)", "Oasis", 259],
+["rock", "5yEPxDjbbzUzyauGtnmVEC", "Bitter Sweet Symphony", "The Verve", 358],
+["rock", "3LTMnFa0hhwisyq6ILahyj", "Sultans Of Swing", "Dire Straits", 349],
+["rock", "4WfGrAJVC3A5xhUTja0gUG", "Money For Nothing", "Dire Straits", 511],
+["rock", "7z0JcZ8PQoAfUaLIXvbyTH", "More Than Words", "Extreme", 336],
+["rock", "7w4Tbkbx081vRJa8ol56Qf", "Walk Of Life", "Dire Straits", 249],
+["rock", "64yrDBpcdwEdNY9loyEGbX", "21 Guns", "Green Day", 321],
+["rock", "3ZffCQKLFLUvYM59XKLbVm", "Wake Me up When September Ends", "Green Day", 286],
+["rock", "2LawezPeJhN4AWuSB0GtAU", "Have You Ever Seen The Rain", "Creedence Clearwater Revival", 160],
+["rock", "6KTv0Z8BmVqM7DPxbGzpVC", "Rock And Roll All Nite", "KISS", 169],
+["rock", "07q0QVgO56EorrSGHC48y3", "I Was Made For Lovin' You", "KISS", 271],
+["rock", "3z8h0TU7ReDPLIbEnYhWZb", "Bohemian Rhapsody", "Queen", 355],
+["rock", "7iAqvWLgZzXvH38lA06QZg", "I Want To Break Free", "Queen", 223],
+["rock", "2k1yPYf9WGA4LiqcLVwtzn", "Another One Bites The Dust", "Queen", 215],
+["rock", "3INsYP1Y8GG4qJvBsKCdXC", "Don't Stop Me Now - ...Revisited", "Queen", 218],
+["rock", "4pbJqGIASGPr0ZpGpnWkDn", "We Will Rock You - Remastered 2011", "Queen", 122],
+["rock", "5txoZyuAmtCfmDjUCEphWm", "Somebody To Love", "Queen", 296],
+["rock", "5WZDLZVCvY1rEyNir6k8Pg", "The Show Must Go On", "Queen", 272],
+["rock", "1FTSo4v6BOZH9QxKc3MbVM", "Song 2 - 2012 Remaster", "Blur", 121],
+["hiphopblues", "28luqgS4NCuFKP6YSOtia5", "Foreplay", "Jalen Santoy", 174],
+["hiphopblues", "0MvN2K16kSWcaj0mfjmitr", "Love Me Less", "One Day", 247],
+["hiphopblues", "0sjxRg1VlYfx4YG7uxurrq", "I Put A Spell On You", "Nina Simone", 155],
+["hiphopblues", "6Rqn2GFlmvmV4w9Ala0I1e", "Feeling Good", "Nina Simone", 174],
+["hiphopblues", "5dvpipXxOIH96gcGEKR1Iu", "Ain't Nothing Changed", "Loyle Carner", 194],
+["hiphopblues", "7A4DelrsueDxATfANucgZ9", "Nobody's Perfect", "Anti Lilly, Phoniks, Sweet Jazz Trio", 201],
+["hiphopblues", "18Qp2oQlUvoG09Xh5vlp4Z", "Street Jazz", "Awon, Dephlow, Phoniks", 155],
+["hiphopblues", "2XIfbA7rThyUjBY8BDVm8L", "Blue in Green", "Anti Lilly, Phoniks", 201],
+["hiphopblues", "4ESmlV7WQS23wPHhKz5nP3", "I Found Me", "Anti Lilly, Phoniks", 243],
+["hiphopblues", "714aHwn1FH8kOK6OZlawSU", "Sunshine", "Anti Lilly, Phoniks", 148],
+["hiphopblues", "50oMV9ChVZchW4zAcsKigA", "14 Til", "Anti Lilly & Phoniks", 267],
+["hiphopblues", "27x2tIcwJswikH4dOgUg5x", "You Dont Need Me", "Granata, Phoniks", 255],
+["hiphopblues", "32sBVB5HmrwJ6e9g0S2BRL", "Damselfly", "Loyle Carner, Tom Misch", 173],
+["hiphopblues", "5rrFPvgL4OInm5o5fjWCRm", "Descension", "Anti Lilly & Phoniks", 232],
+["hiphopblues", "2LgEYzVoSKp6fsST6trUh2", "I DO EVERYTHING!", "Masego", 363],
+["hiphopblues", "1GC0MbJO7uU2JPkD4J28rv", "The Sickness - Extended Version", "OthaSoul, Jelani Blackman, Poppy Ajudha", 225],
+["hiphopblues", "15HCgqQYj1N1MhcGqjguGi", "Let You Down", "Anti Lilly, Phoniks", 207],
+["hiphopblues", "0qQBwbbotriOUmAVB8I6Ny", "Better Days", "Anti Lilly, Phoniks", 214],
+["hiphopblues", "0ldMSI6Ah84VjdV107t2xE", "True to the Facts", "Awon, Phoniks, Anti-Lilly, DJ Fellbaum", 176],
+["hiphopblues", "1aI71C2hn6RGLhNPpD2Gew", "The Rain", "Awon, Phoniks, Tiff the Gift", 164],
+["hiphopblues", "4a6q8CR2hzLk2plDkSxkfD", "I.F.L.Y.", "Bazzi", 166],
+["hiphopblues", "3u0oSMugB9Ts1m55EqhWYc", "Introduction", "JuJu Rogers", 146],
+["hiphopblues", "4v6YPKwBiWDKiuQ7HPv42x", "Another Beautiful Day", "Felly", 162],
+["hiphopblues", "5SEQqUZi6PxQ7UKGbgrRWL", "Talk About Us", "Kofi Stone, Ady Suleiman", 196],
+["hiphopblues", "4yo0HxUot2VVCZHhJia4PK", "Quicksand", "Yancey Boys, Common, Dezi Paige", 281],
+["hiphopblues", "7KPZwV0b7aFQXhIPahLJdZ", "Bittersweet Baby", "blackwave., Konteks", 199],
+["hiphopblues", "76uOmADz7RDVK8atL2H1lT", "Put It on Me", "Frankie Stew and Harvey Gunn", 198],
+["hiphopblues", "3dcq0mObSOhdfxRBcUEZmB", "Grateful", "Frankie Stew and Harvey Gunn", 236],
+["hiphopblues", "4meQGI49dD8lCvG0PGckdO", "Burnt Out", "Syrup, Twit One, Turt, C.Tappin, Summers Sons", 228],
+["hiphopblues", "1zS4PMsHfkSXPkzrEkCkC6", "Invocation", "Common", 134],
+["hiphopblues", "0wFbtW0tc8ux6Y8Tx23J4z", "What U Need", "The Silhouettes Project, KeepVibesNear, Nix Northwest, Purple Cloud", 217],
+["hiphopblues", "0pknQqT6b6vfh1bRFrL5QQ", "Hi(gh)", "Syrup, Twit One, Turt, C.Tappin, Summers Sons", 156],
+["hiphopblues", "48L3wi1zQVnVtSuRy9rhFl", "I Got The Strap (Freestyle)", "Adin Ross Freestyle", 109],
+["hiphopblues", "1V5FImeKciMqeTzqUwsFfL", "Ivebeentryin'", "FloFilz", 164],
+["hiphopblues", "5nNKzoQ842OmIuyvTgRgX9", "Watching You", "Godfather Don, Parental", 208],
+["hiphopblues", "7kkGJQ9t8E0ga0Ehdf9LkS", "Mr Bus Driver", "Masta Ace, Nikky Bourbon", 275],
+["hiphopblues", "0pqMiOu7FWQsaLeBQPGngM", "Keep It Stepping", "Koralle, Turt", 180],
+["hiphopblues", "71RgnWLv0ktFfH3cvB7XzU", "Mellow My Man", "The Roots", 282],
+["hiphopblues", "6Bx4JNMJaAljZ8pMgpvdc9", "Get Lost", "JuJu Rogers, Bluestaeb, Regis Molina", 298],
+["hiphopblues", "5wFSWUVoztfAzENetY2FNZ", "Make It Happen", "Glad2Mecha, Ill Treats, Grand Puba", 148],
+["hiphopblues", "4RXkQbgsAji4iVvrAqI9j9", "Dreamin' of Days", "Pat D, Lady Paradox, Izzy G, Shaheen", 277],
+["hiphopblues", "41H7ayURsGvzBWj77ZddWt", "It's Nice Outside", "Anti Lilly, Phoniks", 136],
+["hiphopblues", "76hdKwbqDI5tjyyFCwzSZy", "Odyssey", "Coops, Elz", 232],
+["hiphopblues", "6TTP1ZA9yGsPxEh3tssyQ0", "Sittin' Here", "Verb T, BVA", 194],
+["hiphopblues", "1fqFeRxHXPvQr4jadz5LZx", "Every Season", "Anti Lilly, Phoniks", 186],
+["hiphopblues", "7nzOFJyOdkVOKfrpT4Lmb2", "High Road", "Genra, Anti Lilly", 216],
+["hiphopblues", "52n0RgYIXkssJnHbk3HK1w", "What Would You Do", "Anti Lilly, Phoniks", 213],
+["hiphopblues", "3cDWHNrF24AEyeMrNogVzH", "Wait Til I Get Straight", "Anti Lilly, Devante Hunter, Scolla", 223],
+["hiphopblues", "6cxJxiJNRHnjCyfFlcstGd", "On My Block", "Scarface", 215],
+["hiphopblues", "4F3AZKEJubvPsl0hBArVBW", "Se Acabo (feat. Method Man)", "The Beatnuts, Method Man", 212],
+["hiphopblues", "5gTY9le7Gx8rIqRLceHypT", "Ice Tea", "Not the King", 133],
+["hiphopblues", "4vzJrkfHbCGaodPA5RY5BV", "Loading", "Central Cee", 173],
+["hiphopblues", "7m9OqQk4RVRkw9JJdeAw96", "Jocelyn Flores", "XXXTENTACION", 119],
+["hiphopblues", "2kc4Oqu3SGdSPleSGBBQY5", "Big Payback (ft. Awon)", "Anti Lilly & Phoniks, Awon", 256],
+["hiphopblues", "2ISLbJ6b8Xqz59JlaK8wqw", "Long Day", "Krizzyy", 138],
+["hiphopblues", "2iVyijjRFWB3gFdLe7jUmR", "Over Me", "Lou CharLe$, REFINERY", 179],
+["hiphopblues", "5fV762GOYzSjL3AphW4rAf", "Got a Feelin'", "Diego Vega", 153],
+["hiphopblues", "7r5OFD8qmiY47E0uzMfdpQ", "HELLAVU TIME", "EASTSIDE BROTHA, Lloyd OP", 179],
+["hiphopblues", "12qZIwHZwaSL7qE6lYlvuJ", "Bonzai Interlude", "Mr Boss, Jakaboski", 96],
+["hiphopblues", "2uNKRyEbaWCzKAX5c31wwn", "Spliff in the Morning", "Walterwarm, Lord Apex", 102],
+["hiphopblues", "1FIu0CIcyRJsDoltKjQawy", "Give Thanks", "Summers Sons, C.Tappin, Miles Bonny", 193],
+["hiphopblues", "5nHxmnaXoB0gkwT69PW1wu", "Happiness", "Anti Lilly, Phoniks", 181],
+["hiphopblues", "2dbHLLvfhAbNBxzq3kVC0K", "Take It Easy On Yourself - Never Forget Where You Came From - Rework", "High John, Anti Lilly", 163],
+["hiphopblues", "5nSrNZnwiEu0Y9oQEeYPoM", "Ahead of My Time", "Anti Lilly, Phoniks", 148],
+["hiphopblues", "2BidsWEkgkLwVXf4RHicWv", "La La La", "The Doppelgangaz", 228],
+["hiphopblues", "3HZWqLhVeBLScoeaTK8IIS", "Mama Jay", "Frizzy P & Mr Cole", 225],
+["hiphopblues", "3OCGZB9VbfBu1zfnn7JkZJ", "Crème De La Crème", "TIMELESS TRUTH", 240],
+["hiphopblues", "6Dc2JmMqBvSFsPaU6kWrya", "Laid Back", "Koralle, Isatta Sheriff", 200],
+["hiphopblues", "2g3XTbme8nDGsTNEW3Yw6v", "Blue Dream (Phoniks Remix) (ft. Devin Miles)", "Anti Lilly & Phoniks, Devin Miles", 248],
+["hiphopblues", "2khpc6DfRGhkN2mAb6jYZl", "Do Me That Favor", "Ol' Burger Beats, Vuyo", 172],
+["hiphopblues", "7nh7IABbu2JfEL1wMCXsNg", "How u feel? (life)", "kamau, DJ Grumble", 164],
+["hiphopblues", "5RuZ12didwxkHYzYY1JTX1", "Pencil Pushing", "Rebel Kleff, MANIK MC, Natty Wylah", 238],
+["hiphopblues", "4IRzFgmbzJm7jWqMkDoK0U", "Everyman", "Anti Lilly & Phoniks", 201],
+["hiphopblues", "5yc60MQ9h8Gdxa2zAopMbU", "Young G (Phoniks Remix)", "Anti Lilly & Phoniks", 149],
+["hiphopblues", "0bkTdkWwGk3OGFX0afD3Wj", "Mystery Lady", "Masego, Don Toliver", 228],
+];
+var PL_VINHETA_EVERY_SEC = 18 * 60;
+var PL_BARATO_SLOT = {
+  kind: "vinheta", title: "Vinheta — Barato do Dia",
+  variants: [
+    { file: "radio/vinheta-barato-segunda-nome-aprovado.mp3.b64", title: "Barato do Dia — Segunda", durationSec: 10.409, weekday: 1 },
+    { file: "radio/vinheta-barato-terca-nome-aprovado.mp3.b64", title: "Barato do Dia — Terça", durationSec: 10.409, weekday: 2 },
+    { file: "radio/vinheta-barato-quarta-nome-aprovado.mp3.b64", title: "Barato do Dia — Quarta", durationSec: 10.409, weekday: 3 },
+    { file: "radio/vinheta-barato-quinta-animada-direta.mp3.b64", title: "Barato do Dia — Quinta", durationSec: 10.409, weekday: 4 },
+    { file: "radio/vinheta-barato-sexta-animada-direta.mp3.b64", title: "Barato do Dia — Sexta", durationSec: 10.409, weekday: 5 },
+    { file: "radio/vinheta-02-barato-do-dia-nome-aprovado.mp3.b64", title: "Barato do Dia", durationSec: 10.409 }
+  ]
+};
+var PL_VINHETAS = [
+  { file: "radio/vinheta-01-assinatura-animada-direta.mp3.b64", title: "Assinatura Sir Mustache", durationSec: 16.591 },
+  { barato: true },
+  { file: "radio/vinheta-07-instagram-nome-aprovado.mp3.b64", title: "Instagram @barbersirmustache", durationSec: 11.5 },
+  { file: "radio/vinheta-01-assinatura-animada-direta.mp3.b64", title: "Assinatura Sir Mustache", durationSec: 16.591 },
+  { barato: true },
+  { file: "radio/vinheta-03-agendamento-nome-aprovado.mp3.b64", title: "Agendamento", durationSec: 11.5 },
+  { file: "radio/vinheta-04-produtos-animada-direta.mp3.b64", title: "Produtos e adicionais", durationSec: 11.5 },
+  { file: "radio/vinheta-05-boas-vindas-animada-direta.mp3.b64", title: "Boas-vindas / marca", durationSec: 11.5 },
+  { file: "radio/vinheta-06-identificacao-nome-aprovado.mp3.b64", title: "Identificação Rádio Sir Mustache", durationSec: 11.5 }
+];
+var PL_ANCHOR_MS = Date.parse("2026-12-19T03:00:00Z");
+var PL_SEED = 20261219;
+var plQueue = [], plTimeline = [], plLoopSec = 0, plCurrent = null, plIndex = 0;
+var plSyncWanted = false, plSpotifyPlaying = false, plVinhetaPlaying = false;
+var plVinhetaAudio = null, plVinhetaItemKey = null, plSkippedVinhetaKey = null;
+var plEarlyTrackKey = null, plEarlyEndedKey = null;
+var plLoadedTrackId = null, plLoadedItemKey = null, plTransition = false, plExpectingPlayUntil = 0;
+var plPreview = false, plPreviewWarned = false, plFullTrackOk = false;
+var plPreviewTimer = null, plPreviewMaxPosMs = 0, plMusicSecSinceVinheta = 0, plVinhetaIndex = 0;
+var plLastPositionMs = 0, plLastDurationMs = 0, plLastPlaybackUpdateAtMs = 0;
+var plLastPosChangeAtMs = 0, plLastPosValueMs = -1, plLastSeekAt = 0;
+var plPausedSinceMs = 0, plResumeAttempt = 0, plNextResumeAtMs = 0;
+var plSilenceSinceMs = 0, plFallbackGradeActive = false, plFallbackLastTryAt = 0;
+var plPreloadedVinhetaFile = null, plStatusMsg = "";
+var plEmbedIframe = null, plEmbedReady = false, plEmbedUri = null, plEmbedOffsetSec = 0;
+var plEmbedQueue = [], plEmbedAttempt = 0, plEmbedReloadCount = 0;
+var plEmbedWatchdog = null, plLastEmbedReloadAt = 0, plApiFailed = false;
+
+function plRng(seed) {
+  var a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    var t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function plShuffle(list, rng) {
+  /* Aleatório misturado entre as playlists, semente fixa: mesma ordem
+     nas 3 unidades, nunca duas seguidas da mesma playlist. */
+  var groups = {}, order = [];
+  list.forEach(function (t) {
+    if (!groups[t.source]) { groups[t.source] = []; order.push(t.source); }
+    groups[t.source].push(t);
+  });
+  order.forEach(function (src) {
+    var a = groups[src];
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1)), tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+  });
+  var result = [], lastSource = null, lastArtist = null, remaining = list.length;
+  while (remaining > 0) {
+    var candidates = order.filter(function (src) { return groups[src].length > 0 && src !== lastSource; });
+    if (!candidates.length) candidates = order.filter(function (src) { return groups[src].length > 0; });
+    var feasible = candidates.filter(function (src) {
+      var after = remaining - 1;
+      return order.every(function (other) {
+        var left = groups[other].length - (other === src ? 1 : 0);
+        var cap = other === src ? Math.floor(after / 2) : Math.ceil(after / 2);
+        return left <= cap;
+      });
+    });
+    if (feasible.length) candidates = feasible;
+    var total = 0;
+    candidates.forEach(function (src) { total += groups[src].length; });
+    var pick = rng() * total, chosen = candidates[candidates.length - 1];
+    for (var c = 0; c < candidates.length; c++) {
+      pick -= groups[candidates[c]].length;
+      if (pick < 0) { chosen = candidates[c]; break; }
+    }
+    var group = groups[chosen];
+    if (lastArtist && group[0].artist === lastArtist) {
+      for (var m = 1; m < group.length; m++) {
+        if (group[m].artist !== lastArtist) { var t2 = group[0]; group[0] = group[m]; group[m] = t2; break; }
+      }
+    }
+    var track = group.shift();
+    result.push(track); lastSource = track.source; lastArtist = track.artist; remaining -= 1;
+  }
+  return result;
+}
+function plPool() {
+  var seen = {};
+  return PL_TRACKS.filter(function (t) {
+    if (seen[t[1]]) return false;
+    seen[t[1]] = true; return true;
+  }).map(function (t) { return { source: t[0], id: t[1], title: t[2], artist: t[3], durSec: t[4] }; });
+}
+function plVinhetaDurSec(index) {
+  var v = PL_VINHETAS[index % PL_VINHETAS.length];
+  return v.barato ? 10.409 : v.durationSec;
+}
+function plVinhetaFor(index, slotStartMs) {
+  var v = PL_VINHETAS[index % PL_VINHETAS.length];
+  if (v.barato) return pickVariant(PL_BARATO_SLOT, slotStartMs, 0, index);
+  return v;
+}
+function plBuildTimeline() {
+  if (plTimeline.length) return;
+  plQueue = plShuffle(plPool(), plRng(PL_SEED));
+  plQueue.forEach(function (track, i) { track.queueIndex = i; });
+  var initialMusicSec = 0, startSec = 0;
+  for (var attempt = 0; attempt < 4; attempt++) {
+    plTimeline = []; startSec = 0;
+    var musicSinceVinheta = initialMusicSec, vinhetaIndex = 0;
+    plQueue.forEach(function (track, i) {
+      if (i > 0 && (musicSinceVinheta >= PL_VINHETA_EVERY_SEC ||
+          (musicSinceVinheta >= 720 && musicSinceVinheta + track.durSec > PL_VINHETA_EVERY_SEC + 180))) {
+        var dur = plVinhetaDurSec(vinhetaIndex);
+        plTimeline.push({ kind: "vinheta", vinhetaIndex: vinhetaIndex, nextTrackIndex: i, startSec: startSec, durSec: dur });
+        startSec += dur; musicSinceVinheta = 0; vinhetaIndex += 1;
+      }
+      plTimeline.push({ kind: "track", track: track, trackIndex: i, startSec: startSec, durSec: track.durSec });
+      startSec += track.durSec; musicSinceVinheta += track.durSec;
+    });
+    if (musicSinceVinheta === initialMusicSec) break;
+    initialMusicSec = musicSinceVinheta;
+  }
+  plLoopSec = startSec;
+}
+function plResolveAt(nowMs) {
+  plBuildTimeline();
+  var elapsedSec = (nowMs - PL_ANCHOR_MS) / 1000;
+  var loopIndex = Math.floor(elapsedSec / plLoopSec);
+  var posSec = elapsedSec - loopIndex * plLoopSec, lo = 0, hi = plTimeline.length - 1;
+  while (lo < hi) {
+    var mid = Math.floor((lo + hi + 1) / 2);
+    if (plTimeline[mid].startSec <= posSec) lo = mid; else hi = mid - 1;
+  }
+  var item = plTimeline[lo];
+  var slotStartMs = PL_ANCHOR_MS + (loopIndex * plLoopSec + item.startSec) * 1000;
+  return {
+    item: item, itemIndex: lo, loopIndex: loopIndex,
+    offsetSec: posSec - item.startSec, slotStartMs: slotStartMs,
+    slotEndMs: slotStartMs + item.durSec * 1000,
+    key: slotStartMs + ":" + item.kind,
+    track: item.kind === "track" ? item.track : plQueue[item.nextTrackIndex],
+    vinheta: item.kind === "vinheta" ? plVinhetaFor(item.vinhetaIndex, slotStartMs) : null
+  };
+}
+function plNextVinhetaInfo(nowMs) {
+  var now = plResolveAt(nowMs);
+  for (var step = 1; step <= plTimeline.length; step++) {
+    var idx = (now.itemIndex + step) % plTimeline.length, item = plTimeline[idx];
+    if (item.kind !== "vinheta") continue;
+    var loopsAhead = now.itemIndex + step >= plTimeline.length ? 1 : 0;
+    var startMs = PL_ANCHOR_MS + ((now.loopIndex + loopsAhead) * plLoopSec + item.startSec) * 1000;
+    return { vinheta: plVinhetaFor(item.vinhetaIndex, startMs), startMs: startMs, inSec: (startMs - nowMs) / 1000 };
+  }
+  return null;
+}
+function plUpcomingTracks(nowMs, count) {
+  var now = plResolveAt(nowMs), out = [];
+  for (var step = 1; step <= plTimeline.length && out.length < count; step++) {
+    var item = plTimeline[(now.itemIndex + step) % plTimeline.length];
+    if (item.kind === "track") out.push(item.track);
+  }
+  return out;
+}
+function plFmtClock(sec) {
+  sec = Math.max(0, Math.round(sec || 0));
+  return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2);
+}
+function plFmtTimeSP(ms) {
+  return new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" }).format(new Date(ms));
+}
+function plStatus(msg) {
+  plStatusMsg = msg || "";
+  var el = $("plStatus"); if (el) el.textContent = plStatusMsg;
+}
+function plRender() {
+  var btn = $("plPlayBtn"); if (!btn) return;
+  var nowMs = Date.now(), r = plResolveAt(nowMs), upcoming = plUpcomingTracks(nowMs, 4);
+  plCurrent = r.track; plIndex = r.track.queueIndex;
+  var labelEl = $("plNowLabel"), titleEl = $("plNowTitle"), metaEl = $("plNowMeta");
+  if (r.item.kind === "vinheta") {
+    if (labelEl) labelEl.textContent = plSyncWanted ? "Vinheta no ar • sincronizada nas 3 unidades" : "No ar agora • vinheta";
+    if (titleEl) titleEl.textContent = r.vinheta.title;
+    if (metaEl) metaEl.textContent = "Depois entra: " + r.track.title + " — " + r.track.artist +
+      " • " + PL_SOURCES[r.track.source].name + " • às " + plFmtTimeSP(r.slotEndMs);
+  } else {
+    if (labelEl) labelEl.textContent = plFallbackGradeActive
+      ? "Playlist sincronizada tocando • Spotify reconectando sozinho"
+      : plSpotifyPlaying ? "Tocando agora • sincronizada nas 3 unidades"
+      : plSyncWanted ? "Entrando sincronizado…"
+      : "No ar agora • só dar play pra entrar junto";
+    if (titleEl) titleEl.textContent = r.track.title;
+    if (metaEl) metaEl.textContent = r.track.artist + " • " + PL_SOURCES[r.track.source].name +
+      " • " + plFmtClock(r.offsetSec) + " de " + plFmtClock(r.track.durSec) +
+      " • entrou às " + plFmtTimeSP(r.slotStartMs) +
+      " • faltam " + (plQueue.length - r.track.queueIndex - 1) + " músicas sem repetir";
+  }
+  var queueEl = $("plQueueList"), nextEl = $("plNextLine");
+  if (nextEl) nextEl.textContent = "A seguir, alternando os estilos:";
+  if (queueEl) queueEl.innerHTML = upcoming.map(function (track) {
+    return "<li>" + esc(track.title) + " — " + esc(track.artist) +
+      ' <span class="dim">· ' + esc(PL_SOURCES[track.source].name) + "</span></li>";
+  }).join("");
+  var vinhetaEl = $("plVinhetaNext"), nextV = plNextVinhetaInfo(nowMs);
+  if (vinhetaEl) vinhetaEl.textContent = r.item.kind === "vinheta"
+    ? "Vinheta no ar agora, junta nas 3 unidades."
+    : nextV ? "Próxima vinheta: " + nextV.vinheta.title + ", às " + plFmtTimeSP(nextV.startMs) +
+        " (em ~" + Math.max(1, Math.ceil(nextV.inSec / 60)) + " min), junta nas 3 unidades." : "";
+  var loginEl = $("plLoginState");
+  if (loginEl) {
+    var loginText, loginClass = "pl-login-state";
+    if (plFallbackGradeActive) {
+      loginText = "Spotify não respondeu aqui — a playlist sincronizada (sem login) tá tocando no lugar. Nada pra fazer: volta sozinho quando ele responder.";
+      loginClass += " warn";
+    } else if (plPreview) {
+      loginText = "⚠ Só prévia de 30 segundos neste navegador: sem Premium logado aqui a sincronia não se mantém. Entra no Premium pelo botão acima e aperta “Ressincronizar agora” — ou volta pra “Playlist sincronizada”, que não pede login nenhum.";
+      loginClass += " warn";
+    } else if (plFullTrackOk) {
+      loginText = "✓ Música inteira neste navegador (Premium ok): sincronizado pelo relógio com as outras unidades.";
+      loginClass += " ok";
+    } else if (plSyncWanted || plSpotifyPlaying) {
+      loginText = "Verificando o Spotify neste navegador… se tocar só 30 segundos, é falta de Premium logado aqui.";
+    } else {
+      loginText = "Spotify neste navegador: ainda não verificado. Dá play aqui em cima que a página mostra se tá tocando a música inteira ou só prévia de 30 segundos.";
+    }
+    loginEl.textContent = loginText; loginEl.className = loginClass;
+  }
+  var statusEl = $("plStatus"); if (statusEl) statusEl.textContent = plStatusMsg;
+  btn.textContent = (plSyncWanted || plSpotifyPlaying || plVinhetaPlaying)
+    ? "⏸ Pausar" : "▶ Dar play — entrar sincronizado";
+}
+/* --- Player oficial do Spotify (embed direto, postMessage) --- */
+function plEmbedUrl(uri, offsetSec) {
+  var m = /^spotify:(track|playlist|album|artist|episode|show):([A-Za-z0-9]+)$/.exec(uri || "");
+  var type = m ? m[1] : "playlist", id = m ? m[2] : PL_SOURCES.bluzz.playlistId;
+  return "https://open.spotify.com/embed/" + type + "/" + id +
+    "?utm_source=" + (plEmbedReloadCount % 2 ? "iframe-api" : "generator") +
+    "&t=" + Math.max(0, Math.floor(offsetSec || 0));
+}
+function plEmbedSend(msg) {
+  if (plEmbedReady && plEmbedIframe && plEmbedIframe.contentWindow) {
+    plEmbedIframe.contentWindow.postMessage(msg, "https://open.spotify.com"); return;
+  }
+  plEmbedQueue = plEmbedQueue.filter(function (q) { return q.command !== msg.command; });
+  plEmbedQueue.push(msg);
+}
+function plScheduleEmbedWatchdog() {
+  if (plEmbedWatchdog !== null) clearTimeout(plEmbedWatchdog);
+  var delays = [20000, 20000, 30000];
+  var delay = delays[Math.min(plEmbedAttempt, delays.length - 1)];
+  plEmbedWatchdog = setTimeout(function () {
+    plEmbedWatchdog = null;
+    if (plEmbedReady || !plEmbedIframe) return;
+    plApiFailed = true; plEmbedAttempt += 1;
+    if (!plVinhetaPlaying && !plFallbackGradeActive)
+      plStatus("O player do Spotify demorou pra responder aqui — tentando de novo sozinho, sem parar a rádio…");
+    plReloadEmbed();
+  }, delay);
+}
+function plEmbedLoadUri(uri, offsetSec) {
+  var offset = plPreview ? 0 : Math.max(0, Math.floor(offsetSec || 0));
+  if (uri === plEmbedUri && plEmbedIframe) {
+    plEmbedOffsetSec = offset;
+    if (offset > 0) plEmbedSend({ command: "seek", timestamp: offset });
+    return;
+  }
+  plEmbedUri = uri; plEmbedOffsetSec = offset;
+  plEmbedReady = false; plEmbedQueue = []; plEmbedAttempt = 0; plApiFailed = false;
+  if (plEmbedIframe) {
+    plEmbedIframe.src = plEmbedUrl(uri, offset);
+    plLastEmbedReloadAt = Date.now(); plScheduleEmbedWatchdog();
+  }
+}
+function plReloadEmbed() {
+  if (!plEmbedIframe || !plEmbedUri) return;
+  var offset = plPreview ? 0 : plEmbedOffsetSec;
+  if (!plPreview) {
+    var r = plResolveAt(Date.now());
+    if (r.item.kind === "track" && plEmbedUri === "spotify:track:" + r.track.id) offset = r.offsetSec;
+    else if (r.item.kind === "vinheta") offset = 0;
+  }
+  plEmbedReady = false; plEmbedQueue = []; plEmbedReloadCount += 1;
+  plEmbedIframe.src = plEmbedUrl(plEmbedUri, offset);
+  plLastEmbedReloadAt = Date.now(); plScheduleEmbedWatchdog();
+}
+function plEnsureEmbed() {
+  var container = $("plEmbed"); if (!container) return;
+  var r = plResolveAt(Date.now());
+  if (!plEmbedIframe) {
+    plLoadedTrackId = r.track.id;
+    plLoadedItemKey = r.item.kind === "track" ? r.key : r.slotEndMs + ":track";
+    plEmbedUri = "spotify:track:" + r.track.id;
+    plEmbedOffsetSec = r.item.kind === "track" ? r.offsetSec : 0;
+    var iframe = document.createElement("iframe");
+    iframe.src = plEmbedUrl(plEmbedUri, plEmbedOffsetSec);
+    iframe.width = "100%"; iframe.height = "152";
+    iframe.setAttribute("frameborder", "0"); iframe.setAttribute("allowfullscreen", "");
+    iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+    iframe.loading = "eager"; iframe.title = "Player oficial do Spotify — música no ar";
+    plEmbedIframe = iframe;
+    container.innerHTML = ""; container.appendChild(iframe);
+    plLastEmbedReloadAt = Date.now(); plScheduleEmbedWatchdog();
+  } else if (plEmbedIframe.parentNode !== container) {
+    /* Voltou pra aba Rádio: recoloca o player já na música/ponto ao vivo. */
+    plEmbedReady = false; plEmbedQueue = [];
+    plLoadedTrackId = r.track.id;
+    plLoadedItemKey = r.item.kind === "track" ? r.key : r.slotEndMs + ":track";
+    plEmbedUri = "spotify:track:" + r.track.id;
+    plEmbedOffsetSec = r.item.kind === "track" && !plPreview ? r.offsetSec : 0;
+    plEmbedIframe.src = plEmbedUrl(plEmbedUri, plEmbedOffsetSec);
+    container.innerHTML = ""; container.appendChild(plEmbedIframe);
+    plLastEmbedReloadAt = Date.now(); plScheduleEmbedWatchdog();
+  }
+}
+function plOnEmbedReady() {
+  plEmbedReady = true; plApiFailed = false; plEmbedAttempt = 0;
+  if (plEmbedWatchdog !== null) { clearTimeout(plEmbedWatchdog); plEmbedWatchdog = null; }
+  if (plEmbedIframe && plEmbedIframe.contentWindow)
+    plEmbedIframe.contentWindow.postMessage({ command: "load_complete_ack" }, "https://open.spotify.com");
+  var queued = plEmbedQueue; plEmbedQueue = [];
+  queued.forEach(plEmbedSend);
+  if (plSyncWanted && !plSpotifyPlaying && !plVinhetaPlaying && !plPreview) {
+    plExitGradeFallback(); plStartSync();
+  } else plRender();
+}
+function plSeek(offsetSec) {
+  if (plPreview && offsetSec > 25) return;
+  plEmbedSend({ command: "seek", timestamp: Math.max(0, Math.floor(offsetSec)) });
+  plLastSeekAt = Date.now();
+}
+function plClearPreviewTimer() {
+  if (plPreviewTimer !== null) { clearTimeout(plPreviewTimer); plPreviewTimer = null; }
+}
+function plSchedulePreviewAdvance(delayMs) {
+  plClearPreviewTimer();
+  var key = plLoadedItemKey;
+  plPreviewTimer = setTimeout(function () {
+    plPreviewTimer = null;
+    if (!plPreview || !plSyncWanted || plVinhetaPlaying || plFallbackGradeActive || plLoadedItemKey !== key) return;
+    if (plMusicSecSinceVinheta >= PL_VINHETA_EVERY_SEC) plPlayPreviewVinheta();
+    else plAdvancePreview();
+  }, Math.max(1000, delayMs || 31000));
+}
+function plLoadTrackAt(track, offsetSec, autoplay, itemKey) {
+  if (plPreview) offsetSec = 0;
+  plCurrent = track; plIndex = track.queueIndex;
+  plLoadedTrackId = track.id; plLoadedItemKey = itemKey;
+  plLastPositionMs = offsetSec * 1000; plLastDurationMs = track.durSec * 1000;
+  plLastPlaybackUpdateAtMs = 0; plLastPosValueMs = -1; plLastPosChangeAtMs = Date.now();
+  plPreviewMaxPosMs = 0;
+  if (plPreview && autoplay) plSchedulePreviewAdvance(31000);
+  plEnsureEmbed();
+  plTransition = true;
+  plExpectingPlayUntil = autoplay ? Date.now() + 7000 : 0;
+  plEmbedLoadUri("spotify:track:" + track.id, offsetSec);
+  var key = itemKey;
+  if (autoplay) {
+    plEmbedSend({ command: "play" });
+    setTimeout(function () {
+      if (plLoadedItemKey === key && plSyncWanted && !plVinhetaPlaying && !plFallbackGradeActive) {
+        var r = plResolveAt(Date.now());
+        if (r.item.kind === "track" && r.key === key && !plPreview) plSeek(r.offsetSec);
+        plEmbedSend({ command: "play" });
+      }
+    }, 600);
+    setTimeout(function () {
+      if (plLoadedItemKey === key && plSyncWanted && !plSpotifyPlaying && !plVinhetaPlaying && !plFallbackGradeActive) {
+        var r = plResolveAt(Date.now());
+        if (r.item.kind === "track" && r.key === key && !plPreview) plSeek(r.offsetSec);
+        plEmbedSend({ command: "play" });
+      }
+      if (plLoadedItemKey === key) plTransition = false;
+    }, 2300);
+  } else {
+    setTimeout(function () { if (plLoadedItemKey === key) plTransition = false; }, 900);
+  }
+  plRender();
+}
+function plEnsureLoadedForClock(r, autoplay) {
+  if (r.item.kind === "track") {
+    if (plLoadedItemKey !== r.key || plLoadedTrackId !== r.track.id)
+      plLoadTrackAt(r.track, r.offsetSec, autoplay, r.key);
+  } else {
+    var nextKey = r.slotEndMs + ":track";
+    if (plLoadedItemKey !== nextKey || plLoadedTrackId !== r.track.id)
+      plLoadTrackAt(r.track, 0, false, nextKey);
+  }
+}
+function plPrimeVinheta() {
+  if (!plVinhetaAudio) plVinhetaAudio = new Audio();
+  var nextV = plNextVinhetaInfo(Date.now());
+  if (nextV && nextV.vinheta.file) fetchB64Blob(nextV.vinheta.file).catch(function () {});
+}
+function plStopVinhetaAudio() {
+  if (plVinhetaAudio) { plVinhetaAudio.onended = null; plVinhetaAudio.onerror = null; plVinhetaAudio.pause(); }
+  plVinhetaPlaying = false; plVinhetaItemKey = null;
+}
+function plSkipVinheta(r) {
+  plSkippedVinhetaKey = r.key; plVinhetaPlaying = false; plVinhetaItemKey = null;
+  var nextKey = r.slotEndMs + ":track"; plEarlyTrackKey = nextKey;
+  plStatus("Vinheta não tocou aqui — seguindo com a música, sincronizado com as outras unidades.");
+  if (plSyncWanted && !plFallbackGradeActive) plLoadTrackAt(r.track, 0, true, nextKey);
+  plRender();
+}
+function plPlayVinhetaAt(r) {
+  if (plVinhetaPlaying && plVinhetaItemKey === r.key) return;
+  if (plFallbackGradeActive || r.key === plSkippedVinhetaKey) return;
+  var vinheta = r.vinheta, key = r.key, offsetSec = r.offsetSec;
+  plVinhetaItemKey = key; plVinhetaPlaying = true; plSpotifyPlaying = false;
+  plEmbedSend({ command: "pause" });
+  plStatus("Vinheta: " + vinheta.title + " — junta nas 3 unidades.");
+  plEnsureLoadedForClock(r, false); plRender();
+  var remainingMs = Math.max(0, r.slotEndMs - Date.now()), done = false;
+  var finish = function () {
+    if (done) return; done = true;
+    if (plVinhetaItemKey === key) { plVinhetaPlaying = false; plVinhetaItemKey = null; }
+    if (plSyncWanted) { plStatus(""); plStartSync(); } else plRender();
+  };
+  fetchB64Blob(vinheta.file).then(function (url) {
+    if (!plSyncWanted || plVinhetaItemKey !== key) return;
+    if (!plVinhetaAudio) plVinhetaAudio = new Audio();
+    plVinhetaAudio.volume = radioVolume; plVinhetaAudio.src = url;
+    plVinhetaAudio.onended = finish; plVinhetaAudio.onerror = finish;
+    var seekVinheta = function () { try { plVinhetaAudio.currentTime = offsetSec; } catch (e) {} };
+    plVinhetaAudio.onloadedmetadata = seekVinheta; seekVinheta();
+    var p = plVinhetaAudio.play();
+    if (p && p.catch) p.catch(function () {
+      if (done) return; done = true;
+      if (plVinhetaItemKey === key) plSkipVinheta(r);
+    });
+    setTimeout(finish, remainingMs + 2500);
+  }).catch(function () {
+    if (done) return; done = true;
+    if (plVinhetaItemKey === key) plSkipVinheta(r);
+  });
+}
+function plPlayPreviewVinheta() {
+  if (plVinhetaPlaying) return;
+  var v = PL_VINHETAS[plVinhetaIndex % PL_VINHETAS.length];
+  var vinheta = v.barato ? pickVariant(PL_BARATO_SLOT, Date.now(), plVinhetaIndex, 0) : v;
+  plVinhetaIndex += 1; plMusicSecSinceVinheta = 0;
+  plVinhetaPlaying = true; plSpotifyPlaying = false;
+  plEmbedSend({ command: "pause" }); plStatus("Vinheta: " + vinheta.title); plRender();
+  var done = false;
+  var finish = function () {
+    if (done) return; done = true; plVinhetaPlaying = false; plStatus("");
+    if (plSyncWanted) plAdvancePreview();
+    plRender();
+  };
+  fetchB64Blob(vinheta.file).then(function (url) {
+    if (!plVinhetaAudio) plVinhetaAudio = new Audio();
+    plVinhetaAudio.volume = radioVolume; plVinhetaAudio.src = url;
+    plVinhetaAudio.onended = finish; plVinhetaAudio.onerror = finish;
+    var p = plVinhetaAudio.play();
+    if (p && p.catch) p.catch(finish);
+    setTimeout(finish, (vinheta.durationSec + 6) * 1000);
+  }).catch(finish);
+}
+function plEnterGradeFallback() {
+  if (plFallbackGradeActive) return;
+  plFallbackGradeActive = true; plFallbackLastTryAt = Date.now();
+  plClearPreviewTimer(); plEmbedSend({ command: "pause" });
+  plStatus("O player do Spotify não respondeu aqui — tocando a playlist sincronizada pra não ficar em silêncio. Volta pra Minha playlist sozinha quando ele responder.");
+  if (!radioIntent) playRadio();
+  plRender();
+}
+function plExitGradeFallback() {
+  if (!plFallbackGradeActive) return;
+  plFallbackGradeActive = false; plSilenceSinceMs = Date.now();
+  if (radioIntent) stopRadio();
+}
+function plStartSync(explicit) {
+  plPrimeVinheta();
+  var wasWanted = plSyncWanted;
+  /* Só play/resync explícito retesta o login; retomada interna mantém
+     o estado de prévia (apagar aqui mandava offset do relógio pra um
+     player de prévia, que ignora o ponto e desencontra). */
+  if (explicit) { plPreview = false; plPreviewWarned = false; plFullTrackOk = false; }
+  plClearPreviewTimer(); plMusicSecSinceVinheta = 0;
+  plSyncWanted = true;
+  if (!wasWanted) { plSilenceSinceMs = Date.now(); plPausedSinceMs = 0; plResumeAttempt = 0; plNextResumeAtMs = 0; }
+  if (plApiFailed && plEmbedIframe) { plApiFailed = false; plEmbedAttempt = 0; plReloadEmbed(); }
+  plEnsureEmbed();
+  if (!plEmbedIframe) { plStatus("Carregando o player do Spotify… já entra sincronizado."); plRender(); return; }
+  var r = plResolveAt(Date.now());
+  if (r.item.kind === "vinheta" && r.key !== plSkippedVinhetaKey && !plFallbackGradeActive) {
+    plPlayVinhetaAt(r);
+  } else if (r.item.kind === "vinheta") {
+    plStopVinhetaAudio();
+    plLoadTrackAt(r.track, 0, !plFallbackGradeActive, r.slotEndMs + ":track");
+    if (r.key === plSkippedVinhetaKey) plEarlyTrackKey = r.slotEndMs + ":track";
+  } else {
+    plStopVinhetaAudio();
+    plLoadTrackAt(r.track, r.offsetSec, true, r.key);
+    plStatus(plEmbedReady
+      ? "Sincronizado nas 3 unidades: mesma música, mesmo ponto, vinheta junto. Pode variar poucos segundos no carregamento."
+      : "Carregando o player do Spotify aqui — assim que ele responder, entra sincronizado com as outras unidades.");
+  }
+  setTimeout(function () {
+    if (plSyncWanted && !plSpotifyPlaying && !plVinhetaPlaying && !plPreview && !plFallbackGradeActive)
+      plStatus("Entrando sincronizado… se o player do Spotify demorar, a página segue tentando sozinha e a playlist sincronizada entra pra não ficar em silêncio.");
+  }, 3200);
+  plRender();
+}
+function plResyncNow() {
+  /* Recarrega o player do zero já no ponto do relógio: depois de logar
+     o Premium em outra aba, sem recarregar o embed continua na sessão
+     antiga (prévia) e o resync não mudava nada. */
+  plPrimeVinheta();
+  plPreview = false; plPreviewWarned = false; plFullTrackOk = false;
+  plClearPreviewTimer(); plSyncWanted = true;
+  plSilenceSinceMs = Date.now(); plPausedSinceMs = 0; plResumeAttempt = 0; plNextResumeAtMs = 0;
+  plEnsureEmbed();
+  if (!plEmbedIframe) { plStatus("Carregando o player do Spotify… já entra sincronizado."); plRender(); return; }
+  var r = plResolveAt(Date.now());
+  plLoadedTrackId = r.track.id;
+  plLoadedItemKey = r.item.kind === "track" ? r.key : r.slotEndMs + ":track";
+  plEmbedUri = "spotify:track:" + r.track.id;
+  plEmbedOffsetSec = r.item.kind === "track" ? r.offsetSec : 0;
+  plStatus("Ressincronizando: recarregando o player já no ponto das outras unidades…");
+  plReloadEmbed(); plRender();
+}
+function plPauseSync() {
+  plSyncWanted = false; plSpotifyPlaying = false;
+  plClearPreviewTimer(); plPausedSinceMs = 0; plSilenceSinceMs = 0;
+  plEmbedSend({ command: "pause" }); plStopVinhetaAudio();
+  if (plFallbackGradeActive) plExitGradeFallback();
+  plStatus("Pausado. Dá play de novo pra voltar no ponto ao vivo, junto com as outras unidades.");
+  plRender();
+}
+function plAdvancePreview() {
+  if (plFallbackGradeActive) return;
+  plPausedSinceMs = 0;
+  var track = plQueue[(plIndex + 1) % plQueue.length];
+  plLoadTrackAt(track, 0, true, "preview:" + Date.now() + ":" + track.id);
+}
+function plTogglePlay() {
+  if (plSyncWanted || plSpotifyPlaying || plVinhetaPlaying) plPauseSync();
+  else plStartSync(true);
+}
+function plMaybeResume(r, nowMs) {
+  if (!plSyncWanted || plVinhetaPlaying || plTransition || !plEmbedReady) return;
+  if (!plSpotifyPlaying && !plPausedSinceMs && nowMs > plExpectingPlayUntil)
+    plPausedSinceMs = plExpectingPlayUntil ? Math.max(1, plExpectingPlayUntil - 3000) : nowMs - 4000;
+  var pausedLong = !plSpotifyPlaying && plPausedSinceMs && nowMs - plPausedSinceMs > 4000 && plEarlyEndedKey !== plLoadedItemKey;
+  var stuck = plSpotifyPlaying && !plPreview && plLastPosChangeAtMs && nowMs - plLastPosChangeAtMs > 10000 &&
+    (nowMs - plLastPlaybackUpdateAtMs < 5000 || nowMs - plLastPlaybackUpdateAtMs > 20000);
+  if (!pausedLong && !stuck) return;
+  if (nowMs < plNextResumeAtMs) return;
+  plResumeAttempt += 1;
+  var delays = [4000, 8000, 15000];
+  plNextResumeAtMs = nowMs + delays[Math.min(plResumeAttempt - 1, delays.length - 1)];
+  if (!plPreview && r.item.kind === "track") plSeek(r.offsetSec);
+  plEmbedSend({ command: "play" });
+  if (plResumeAttempt === 1 && !plFallbackGradeActive)
+    plStatus("Conexão oscilou aqui — retomando sozinha no ponto das outras unidades…");
+}
+function plSyncTick() {
+  if (radioMode !== "spotify" && !plSyncWanted) return;
+  var nowMs = Date.now(), r = plResolveAt(nowMs);
+  if (!plSyncWanted) {
+    if (radioMode === "spotify" && $("plEmbed")) { plEnsureEmbed(); plEnsureLoadedForClock(r, false); }
+    plRender(); return;
+  }
+  if (plSpotifyPlaying || plVinhetaPlaying) plSilenceSinceMs = nowMs;
+  else {
+    if (!plSilenceSinceMs) plSilenceSinceMs = nowMs;
+    if (!plFallbackGradeActive && nowMs - plSilenceSinceMs > 60000) plEnterGradeFallback();
+  }
+  if (plFallbackGradeActive && !radioIntent && nowMs - plFallbackLastTryAt > 15000) {
+    plFallbackLastTryAt = nowMs; playRadio();
+  }
+  var nextV = plNextVinhetaInfo(nowMs);
+  if (nextV && nextV.inSec < 300 && nextV.vinheta.file !== plPreloadedVinhetaFile) {
+    plPreloadedVinhetaFile = nextV.vinheta.file;
+    fetchB64Blob(nextV.vinheta.file).catch(function () {});
+  }
+  if (plPreview) {
+    if (plSpotifyPlaying && !plVinhetaPlaying) {
+      plMusicSecSinceVinheta += 1;
+      if (plMusicSecSinceVinheta >= PL_VINHETA_EVERY_SEC && !plVinhetaPlaying) {
+        plClearPreviewTimer(); plPlayPreviewVinheta(); return;
+      }
+    }
+    plMaybeResume(r, nowMs); plRender(); return;
+  }
+  if (r.item.kind === "vinheta") {
+    if (plFallbackGradeActive || r.key === plSkippedVinhetaKey) { plRender(); return; }
+    if (!plVinhetaPlaying || plVinhetaItemKey !== r.key) plPlayVinhetaAt(r);
+    plRender(); return;
+  }
+  if (plVinhetaPlaying) plStopVinhetaAudio();
+  if (plLoadedItemKey !== r.key || plLoadedTrackId !== r.track.id) {
+    plLoadTrackAt(r.track, r.offsetSec, true, r.key); return;
+  }
+  if (plSpotifyPlaying && !plTransition && !plFallbackGradeActive) {
+    var driftSec = plLastPositionMs / 1000 - r.offsetSec;
+    if (Math.abs(driftSec) > 5 && nowMs - plLastPlaybackUpdateAtMs < 3000 &&
+        nowMs - plLastSeekAt > 20000 && plEarlyTrackKey !== r.key) {
+      plSeek(r.offsetSec); plStatus("Ressincronizando com as outras unidades…");
+    }
+  }
+  plMaybeResume(r, nowMs); plRender();
+}
+function plOnPlaybackUpdate(d) {
+  var nowMs = Date.now();
+  plLastPlaybackUpdateAtMs = nowMs;
+  if (typeof d.position === "number") {
+    if (Math.abs(d.position - plLastPosValueMs) > 250) { plLastPosValueMs = d.position; plLastPosChangeAtMs = nowMs; }
+    plLastPositionMs = d.position;
+    if (d.position > plPreviewMaxPosMs) plPreviewMaxPosMs = d.position;
+  }
+  if (typeof d.duration === "number" && d.duration > 0) plLastDurationMs = d.duration;
+  var wasPlaying = plSpotifyPlaying;
+  plSpotifyPlaying = !d.isPaused;
+  if (plSpotifyPlaying) {
+    plPausedSinceMs = 0; plResumeAttempt = 0; plNextResumeAtMs = 0; plSilenceSinceMs = nowMs;
+    if (plFallbackGradeActive) plExitGradeFallback();
+  } else if (plSyncWanted && !plVinhetaPlaying && !plTransition && !plPausedSinceMs) {
+    plPausedSinceMs = nowMs;
+  }
+  if (plCurrent && plLastDurationMs > 0 && plLastDurationMs <= 35000 &&
+      plLastDurationMs < (plCurrent.durSec - 15) * 1000) {
+    var wasPreview = plPreview;
+    plPreview = true; plFullTrackOk = false;
+    if (!wasPreview && plSyncWanted && !plVinhetaPlaying) {
+      var remainingMs = plLastDurationMs - plLastPositionMs;
+      plSchedulePreviewAdvance(remainingMs > 2000 ? remainingMs + 1000 : 31000);
+    }
+    if (!plPreviewWarned && plSyncWanted) {
+      plPreviewWarned = true;
+      plStatus("Aqui o Spotify tá tocando só prévia de 30 segundos (sem Premium logado neste navegador), então a sincronia não se mantém. Aperta “Entrar no Spotify Premium neste navegador”, entra sem dar play lá, volta e aperta “Ressincronizar agora”.");
+    }
+  } else if (plCurrent && plLastDurationMs > 35000 &&
+      plLastDurationMs >= (plCurrent.durSec - 15) * 1000) {
+    /* Música inteira confirmada: Premium ok neste navegador. */
+    plPreview = false; plFullTrackOk = true;
+  }
+  var ended = plLastDurationMs > 0 && plLastPositionMs >= plLastDurationMs - 1200 && plLastPositionMs > 5000;
+  var previewEnded = plPreview && plSyncWanted && !plVinhetaPlaying && !plTransition &&
+    wasPlaying && !plSpotifyPlaying &&
+    ((plLastPositionMs < 2000 && plPreviewMaxPosMs > 20000) ||
+     (plLastDurationMs > 0 && plLastPositionMs >= plLastDurationMs - 2500 && plLastPositionMs > 5000));
+  if (previewEnded) {
+    plClearPreviewTimer(); plPausedSinceMs = 0;
+    if (plMusicSecSinceVinheta >= PL_VINHETA_EVERY_SEC) plPlayPreviewVinheta();
+    else plAdvancePreview();
+    return;
+  }
+  if (ended && plSyncWanted && !plVinhetaPlaying && !plTransition) {
+    if (plPreview) {
+      plClearPreviewTimer();
+      if (plMusicSecSinceVinheta >= PL_VINHETA_EVERY_SEC) plPlayPreviewVinheta();
+      else plAdvancePreview();
+      return;
+    }
+    if (plEarlyTrackKey && plEarlyTrackKey === plLoadedItemKey) {
+      var clock = plResolveAt(nowMs);
+      if (clock.item.kind === "track" && clock.key === plLoadedItemKey) {
+        plEarlyEndedKey = plLoadedItemKey; plPausedSinceMs = 0; plRender(); return;
+      }
+    }
+    plSyncTick(); return;
+  }
+  if (wasPlaying !== plSpotifyPlaying) plRender();
+}
+window.addEventListener("message", function (e) {
+  if (!plEmbedIframe || e.source !== plEmbedIframe.contentWindow) return;
+  if (e.origin !== "https://open.spotify.com") return;
+  var data = e.data;
+  if (!data || typeof data !== "object") return;
+  if (data.type === "ready") plOnEmbedReady();
+  else if (data.type === "playback_update" || data.type === "playback_started") {
+    if (!plEmbedReady) plOnEmbedReady();
+    plOnPlaybackUpdate(data.payload || {});
+  } else if (data.type === "error" && !plEmbedReady) {
+    if (Date.now() - plLastEmbedReloadAt > 5000) { plEmbedAttempt += 1; plReloadEmbed(); }
+  }
+});
+setInterval(plSyncTick, 1000);
+function setRadioMode(mode) {
+  if (mode === radioMode) return;
+  radioMode = mode;
+  var tabGrade = $("tabGrade"), tabSpotify = $("tabSpotify");
+  var gradePanel = $("gradePanel"), spotifyPanel = $("spotifyPanel"), gradeEditor = $("gradeEditor");
+  if (tabGrade) { tabGrade.classList.toggle("on", mode === "grade"); tabGrade.setAttribute("aria-selected", mode === "grade" ? "true" : "false"); }
+  if (tabSpotify) { tabSpotify.classList.toggle("on", mode === "spotify"); tabSpotify.setAttribute("aria-selected", mode === "spotify" ? "true" : "false"); }
+  if (gradePanel) gradePanel.classList.toggle("hidden", mode !== "grade");
+  if (spotifyPanel) spotifyPanel.classList.toggle("hidden", mode !== "spotify");
+  if (gradeEditor) gradeEditor.classList.toggle("hidden", mode !== "grade");
+  if (mode === "spotify") {
+    if (radioIntent && !plFallbackGradeActive) stopRadio();
+    plEnsureEmbed(); plSyncTick(); plRender();
+  } else {
+    if (plFallbackGradeActive) {
+      /* A playlist sincronizada de reserva continua como padrão, sem cortar. */
+      plSyncWanted = false; plFallbackGradeActive = false;
+      plEmbedSend({ command: "pause" }); plStopVinhetaAudio();
+    } else if (plSyncWanted || plSpotifyPlaying || plVinhetaPlaying) plPauseSync();
+    updateRadioNow();
+  }
+}
+function spotifyPanelHtml() {
+  return '<section class="card' + (radioMode !== "spotify" ? " hidden" : "") + '" id="spotifyPanel">' +
+    '<p class="dim"><b style="color:var(--red)">●</b> MINHA PLAYLIST · SPOTIFY (OPÇÃO)</p>' +
+    '<p class="dim" id="plNowLabel">No ar agora • só dar play pra entrar junto</p>' +
+    '<div style="font-size:26px;font-weight:900" id="plNowTitle">Mistura aleatória das 4 playlists</div>' +
+    '<p class="dim" id="plNowMeta">Aperta o play: entra na música e no ponto que já tão tocando nas outras unidades.</p>' +
+    '<div class="pl-actions">' +
+      '<button type="button" class="btn" id="plPlayBtn" onclick="plTogglePlay()">▶ Dar play — entrar sincronizado</button>' +
+      '<button type="button" class="btn sec" id="plSyncBtn" onclick="plResyncNow()">Ressincronizar agora</button>' +
+      '<a class="btn sec" href="https://open.spotify.com/" target="_blank" rel="noreferrer">Entrar no Spotify Premium neste navegador</a>' +
+    '</div>' +
+    '<p class="dim" id="plStatus" role="status"></p>' +
+    '<p class="pl-login-state" id="plLoginState" role="status">Spotify neste navegador: ainda não verificado. Dá play aqui em cima que a página mostra se tá tocando a música inteira ou só prévia de 30 segundos.</p>' +
+    '<div class="pl-embed" id="plEmbed" aria-label="Player oficial do Spotify"></div>' +
+    '<p class="dim" id="plNextLine"></p><ol class="pl-queue" id="plQueueList" aria-label="Próximas músicas no aleatório"></ol>' +
+    '<p class="dim" id="plVinhetaNext"></p>' +
+    '<p class="dim"><b>O padrão da rádio é a “Playlist sincronizada”</b> — sem login em nenhum notebook. Esta aba do Spotify é só uma opção: pra música tocar inteira e sincronizada, o Premium precisa estar logado <b>neste navegador, em cada unidade</b>; sem isso o player oficial toca só prévia de 30 segundos, ignora o ponto do relógio e as unidades desencontram. Se o aviso acima mostrar prévia, o passo é um só: aperta <b>“Entrar no Spotify Premium neste navegador”</b>, entra (sem dar play lá), volta pra cá e aperta <b>“Ressincronizar agora”</b> — ele recarrega o player já no ponto das outras unidades. Vinheta a cada ~18 min entra junta, sem cortar a música. Deixa esta aba aberta nesta tela enquanto o Spotify toca; se ele não responder, a playlist sincronizada entra tocando pra nunca ficar em silêncio.</p>' +
+    '<p class="dim">As 4 playlists misturadas e sincronizadas — 291 músicas, alternando os estilos, sem repetir até acabar a lista:<br>' +
+    '<a href="https://open.spotify.com/playlist/3RcIMCsZ2Hjm7g8yf9Rxbq?si=-_ARYHruQsOisslpKjO79A&amp;utm_source=copy-link&amp;pi=Vdo0GbZDRx2Qm" target="_blank" rel="noreferrer">BLUZZ &amp; JAZZ</a> (46) • ' +
+    '<a href="https://open.spotify.com/playlist/5gsry1AwE14K6OfB7TgIOc?si=prgRs3OPT0-rJLrAzI5j6A&amp;utm_source=copy-link&amp;pi=rru9gZIVT7ijs" target="_blank" rel="noreferrer">Michael Jackson — Só as Melhores</a> (71) • ' +
+    '<a href="https://open.spotify.com/playlist/6sQa5sENCgn1tV3xdh9Cpb" target="_blank" rel="noreferrer">Rock Internacional 80-90-00</a> (100) • ' +
+    '<a href="https://open.spotify.com/playlist/74OzOPsHfUH56nfzjwu5hJ" target="_blank" rel="noreferrer">HipHop Blues</a> (74 na mistura)</p></section>';
+}
+
 function renderRadio() {
   loadRadio();
   var g = RADIO_GRADE, r = resolveRadio(g, Date.now()), next = nextInfo(g, r);
   nowInfo = r;
   var musicas = g.slots.filter(function (s) { return s.kind === "musica"; }).length;
-  var html = header() + "<h1>Rádio Sir Mustache</h1>";
-  html += '<section class="card" style="text-align:center"><p class="dim"><b style="color:var(--red)">●</b> AO VIVO · MESMA MÚSICA NAS 3 UNIDADES</p>' +
+  var html = header() + "<h1>Rádio Sir Mustache</h1>" +
+    '<div class="mode-tabs" role="tablist" aria-label="Modo da rádio">' +
+    '<button type="button" class="mode-tab' + (radioMode === "grade" ? " on" : "") + '" id="tabGrade" role="tab" aria-selected="' + (radioMode === "grade") + '" onclick="setRadioMode(\'grade\')">Playlist sincronizada • só dar play</button>' +
+    '<button type="button" class="mode-tab' + (radioMode === "spotify" ? " on" : "") + '" id="tabSpotify" role="tab" aria-selected="' + (radioMode === "spotify") + '" onclick="setRadioMode(\'spotify\')">Minha playlist • Spotify (opção)</button></div>';
+  html += '<section class="card' + (radioMode !== "grade" ? " hidden" : "") + '" id="gradePanel" style="text-align:center"><p class="dim"><b style="color:var(--red)">●</b> AO VIVO · PLAYLIST SINCRONIZADA · MESMA MÚSICA NAS 3 UNIDADES</p>' +
     '<p class="dim" id="radionowkind">' + (r.slot.kind === "vinheta" ? "Vinheta no ar" : "Tocando agora") + "</p>" +
     '<div style="font-size:26px;font-weight:900" id="radionowtitle">' + esc(r.title) + "</div>" +
     '<p class="dim" id="radionowartist">' + esc(r.artist || "") + "</p>" +
     '<div class="bar"><i id="radiobar" style="width:' + Math.min(100, r.offset / r.slot.slotSec * 100) + '%"></i></div>' +
     '<p class="dim" id="radionext">A seguir: ' + esc(next.title) + "</p>" +
-    '<button class="play" id="radioplaybtn" aria-label="' + (radioIntent ? "Pausar a rádio" : "Tocar a rádio ao vivo") + '" onclick="toggleRadio()">' + (radioIntent ? "❚❚" : "▶") + "</button>" +
-    '<p><b id="radiostatus">' + (radioIntent ? "Tocando no ponto ao vivo" : "Toca pra entrar no ponto ao vivo") + "</b></p>" +
+    '<button class="play" id="radioplaybtn" aria-label="' + (radioIntent ? "Pausar a playlist" : "Tocar a playlist ao vivo") + '" onclick="toggleRadio()">' + (radioIntent ? "❚❚" : "▶") + "</button>" +
+    '<p><b id="radiostatus">' + (radioIntent ? "Tocando a playlist no ponto ao vivo" : "Toca pra entrar na playlist ao vivo — sem login") + "</b></p>" +
     '<p class="dim" id="radiomsg">' + esc(radioMsg) + "</p>" +
     '<label>Volume <input type="range" min="0" max="1" step="0.05" value="' + radioVolume + '" style="width:180px;vertical-align:middle" oninput="radioVolume=Number(this.value);radioApplyVolume()"></label>' +
-    '<p class="dim">Grade da equipe · ' + musicas + " músicas + vinhetas a cada ~18 min · loop de " + Math.round(g.loopSec / 360) / 10 + "h sincronizado pelo relógio, igual ao link da equipe. Vinheta do Barato do Dia troca sozinha pelo dia da semana. Se cair, ela volta sozinha no ponto ao vivo.</p></section>";
-  html += '<section class="card"><details><summary style="font-weight:800;cursor:pointer">Grade completa (' + g.slots.length + " itens)</summary>" +
-    (state.radioEdited ? '<div class="notice">✏️ Alterações nesta lista ainda <b>não publicadas</b> — a rádio tocando segue a grade da equipe. Aperta <b>Publicar a grade</b> pra gerar o arquivo pronto.</div>' : "") +
+    '<p class="dim">Playlist sincronizada da equipe · ' + musicas + " músicas + vinhetas a cada ~18 min · loop de " + Math.round(g.loopSec / 360) / 10 + "h sincronizado pelo relógio, igual ao link da equipe. <b>Aperta o play e pronto — sem login nenhum.</b> Vinheta do Barato do Dia troca sozinha pelo dia da semana. Se cair, ela volta sozinha no ponto ao vivo.</p></section>" + spotifyPanelHtml();
+  html += '<section id="gradeEditor" class="card' + (radioMode !== "grade" ? " hidden" : "") + '"><details><summary style="font-weight:800;cursor:pointer">Playlist completa (' + g.slots.length + " itens)</summary>" +
+    (state.radioEdited ? '<div class="notice">✏️ Alterações nesta lista ainda <b>não publicadas</b> — a rádio tocando segue a playlist da equipe. Aperta <b>Publicar a playlist</b> pra gerar o arquivo pronto.</div>' : "") +
     state.radio.slots.map(function (s, i) {
       return '<div class="item"><span class="t"><b>' + esc(s.title) + '</b><span class="dim">' + esc(s.kind) + (s.artist ? " · " + esc(s.artist) : "") + " · " + Math.round(s.slotSec) + "s</span></span>" +
         '<button class="iconbtn" aria-label="Subir" onclick="moveSlot(' + i + ',-1)">↑</button>' +
@@ -1574,9 +2643,11 @@ function renderRadio() {
     '<h3>Adicionar música/vinheta</h3><label for="rfile">Arquivo de áudio do celular</label>' +
     '<input id="rfile" type="file" accept="audio/*" onchange="addSlotFile(this)">' +
     '<p class="dim">Nesta versão de link (teste do dono), o Publicar gera o <b>radio.json</b> pronto pro canal da rádio — o envio direto de dentro do app continua no App Sir Mustache do Muse, que tem servidor. A sincronia (anchor) é preservada.</p>' +
-    '<div class="row"><button class="btn" onclick="publishRadio()">Publicar a grade (baixar radio.json)</button>' +
-    '<button class="btn sec" onclick="copyText(JSON.stringify(state.radio,null,1),this)">Copiar grade</button></div></details></section>';
+    '<div class="row"><button class="btn" onclick="publishRadio()">Publicar a playlist (baixar radio.json)</button>' +
+    '<button class="btn sec" onclick="copyText(JSON.stringify(state.radio,null,1),this)">Copiar playlist</button></div></details></section>';
   $("app").innerHTML = html;
+  if (radioMode === "spotify") plEnsureEmbed();
+  plRender(); updateRadioNow();
 }
 function moveSlot(i, d) { var s = state.radio.slots, j = i + d; if (j < 0 || j >= s.length) return; var t = s[i]; s[i] = s[j]; s[j] = t; state.radioEdited = true; render(); }
 function addSlotFile(input) {

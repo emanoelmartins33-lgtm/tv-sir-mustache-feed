@@ -129,6 +129,28 @@ DATA.SUBTOTAL.fechada = {};
     produtos:sum("produtos"),produtosMeta:sum("produtosMeta"),semClube:sum("semClube"),
     assinaturas:sum("assinaturas"),cadeira:null};
 });
+
+/* Assinaturas vendidas por barbeiro — Cash Barber, Relatórios > Assinaturas >
+   Vendas por origem (Quem vendeu?), coletado no fechamento de 21/12/2026;
+   semana passada 07–12/12 do levantamento de 13/12. Vendas sem barbeiro
+   vendedor (Outros/App/Indicação/Recepção/Site/não identificado) não são
+   atribuídas a ninguém: entram só no total da rede do período. */
+var ASSIN = {
+  ontem:{murilo:0,samuel:0,simas:0,redy:0,gabriel:0,juan:0,alexandre:1,rubilar:0,ozzy:0,totalRede:2},
+  semana:{murilo:0,samuel:0,simas:0,redy:0,gabriel:0,juan:0,alexandre:1,rubilar:0,ozzy:0,totalRede:2},
+  fechada:{murilo:0,samuel:2,simas:0,redy:3,gabriel:1,juan:0,alexandre:0,rubilar:2,ozzy:1,totalRede:null},
+  passada:{murilo:2,samuel:0,simas:0,redy:1,gabriel:0,juan:0,alexandre:0,rubilar:1,ozzy:1,totalRede:17},
+  mes:{murilo:3,samuel:2,simas:1,redy:5,gabriel:2,juan:1,alexandre:2,rubilar:4,ozzy:2,totalRede:50}
+};
+Object.keys(ASSIN).forEach(function(p){
+  DATA.BARBERS.forEach(function(b){ if(b[p]) b[p].assinaturas = ASSIN[p][b.id]; });
+  if(DATA.SUBTOTAL[p]) ["I","II","III","rede"].forEach(function(u){
+    var bs = DATA.BARBERS.filter(function(b){return u==="rede"||b.unidade===u});
+    DATA.SUBTOTAL[p][u].assinaturas = bs.reduce(function(a,b){return a+(b[p].assinaturas||0)},0);
+    if(u==="rede") DATA.SUBTOTAL[p][u].assinaturasTotal = ASSIN[p].totalRede;
+  });
+});
+DATA.PERIOD_LABEL.mes = "Mês · 01 a 21/12/2026";
 var RAW = "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/";
 var state = {role:null, unit:null, tab:"gestao", period:"mes", barber:null, pin:"", tv:null, tvBase:null, tvSel:null, tvPublishSel:null, tvEdited:false, radio:null, radioEdited:false, installDismissed:false, imgPeriod:"semana", imgUnit:null};
 var $ = function(id){return document.getElementById(id)};
@@ -178,7 +200,7 @@ function fezDeixou(b,p){
   if(s.produtos===0)deixou.push("Zero produto no período inteiro");
   if(b.agenda.pct<30)deixou.push("Agenda de amanhã quase vazia: "+b.agenda.n+" clientes · "+b.agenda.pct+"% de ocupação");
   deixou.push("Recompra dos clientes dele: não registrado por barbeiro (o painel não cruza quem atendeu com a recompra devida; na rede eram "+DATA.EXTRA.recompra.vencidas+" vencidas na foto de 19/12).");
-  if(s.assinaturas==null&&(p==="mes"||p==="ontem"||p==="semana"))deixou.push("Assinaturas vendidas por ele neste período: não registrado (o relatório de vendas novas não traz o vendedor).");
+  if(s.assinaturas==null&&(p==="mes"||p==="ontem"||p==="semana"))deixou.push("Nenhuma assinatura vendida por ele neste período.");
   return{fez:fez,deixou:deixou};
 }
 function strategicPlan(b){
@@ -303,7 +325,7 @@ function unitCard(u){
    '<div class="stat"><span class="dim">Produtos (mês)</span><b>'+unit.produtosMes.n+" / "+unit.produtosMes.meta+"</b>"+unit.produtosMes.pct+"% da meta</div>"+
    '<div class="stat"><span class="dim">Agenda de amanhã (22/12)</span><b>'+unit.agendaHoje.total+" clientes</b>"+unit.agendaHoje.clube+" clube · "+unit.agendaHoje.semClube+" sem clube</div>"+
    '<div class="stat"><span class="dim">No período</span><b>'+(sub.clientes!=null?sub.clientes+" clientes":"—")+"</b>"+sub.extras+" extras · "+sub.produtos+" produtos"+
-   (sub.semClube!=null?"<br>"+sub.semClube+" sem clube"+(sub.assinaturas!=null?" · "+sub.assinaturas+" assinaturas vendidas":" · assinaturas por vendedor não registrado"):"")+
+   (sub.semClube!=null?"<br>"+sub.semClube+" sem clube"+(sub.assinaturas!=null?" · "+sub.assinaturas+" assinaturas vendidas":" · assinaturas vendidas não registrado"):"")+
    (sub.cadeira!=null?"<br>Cadeira "+brl(sub.cadeira):"")+"</div></div>"+
    (unit.plan?'<h3>'+esc(unit.plan.titulo)+'</h3><p class="dim">'+esc(unit.plan.diagnostico)+"<br><b>Meta:</b> "+esc(unit.plan.meta)+"</p><ul>"+unit.plan.acoes.map(function(a){return "<li>"+esc(a)+"</li>"}).join("")+"</ul><p class='dim'>"+esc(unit.plan.acompanha)+"</p>":"")+
    "<h3>Barbeiros</h3>"+barbers.map(function(b){
@@ -321,7 +343,7 @@ function renderGestao(){
     html+='<section class="card"><h2>Rede Sir Mustache</h2><div class="big">'+pct1(p.rede.pct)+'</div>'+
      '<p class="dim">Pace de dezembro: '+brl(p.rede.valor)+" de "+brl0(p.rede.meta)+" · "+esc(p.composicao)+
      "<br>Projeção de fechamento: "+brl0(p.projecao)+" ("+pct1(p.projecaoPct)+" da meta) · hoje pede "+brl0(p.hojePede)+" · ainda caem "+brl0(p.aCair)+" · precisa de comanda "+brl0(p.faltaComandas)+
-     "<br>Assinaturas vendidas hoje: "+DATA.EXTRA.assinaturasHoje+" (vendedor não registrado no relatório)"+
+     "<br>Assinaturas vendidas hoje: "+DATA.EXTRA.assinaturasHoje+" no total da rede (1 pelo Alexandre; 1 sem barbeiro vendedor)"+
      "<br>Recompra vencida (foto de 19/12): "+DATA.EXTRA.recompra.vencidas+" itens de "+DATA.EXTRA.recompra.clientes+" clientes · estimativa "+brl(DATA.EXTRA.recompra.estimativa)+
      "<br>Agenda de amanhã (22/12) da rede: "+DATA.EXTRA.agendaAmanha.total+" agendamentos ("+DATA.EXTRA.agendaAmanha.clube+" clube · "+DATA.EXTRA.agendaAmanha.semClube+" sem clube)</p></section>";
   }

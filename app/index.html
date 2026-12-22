@@ -1254,7 +1254,8 @@ var audio = null, playing = false, radioTimer = null, nowInfo = null;
 var radioIntent = false;        /* dono apertou play e não pausou */
 var radioCur = null;            /* info do slot tocando */
 var radioLoading = false;
-var radioPreloadEl = null, radioPreloadedKey = null;
+var radioPreloadLink = null, radioPreloadedKey = null;
+var radioResumeTimer = null, radioLastPositionStateAt = 0;
 var radioBlobCache = {};        /* file -> blob URL (vinhetas) */
 var radioFailCount = {};        /* key -> falhas seguidas */
 var radioLastPos = 0, radioLastPosAt = 0, radioLastSeekAt = 0;
@@ -1356,17 +1357,104 @@ function srcFor(info) {
   if (info.file) return fetchB64Blob(info.file);
   return Promise.reject(new Error("slot sem áudio"));
 }
+/* ---------- Tela bloqueada (2026-12-22) ----------
+   Pedido do Emanoel: bloquear a tela do celular e a rádio continuar
+   tocando. Como funciona: UM único elemento <audio> toca a grade
+   inteira (música e vinheta são slots do mesmo player, sem WebAudio
+   pra música), a troca de faixa é disparada pelos eventos do próprio
+   áudio (ended/timeupdate), não só por timer — timer congela com a
+   tela bloqueada — e a Media Session completa (metadata com a logo
+   oficial, playbackState, play/pause) faz o iPhone/Android manter o
+   áudio em 2º plano e mostrar os controles na tela de bloqueio.
+   Pause manual (botão da página ou da tela de bloqueio) é respeitado
+   e NÃO retoma sozinho; play retoma no ponto do relógio. Next/prev/
+   seek ficam de fora de propósito: a grade é sincronizada pelo
+   relógio nas 3 unidades, pular faixa quebraria a sincronia.
+   WakeLock NÃO é usado aqui: ele só tenta manter a tela acesa, não
+   impede o bloqueio nem é o que mantém o áudio tocando. */
+function radioArtwork() {
+  return [
+    { src: "https://app.sirmustache.com.br/icon-192.png", sizes: "192x192", type: "image/png" },
+    { src: "https://app.sirmustache.com.br/icon-512.png", sizes: "512x512", type: "image/png" }
+  ];
+}
+function radioSetPlaybackState(s) {
+  if (!("mediaSession" in navigator)) return;
+  try { navigator.mediaSession.playbackState = s; } catch (e) { /* sem media session */ }
+}
+function radioUpdatePositionState() {
+  if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState || !audio) return;
+  try {
+    var d = (isFinite(audio.duration) && audio.duration > 0) ? audio.duration
+      : (radioCur ? radioCur.slot.slotSec : 0);
+    if (d > 0) navigator.mediaSession.setPositionState({
+      duration: d, playbackRate: audio.playbackRate || 1,
+      position: Math.min(Math.max(0, audio.currentTime || 0), d)
+    });
+  } catch (e) { /* posição é enfeite da tela de bloqueio */ }
+}
+function radioInSpotifyMode() {
+  return typeof radioMode !== "undefined" && radioMode === "spotify" &&
+    !(typeof plFallbackGradeActive !== "undefined" && plFallbackGradeActive);
+}
+function radioMediaPlay() {
+  /* Play da tela de bloqueio: volta no ponto do relógio, junto das unidades. */
+  if (radioInSpotifyMode()) {
+    if (typeof plStartSync === "function" && !plSyncWanted) plStartSync(true);
+    return;
+  }
+  if (!radioIntent) { playRadio(); return; }
+  if (audio && audio.paused && !radioLoading) {
+    var live = resolveRadio(RADIO_GRADE, Date.now());
+    playInfo(live, live.offset);
+  }
+}
+function radioMediaPause() {
+  /* Pause da tela de bloqueio é manual: desliga a intenção, nunca retoma sozinho. */
+  if (radioInSpotifyMode()) {
+    if (typeof plPauseSync === "function" && (plSyncWanted || plSpotifyPlaying || plVinhetaPlaying)) plPauseSync();
+    radioSetPlaybackState("paused");
+    return;
+  }
+  if (radioIntent) stopRadio();
+}
+function radioSetMediaSession(info, state) {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    if (info && typeof MediaMetadata !== "undefined") {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: info.title || "Rádio Sir Mustache",
+        artist: info.artist || "Rádio Sir Mustache",
+        album: "Rádio Sir Mustache",
+        artwork: radioArtwork()
+      });
+    }
+    var ms = navigator.mediaSession;
+    ms.setActionHandler("play", function () { radioMediaPlay(); });
+    ms.setActionHandler("pause", function () { radioMediaPause(); });
+    try { ms.setActionHandler("stop", function () { radioMediaPause(); }); } catch (e) {}
+    /* Sem next/prev/seek: pular quebraria a sincronia pelo relógio. */
+    ["previoustrack", "nexttrack", "seekbackward", "seekforward", "seekto"].forEach(function (a) {
+      try { ms.setActionHandler(a, null); } catch (e) {}
+    });
+    if (state) radioSetPlaybackState(state);
+    radioUpdatePositionState();
+  } catch (e) { /* sem media session, o áudio continua do mesmo jeito */ }
+}
 function preloadNext() {
   if (!radioIntent || !radioCur) return;
   var nxt = nextInfo(RADIO_GRADE, radioCur);
   if (radioPreloadedKey === nxt.key) return;
   radioPreloadedKey = nxt.key;
   if (nxt.url) {
-    if (!radioPreloadEl) { radioPreloadEl = new Audio(); radioPreloadEl.preload = "auto"; }
-    if (radioPreloadEl.getAttribute("src") !== nxt.url) {
-      radioPreloadEl.src = nxt.url;
-      radioPreloadEl.load();
+    /* Preload sem um segundo <audio>: um único elemento toca a grade
+       (é o que o celular mantém vivo com a tela bloqueada). */
+    if (!radioPreloadLink) {
+      radioPreloadLink = document.createElement("link");
+      radioPreloadLink.rel = "preload"; radioPreloadLink.as = "audio";
+      document.head.appendChild(radioPreloadLink);
     }
+    if (radioPreloadLink.href !== nxt.url) radioPreloadLink.href = nxt.url;
   } else if (nxt.file) {
     fetchB64Blob(nxt.file).catch(function () { /* watchdog tenta na hora */ });
   }
@@ -1375,12 +1463,43 @@ function ensureAudio() {
   if (audio) return audio;
   audio = new Audio();
   audio.preload = "auto";
+  try { audio.setAttribute("playsinline", ""); } catch (e) {}
   audio.addEventListener("playing", function () {
     radioLastPos = audio.currentTime; radioLastPosAt = Date.now();
-    if (radioIntent) { playing = true; radioSetMsg(""); updateRadioNow(); }
+    if (radioIntent) {
+      playing = true; radioSetMsg("");
+      radioSetMediaSession(radioCur, "playing");
+      updateRadioNow();
+    }
   });
   audio.addEventListener("ended", function () {
     if (radioIntent) radioAdvance("ended");
+  });
+  /* Troca de faixa com a tela bloqueada: o timer da fronteira congela
+     em 2º plano, mas timeupdate continua disparando enquanto toca.
+     Perto do fim também aquece a próxima (vinheta baixa antes). */
+  audio.addEventListener("timeupdate", function () {
+    if (!radioIntent || radioLoading || !radioCur) return;
+    var now = Date.now();
+    if (now >= radioCur.slotEndMs) { radioAdvance("timeupdate-boundary"); return; }
+    if (radioCur.slotEndMs - now < 45000) preloadNext();
+    if (now - radioLastPositionStateAt > 5000) {
+      radioLastPositionStateAt = now; radioUpdatePositionState();
+    }
+  });
+  /* Interrupção do sistema (ligação, outro app, fone): se a intenção
+     continua ligada, retoma sozinha no ponto do relógio. Pause manual
+     desliga radioIntent ANTES de pausar, então nunca cai aqui. */
+  audio.addEventListener("pause", function () {
+    if (!radioIntent) { radioSetPlaybackState("paused"); return; }
+    if (radioLoading || audio.ended || radioResumeTimer) return;
+    radioSetPlaybackState("paused");
+    radioResumeTimer = setTimeout(function () {
+      radioResumeTimer = null;
+      if (!radioIntent || radioLoading || !audio.paused) return;
+      var live = resolveRadio(RADIO_GRADE, Date.now());
+      playInfo(live, live.offset);
+    }, 900);
   });
   audio.addEventListener("error", function () {
     if (radioIntent && !radioLoading) radioRecover("erro de áudio");
@@ -1393,9 +1512,12 @@ function ensureAudio() {
 function playInfo(info, offsetSec) {
   var el = ensureAudio();
   radioLoading = true;
+  /* Metadata já na troca: a tela de bloqueio mostra a faixa nova
+     mesmo se o carregamento acontecer com a tela bloqueada. */
+  radioSetMediaSession(info, "playing");
   return srcFor(info).then(function (src) {
     if (!radioIntent) { radioLoading = false; return; }
-    if (el.getAttribute("src") !== src) { el.src = src; el.load(); }
+    if (el.getAttribute("src") !== src) { el.src = src; /* setar src já carrega; load() extra em 2º plano pode resetar o player */ }
     else if (radioForceReload) { radioForceReload = false; el.load(); }
     radioCur = info;
     radioApplyVolume();
@@ -1434,15 +1556,7 @@ function playInfo(info, offsetSec) {
       scheduleBoundary();
       preloadNext();
       updateRadioNow();
-      if ("mediaSession" in navigator) {
-        try {
-          navigator.mediaSession.metadata = new MediaMetadata({
-            title: info.title, artist: info.artist || "Rádio Sir Mustache", album: "Rádio Sir Mustache"
-          });
-          navigator.mediaSession.setActionHandler("play", function () { if (!radioIntent) toggleRadio(); });
-          navigator.mediaSession.setActionHandler("pause", function () { if (radioIntent) toggleRadio(); });
-        } catch (e) { /* sem media session, sem problema */ }
-      }
+      radioSetMediaSession(info, "playing");
     });
   }).catch(function (e) {
     radioLoading = false;
@@ -1515,25 +1629,39 @@ function radioWatchdog() {
 function startRadioWatch() {
   if (radioWatch) return;
   radioWatch = setInterval(radioWatchdog, 2000);
+  /* NUNCA pausar ao esconder/bloquear a tela: visibilitychange,
+     pagehide e blur não param o áudio — é o pedido do Emanoel.
+     Ao voltar pra tela, o watchdog só confere a sincronia. */
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden && radioIntent) radioWatchdog();
   });
+  window.addEventListener("pagehide", function () {
+    if (radioIntent) radioSetMediaSession(radioCur, "playing");
+  });
+  window.addEventListener("pageshow", function () { if (radioIntent) radioWatchdog(); });
+  window.addEventListener("focus", function () { if (radioIntent) radioWatchdog(); });
   window.addEventListener("online", function () { if (radioIntent) radioWatchdog(); });
 }
 function toggleRadio() { radioIntent ? stopRadio() : playRadio(); }
 function stopRadio() {
+  /* Pause manual: intenção desligada, nada retoma sozinho. Metadata e
+     handlers ficam, pra dar play de novo pela tela de bloqueio. */
   radioIntent = false; playing = false; radioLoading = false;
+  if (radioResumeTimer) { clearTimeout(radioResumeTimer); radioResumeTimer = null; }
   if (audio) audio.pause();
   if (radioTimer) clearTimeout(radioTimer);
   if (radioRetryTimer) { clearTimeout(radioRetryTimer); radioRetryTimer = null; }
+  radioSetMediaSession(radioCur || resolveRadio(RADIO_GRADE, Date.now()), "paused");
   radioSetMsg("");
   updateRadioNow();
 }
 function playRadio() {
   radioIntent = true;
+  ensureAudio();
   startRadioWatch();
   radioSetMsg("Entrando no ponto ao vivo…");
   var live = resolveRadio(RADIO_GRADE, Date.now());
+  radioSetMediaSession(live, "playing");
   playInfo(live, live.offset);
   updateRadioNow();
 }
@@ -2631,7 +2759,7 @@ function renderRadio() {
     '<p><b id="radiostatus">' + (radioIntent ? "Tocando a playlist no ponto ao vivo" : "Toca pra entrar na playlist ao vivo — sem login") + "</b></p>" +
     '<p class="dim" id="radiomsg">' + esc(radioMsg) + "</p>" +
     '<label>Volume <input type="range" min="0" max="1" step="0.05" value="' + radioVolume + '" style="width:180px;vertical-align:middle" oninput="radioVolume=Number(this.value);radioApplyVolume()"></label>' +
-    '<p class="dim">Playlist sincronizada da equipe · ' + musicas + " músicas + vinhetas a cada ~18 min · loop de " + Math.round(g.loopSec / 360) / 10 + "h sincronizado pelo relógio, igual ao link da equipe. <b>Aperta o play e pronto — sem login nenhum.</b> Vinheta do Barato do Dia troca sozinha pelo dia da semana. Se cair, ela volta sozinha no ponto ao vivo.</p></section>" + spotifyPanelHtml();
+    '<p class="dim">Playlist sincronizada da equipe · ' + musicas + " músicas + vinhetas a cada ~18 min · loop de " + Math.round(g.loopSec / 360) / 10 + "h sincronizado pelo relógio, igual ao link da equipe. <b>Aperta o play e pronto — sem login nenhum.</b> Vinheta do Barato do Dia troca sozinha pelo dia da semana. Se cair, ela volta sozinha no ponto ao vivo. <b>Bloqueia a tela do celular que ela continua tocando</b> — dá pra pausar e voltar pela tela de bloqueio (rev. 22/12).</p></section>" + spotifyPanelHtml();
   html += '<section id="gradeEditor" class="card' + (radioMode !== "grade" ? " hidden" : "") + '"><details><summary style="font-weight:800;cursor:pointer">Playlist completa (' + g.slots.length + " itens)</summary>" +
     (state.radioEdited ? '<div class="notice">✏️ Alterações nesta lista ainda <b>não publicadas</b> — a rádio tocando segue a playlist da equipe. Aperta <b>Publicar a playlist</b> pra gerar o arquivo pronto.</div>' : "") +
     state.radio.slots.map(function (s, i) {

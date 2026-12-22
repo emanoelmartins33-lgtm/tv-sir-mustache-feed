@@ -306,9 +306,29 @@ function header(){
    '<button class="btn sec" onclick="state.role=null;state.pin=\'\';render()">Sair</button></div>';
 }
 var PERIOD_LABELS={ontem:"Hoje",semana:"Semana",fechada:"Semana fechada",passada:"Semana passada",mes:"Mês"};
+
+/* Seletor de calendário: escolhe a data e cai no período coletado que a contém.
+   Data sem coleta: avisa honestamente, sem inventar número. */
+function calPick(v,alvo){
+  if(!v)return;
+  var p=null;
+  if(v==="2026-12-21")p="ontem";
+  else if(v>="2026-12-14"&&v<="2026-12-19")p="fechada";
+  else if(v>="2026-12-07"&&v<="2026-12-12")p="passada";
+  else if(v>="2026-12-01"&&v<="2026-12-21")p="mes";
+  var d=v.split("-").reverse().join("/");
+  if(p){state.calMsg="📅 "+d+" → "+DATA.PERIOD_LABEL[p];
+    if(alvo==="img")state.imgPeriod=p;else state.period=p;}
+  else state.calMsg="📅 "+d+": sem dado coletado pra essa data ainda. Períodos com dado: hoje 21/12, semana 21–26/12 (até 21/12), semana fechada 14–19/12, semana passada 07–12/12 e mês 01–21/12/2026.";
+  render();
+}
+function calBox(alvo){
+  return '<div class="chips" style="align-items:center"><label class="chip" style="cursor:pointer">📅 <input type="date" aria-label="Escolher data no calendário" style="background:transparent;border:0;color:inherit;font:inherit" onchange="calPick(this.value,\''+alvo+'\')"></label>'+
+   (state.calMsg?'<span class="dim">'+esc(state.calMsg)+'</span>':"")+"</div>";
+}
 function periodChips(){
   return '<div class="chips" role="group" aria-label="Período">'+Object.keys(PERIOD_LABELS).map(function(p){
-    return '<button class="chip '+(state.period===p?"on":"")+'" onclick="state.period=\''+p+'\';render()">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+
+    return '<button class="chip '+(state.period===p?"on":"")+'" onclick="state.period=\''+p+'\';render()">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+calBox("gestao")+
     '<p class="dim">'+esc(DATA.PERIOD_LABEL[state.period])+
     (state.period==="fechada"?" · sem clube conferido no Cash Barber (Histórico de agendamentos, Acesso ao clube = Não)"
       :" · dados Cash Barber de "+esc(DATA.capturedLabel))+"</p>";
@@ -498,7 +518,7 @@ function renderImagem(){
    '<p class="dim">Arte do resumo por unidade, pronta pra mandar pro líder. Escolhe o período e a unidade — os números são os mesmos da Gestão; recorte que não foi coletado sai como <b>não registrado</b>, sem estimativa.'+
    (state.role==="lider"?" Tu só gera a arte da tua unidade.":"")+"</p>"+
    '<div class="chips" role="group" aria-label="Período da imagem">'+Object.keys(PERIOD_LABELS).map(function(p){
-     return '<button class="chip '+(state.imgPeriod===p?"on":"")+'" onclick="state.imgPeriod=\''+p+'\';render()">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+
+     return '<button class="chip '+(state.imgPeriod===p?"on":"")+'" onclick="state.imgPeriod=\''+p+'\';render()">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+calBox("img")+
    '<p class="dim">'+esc(DATA.PERIOD_LABEL[state.imgPeriod])+"</p>"+
    '<div class="chips" role="group" aria-label="Unidade da imagem">'+visibleUnits().map(function(x){
      return '<button class="chip '+(x===u?"on":"")+'" onclick="state.imgUnit=\''+x+'\';render()">'+esc(DATA.UNITS[x].nome)+"</button>"}).join("")+"</div>"+

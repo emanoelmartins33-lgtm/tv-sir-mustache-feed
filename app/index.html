@@ -102,6 +102,24 @@ video.thumbbig{aspect-ratio:9/16}
 body.light .leaderBtn{background:#fff;color:#111;border-color:#ddd;border-left-color:#ff6a00}
 body.light .leaderBtn.on{background:#ff6a00;color:#111}
 .nr{color:#ff9a3d}
+.cal-overlay{z-index:80}
+.cal-card{max-width:480px}
+.cal-head{display:flex;align-items:center;gap:10px}
+.cal-head h2{flex:1;margin:0}
+.cal-close{flex:0 0 auto;width:auto;padding:12px 16px}
+.cal-nav{display:flex;align-items:center;gap:10px;margin:10px 0}
+.cal-nav b{flex:1;text-align:center;font-size:18px}
+.cal-nav button{flex:0 0 52px;height:52px;font-size:22px;border-radius:14px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-weight:900}
+.cal-week,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-week span{text-align:center;color:var(--dim);font-size:13px;font-weight:800;padding:4px 0}
+.cal-day{min-height:52px;border-radius:14px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-size:17px;font-weight:800;padding:6px 2px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.cal-day small{display:block;font-size:10px;font-weight:800;color:var(--accent)}
+.cal-day.has{border:2px solid var(--accent)}
+.cal-day.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.cal-day.sel small{color:#fff}
+.cal-day:active{opacity:.8}
+.cal-blank{min-height:52px}
+.cal-err{background:var(--surface2);border:1px solid var(--red);border-radius:14px;padding:12px;margin:12px 0;line-height:1.5}
 </style>
 </head>
 <body>
@@ -135,11 +153,11 @@ DATA.SUBTOTAL.fechada = {};
   var sum = function(k){return bs.reduce(function(a,b){return a+(b.fechada[k]||0)},0)};
   DATA.SUBTOTAL.fechada[u] = {clientes:sum("clientes"),extras:sum("extras"),extrasMeta:sum("extrasMeta"),
     produtos:sum("produtos"),produtosMeta:sum("produtosMeta"),semClube:sum("semClube"),
-    assinaturas:sum("assinaturas"),cadeira:null};
+    assinaturas:sum("assinaturas"),servicos:null,fatServ:null,produtosRs:null,cadeira:null,comissao:null};
 });
 
 var RAW = "https://raw.githubusercontent.com/emanoelmartins33-lgtm/tv-sir-mustache-feed/main/";
-var state = {leaderAction:"agenda",leaderUnit:"I",role:null, unit:null, tab:"gestao", period:"mes", barber:null, pin:"", tv:null, tvBase:null, tvSel:null, tvPublishSel:null, tvEdited:false, radio:null, radioEdited:false, installDismissed:false, imgPeriod:"semana", imgUnit:null};
+var state = {leaderAction:"agenda",leaderUnit:"I",role:null, unit:null, tab:"gestao", period:"mes", barber:null, pin:"", tv:null, tvBase:null, tvSel:null, tvPublishSel:null, tvEdited:false, radio:null, radioEdited:false, installDismissed:false, imgPeriod:"semana", imgUnit:null, calDate:null, calMode:"semana", calMsg:""};
 var $ = function(id){return document.getElementById(id)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function brl(v){return "R$ "+Number(v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
@@ -157,11 +175,11 @@ function barberStatus(b,p){
   if(p==="mes")return{status:b.status,label:b.statusLabel,why:b.why};
   if(p==="ontem"){if(!s.clientes)return{status:"y",label:"Amarelo · atenção",why:"Sem atendimento hoje. Agenda de amanhã: "+b.agenda.n+" clientes ("+b.agenda.pct+"% de ocupação)."};
     var conv=s.extras!=null?pctOf(s.extras,s.clientes):0;var st=conv>=50?"g":conv>=30?"y":"r";var note="";
-    if(s.clientes<5&&st==="g"){st="y";note=" Amostra pequena ("+s.clientes+" clientes), por isso não fica verde só por hoje."}
-    return{status:st,label:statusLabel(st),why:"Hoje: "+conv+"% de conversão de extras ("+s.extras+" extras em "+s.clientes+" clientes) e "+s.produtos+" produto(s)."+note}}
+    if(s.clientes<5&&st==="g"){st="y";note=" Amostra pequena ("+s.clientes+" atendimentos), por isso não fica verde só por hoje."}
+    return{status:st,label:statusLabel(st),why:"Hoje: "+conv+"% de conversão de extras ("+s.extras+" extras em "+s.clientes+" atendimentos) e "+s.produtos+" produto(s)."+note}}
   if(p==="semana"){if(!s.clientes)return{status:"y",label:"Amarelo · atenção",why:"Semana 28–31/12 (até hoje): sem atendimento na semana. Meta da semana: "+s.extrasMeta+" extras e "+s.produtosMeta+" produto(s). Agenda de amanhã: "+b.agenda.n+" clientes ("+b.agenda.pct+"%)."};
     var conv2=s.extras!=null?pctOf(s.extras,s.clientes):0;var st2=conv2>=50?"g":conv2>=30?"y":"r";
-    return{status:st2,label:statusLabel(st2),why:"Semana 28–31/12 (até hoje): "+s.extras+" de "+s.extrasMeta+" extras da meta semanal e "+s.produtos+" de "+s.produtosMeta+" produtos — conversão de extras na semana de "+conv2+"% ("+s.extras+" em "+s.clientes+" clientes)."}}
+    return{status:st2,label:statusLabel(st2),why:"Semana 28–31/12 (até hoje): "+s.extras+" de "+s.extrasMeta+" extras da meta semanal e "+s.produtos+" de "+s.produtosMeta+" produtos — conversão de extras na semana de "+conv2+"% ("+s.extras+" em "+s.clientes+" atendimentos)."}}
   if(p==="fechada"){var bateu=s.extras>=s.extrasMeta&&s.produtos>=s.produtosMeta;
     return{status:bateu?"g":"r",label:bateu?"Meta batida ✓":"Não bateu a meta",
       why:"Semana fechada 21 a 26/12: "+s.clientes+" atendimentos · extras "+s.extras+" de "+s.extrasMeta+
@@ -173,8 +191,8 @@ function barberStatus(b,p){
 }
 function fezDeixou(b,p){
   var s=b[p],fez=[],deixou=[],pm=s.produtosMeta||s.prodMeta;
-  var unid=p==="mes"?"atendimentos":"clientes";
-  if(s.clientes!=null)fez.push(s.clientes+" "+unid+(p==="mes"?" (linhas finalizadas)":" atendidos")+(s.servicos!=null?" · "+s.servicos+" serviços":""));
+  var unid="atendimentos";
+  if(s.clientes!=null)fez.push(s.clientes+" atendimentos"+(p==="mes"?" (linhas finalizadas do Histórico)":"")+" · "+(s.servicos!=null?s.servicos+" serviços (contagem unitária: cabelo + barba + sobrancelha no mesmo cliente = 1 atendimento e 3 serviços)":"serviços não registrado neste período"));
   if(s.extras!=null)fez.push(s.extras+" extras vendidos"+(s.clientes?" ("+pctOf(s.extras,s.clientes)+"% dos "+unid+")":"")+(s.extrasMeta?" · meta "+s.extrasMeta+" ("+pctOf(s.extras||0,s.extrasMeta||0)+"%)":""));
   fez.push(s.produtos+" produto(s) vendido(s)"+(pm?" · meta "+pm:"")+(s.produtosRs?" · "+brl(s.produtosRs):""));
   if(s.cadeira!=null)fez.push("Cadeira "+brl(s.cadeira)+(s.comissao!=null?" · comissão de serviços "+brl(s.comissao)+" (prévia — nada oficial)":""));
@@ -187,7 +205,8 @@ function fezDeixou(b,p){
   if(s.produtos===0)deixou.push("Zero produto no período inteiro");
   if(b.agenda.pct<30)deixou.push("Agenda de amanhã quase vazia: "+b.agenda.n+" clientes · "+b.agenda.pct+"% de ocupação");
   deixou.push("Recompra dos clientes dele: não registrado por barbeiro (o painel não cruza quem atendeu com a recompra devida; na rede eram "+DATA.EXTRA.recompra.vencidas+" vencidas na foto de 19/12).");
-  if(s.assinaturas==null&&(p==="mes"||p==="ontem"||p==="semana"))deixou.push("Nenhuma assinatura vendida por ele neste período.");
+  if(s.assinaturas==null)deixou.push("Assinaturas vendidas por ele neste período: não registrado.");
+  if(s.cadeira==null)deixou.push("Cadeira e comissão neste período: não registrado (sem estimativa).");
   return{fez:fez,deixou:deixou};
 }
 function strategicPlan(b){
@@ -233,11 +252,12 @@ function topic(t,lines){var ls=lines.filter(Boolean);return ls.length?"*"+t+"*\n
 function barberMessage(b,p){
   var s=b[p],st=barberStatus(b,p),fd=fezDeixou(b,p),plan=strategicPlan(b),sk=skillsFor(b);
   var resumo=["Período: "+DATA.PERIOD_LABEL[p],"Situação: "+st.label+" — "+st.why,
-    s.clientes!=null?"Clientes: "+s.clientes+(s.servicos!=null?" · Serviços: "+s.servicos:""):"",
+    s.clientes!=null?"Atendimentos: "+s.clientes+" · Serviços: "+(s.servicos!=null?s.servicos+" (unitários)":"não registrado"):"Atendimentos e serviços: não registrado",
     "Extras: "+s.extras+(s.extrasMeta?" de "+s.extrasMeta+" da meta ("+pctOf(s.extras||0,s.extrasMeta)+"%)":"")+(s.clientes&&s.extras!=null?" · "+pctOf(s.extras,s.clientes)+"% dos clientes":""),
     "Produtos: "+s.produtos+((s.produtosMeta||s.prodMeta)?" de "+(s.produtosMeta||s.prodMeta)+" da meta":""),
-    s.semClube!=null?"Sem clube: "+s.semClube+" atendimentos avulsos":"",
-    s.assinaturas!=null?"Assinaturas vendidas: "+s.assinaturas:""];
+    s.semClube!=null?"Sem clube: "+s.semClube+" atendimentos avulsos":"Sem clube: não registrado",
+    s.assinaturas!=null?"Assinaturas vendidas: "+s.assinaturas:"Assinaturas vendidas: não registrado",
+    s.cadeira!=null?"Cadeira: "+brl(s.cadeira)+(s.comissao!=null?" · comissão de serviços "+brl(s.comissao)+" (prévia — nada oficial)":""):"Cadeira e comissão: não registrado"];
   return ["Fala, "+firstName(b.nome)+"! Seu relatório da Sir Mustache 👇",
     topic("RESUMO",resumo),topic("O QUE VOCÊ FEZ",fd.fez),topic("O QUE DEIXOU DE FAZER",fd.deixou),
     topic("PLANO DA SEMANA",["Foco: "+plan.foco].concat(plan.acoes,["Meta da semana: "+plan.meta])),
@@ -247,7 +267,7 @@ function barberMessage(b,p){
 /* ---------- telas ---------- */
 function installBanner(){
   if(isStandalone()||state.installDismissed)return "";
-  var steps="No <b>Safari</b> do iPhone: toca em <b>Compartilhar</b> (quadradinho com seta pra cima) → <b>Adicionar à Tela de Início</b> → <b>Adicionar</b>. Aí o Sir Mustache vira ícone na tela inicial e abre em tela cheia, igual aplicativo.<br><span class=\"dim\">Android/Chrome: menu ⋮ → Adicionar à tela inicial.</span>";
+  var steps="No <b>Safari</b> do iPhone: toque em <b>Compartilhar</b> (quadradinho com seta pra cima) → <b>Adicionar à Tela de Início</b> → <b>Adicionar</b>. Aí o Sir Mustache vira ícone na tela inicial e abre em tela cheia, igual aplicativo.<br><span class=\"dim\">Android/Chrome: menu ⋮ → Adicionar à tela inicial.</span>";
   return '<div class="notice"><b>📲 Instalar na tela inicial</b><br>'+steps+
     '<div style="margin-top:10px"><button class="btn sec" onclick="state.installDismissed=true;render()">Entendi, fechar</button></div></div>';
 }
@@ -272,7 +292,7 @@ function pinKey(k){
     if(state.pin==="2016"){state.role="dono";state.unit=null}
     else if(state.pin==="1111"){state.role="lider";state.unit="I"}
     else if(state.pin==="2222"){state.role="lider";state.unit="II"}
-    else{renderPin();$("pinmsg").textContent="PIN não reconhecido. Tenta de novo.";state.pin="";return}
+    else{renderPin();$("pinmsg").textContent="PIN não reconhecido. Tente de novo.";state.pin="";return}
     state.pin="";state.tab="gestao";render();return;
   }
   renderPin();
@@ -294,50 +314,166 @@ function header(){
 }
 var PERIOD_LABELS={ontem:"Hoje",semana:"Semana",fechada:"Semana fechada",passada:"Semana passada",mes:"Mês"};
 
-/* Seletor de calendário: escolhe a data e cai no período coletado que a contém.
-   Data sem coleta: avisa honestamente, sem inventar número. */
-function calPick(v,alvo){
-  if(!v)return;
-  var ordem=["ontem","semana","fechada","passada","mes"],p=null;
-  for(var i=0;i<ordem.length;i++){var r=DATA.periodRanges[ordem[i]];
-    if(r&&v>=r.from&&v<=r.to){p=ordem[i];break}}
-  var d=v.split("-").reverse().join("/");
-  if(p){state.calMsg="📅 "+d+" → "+DATA.PERIOD_LABEL[p];
-    if(alvo==="img")state.imgPeriod=p;else state.period=p;}
-  else state.calMsg="📅 "+d+": sem dado coletado para essa data ainda. Períodos com dado: "+ordem.map(function(k){return DATA.PERIOD_LABEL[k]}).join(" · ")+".";
-  render();
+/* ---------- Calendário próprio (dia / semana / mês) ----------
+   Abre e FICA aberto até você escolher um dia com dado ou tocar em
+   Cancelar/Fechar. Não fecha sozinho, não fecha tocando fora.
+   Dia sem coleta: avisa dentro do calendário, sem inventar número,
+   e o calendário continua aberto pra você escolher outro. */
+var CAL_MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+var CAL_MODOS={dia:"Dia",semana:"Semana",mes:"Mês"};
+var calView={alvo:"gestao",ano:2026,mes:11,erro:""};
+function isoDe(ano,mes,dia){return ano+"-"+String(mes+1).padStart(2,"0")+"-"+String(dia).padStart(2,"0")}
+function fmtBR(iso){return iso.split("-").reverse().join("/")}
+function calRange(p){
+  var r=DATA.periodRanges[p];if(!r)return null;
+  if(p==="semana"||p==="mes"){ /* período vai até o fim do mês; resultado coletado até a foto */
+    var y=+r.from.slice(0,4),m=+r.from.slice(5,7);
+    return{from:r.from,to:isoDe(y,m-1,new Date(y,m,0).getDate())};}
+  return r;
+}
+function periodoDaData(iso,modo){
+  function dentro(p){var r=calRange(p);return r&&iso>=r.from&&iso<=r.to}
+  if(modo==="dia")return dentro("ontem")?"ontem":null;
+  if(modo==="mes")return dentro("mes")?"mes":null;
+  if(dentro("semana"))return"semana";
+  if(dentro("fechada"))return"fechada";
+  return null;
+}
+function calTemDado(iso){return !!periodoDaData(iso,state.calMode)}
+function renderKeepScroll(){var y=window.scrollY||0;render();window.scrollTo(0,y)}
+function setPeriod(p,alvo){
+  if(alvo==="img")state.imgPeriod=p;else state.period=p;
+  state.calDate=null;state.calMsg="Período: "+DATA.PERIOD_LABEL[p];
+  renderKeepScroll();
+}
+function calApply(iso){
+  var p=periodoDaData(iso,state.calMode);
+  if(!p){
+    calView.erro="📅 "+fmtBR(iso)+" ("+CAL_MODOS[state.calMode].toLowerCase()+"): não registrado — esse recorte não foi coletado ainda, sem número inventado. "+
+      (state.calMode==="dia"?"Dia com dado: "+DATA.PERIOD_LABEL.ontem+".":
+       state.calMode==="semana"?"Semanas com dado: "+DATA.PERIOD_LABEL.semana+" e "+DATA.PERIOD_LABEL.fechada+".":
+       "Mês com dado: "+DATA.PERIOD_LABEL.mes+".")+
+      " Você pode tocar num dia com borda laranja ou num período abaixo — o calendário fica aberto até você escolher.";
+    drawCal();return;
+  }
+  if(calView.alvo==="img")state.imgPeriod=p;else state.period=p;
+  state.calDate=iso;
+  state.calMsg="📅 Você escolheu "+fmtBR(iso)+" ("+CAL_MODOS[state.calMode].toLowerCase()+") → "+DATA.PERIOD_LABEL[p];
+  closeCal();renderKeepScroll();
+}
+function calQuick(p){
+  if(calView.alvo==="img")state.imgPeriod=p;else state.period=p;
+  state.calDate=null;state.calMsg="Período: "+DATA.PERIOD_LABEL[p];
+  closeCal();renderKeepScroll();
+}
+function calMode(m){state.calMode=m;calView.erro="";drawCal()}
+function calNav(delta){
+  var d=new Date(calView.ano,calView.mes+delta,1);
+  calView.ano=d.getFullYear();calView.mes=d.getMonth();calView.erro="";drawCal();
+}
+function closeCal(){
+  var m=$("calModal");if(m)m.remove();
+  document.removeEventListener("keydown",calKey);
+}
+function calKey(e){if(e.key==="Escape")closeCal()}
+function openCal(alvo){
+  closeCal();
+  calView.alvo=alvo||"gestao";calView.erro="";
+  var base=state.calDate||DATA.periodRanges.ontem.from;
+  calView.ano=+base.slice(0,4);calView.mes=+base.slice(5,7)-1;
+  var ov=document.createElement("div");
+  ov.className="modal-overlay cal-overlay";ov.id="calModal";
+  document.body.appendChild(ov);
+  document.addEventListener("keydown",calKey);
+  drawCal();
+  var f=$("calFecharBtn");if(f)f.focus();
+}
+function drawCal(){
+  var ov=$("calModal");if(!ov)return;
+  var ano=calView.ano,mes=calView.mes;
+  var primeiro=new Date(ano,mes,1).getDay();
+  var dias=new Date(ano,mes+1,0).getDate();
+  var cells="";
+  for(var i=0;i<primeiro;i++)cells+='<span class="cal-blank"></span>';
+  for(var d=1;d<=dias;d++){
+    var iso=isoDe(ano,mes,d),tem=calTemDado(iso),sel=state.calDate===iso;
+    cells+='<button type="button" class="cal-day'+(tem?" has":"")+(sel?" sel":"")+'" '+
+      'aria-label="'+d+" de "+CAL_MESES[mes]+" de "+ano+(tem?" — tem dado coletado":" — não registrado")+'" '+
+      'aria-pressed="'+(sel?"true":"false")+'" onclick="calApply(\''+iso+'\')">'+d+
+      (tem?"<small>com dado</small>":"<small>&nbsp;</small>")+"</button>";
+  }
+  ov.innerHTML='<div class="modal-card cal-card" role="dialog" aria-modal="true" aria-label="Calendário para escolher dia, semana ou mês">'+
+   '<div class="cal-head"><h2>📅 Calendário</h2>'+
+   '<button type="button" id="calFecharBtn" class="btn sec cal-close" onclick="closeCal()">✕ Fechar</button></div>'+
+   '<p class="dim">Você quer o resultado completo de um <b>dia</b>, de uma <b>semana</b> ou do <b>mês</b>? Escolha aqui e depois toque no dia. O calendário fica aberto até você escolher ou cancelar.</p>'+
+   '<div class="chips" role="group" aria-label="Você quer ver dia, semana ou mês">'+
+   Object.keys(CAL_MODOS).map(function(m){
+     return '<button type="button" class="chip '+(state.calMode===m?"on":"")+'" aria-pressed="'+(state.calMode===m)+'" onclick="calMode(\''+m+'\')">'+CAL_MODOS[m]+"</button>"}).join("")+"</div>"+
+   '<div class="cal-nav"><button type="button" aria-label="Mês anterior" onclick="calNav(-1)">‹</button>'+
+   "<b>"+CAL_MESES[mes].charAt(0).toUpperCase()+CAL_MESES[mes].slice(1)+" de "+ano+"</b>"+
+   '<button type="button" aria-label="Próximo mês" onclick="calNav(1)">›</button></div>'+
+   '<div class="cal-week"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>'+
+   '<div class="cal-grid">'+cells+"</div>"+
+   '<p class="dim">Dia com <b>borda laranja</b> e “com dado” = tem resultado coletado nesse modo. Dia sem borda = <b>não registrado</b> (tocar nele só avisa, não inventa número).</p>'+
+   (calView.erro?'<div class="cal-err" role="alert">'+esc(calView.erro)+"</div>":"")+
+   '<p class="dim"><b>Ou escolha direto o período:</b></p><div class="chips">'+
+   Object.keys(PERIOD_LABELS).map(function(p){
+     var atual=(calView.alvo==="img"?state.imgPeriod:state.period)===p;
+     return '<button type="button" class="chip '+(atual?"on":"")+'" onclick="calQuick(\''+p+'\')">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+
+   '<button type="button" class="btn sec" onclick="closeCal()">Cancelar — voltar sem trocar o período</button>'+
+   "</div>";
 }
 function calBox(alvo){
-  return '<div class="chips" style="align-items:center"><label class="chip" style="cursor:pointer">📅 <input type="date" aria-label="Escolher data no calendário" style="background:transparent;border:0;color:inherit;font:inherit" onchange="calPick(this.value,\''+alvo+'\')"></label>'+
-   (state.calMsg?'<span class="dim">'+esc(state.calMsg)+'</span>':"")+"</div>";
+  return '<div class="chips" style="align-items:center">'+
+   '<button type="button" class="chip" aria-haspopup="dialog" onclick="openCal(\''+alvo+'\')">📅 Calendário — escolher dia, semana ou mês</button>'+
+   (state.calMsg?'<span class="dim" aria-live="polite">'+esc(state.calMsg)+"</span>":"")+"</div>";
 }
 function periodChips(){
   return '<div class="chips" role="group" aria-label="Período">'+Object.keys(PERIOD_LABELS).map(function(p){
-    return '<button class="chip '+(state.period===p?"on":"")+'" onclick="state.period=\''+p+'\';render()">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+calBox("gestao")+
-    '<p class="dim">'+esc(DATA.PERIOD_LABEL[state.period])+
+    return '<button type="button" class="chip '+(state.period===p?"on":"")+'" aria-pressed="'+(state.period===p)+'" onclick="setPeriod(\''+p+'\')">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+calBox("gestao")+
+    '<p class="dim"><b>Período mostrado em tudo abaixo:</b> '+esc(DATA.PERIOD_LABEL[state.period])+
     (state.period==="fechada"?" · sem clube conferido no Cash Barber (Histórico de agendamentos, Acesso ao clube = Não)"
-      :" · dados Cash Barber de "+esc(DATA.capturedLabel))+"</p>";
+      :" · dados Cash Barber de "+esc(DATA.capturedLabel))+
+    "<br>Atendimento ≠ serviço: cabelo + barba + sobrancelha no mesmo cliente = <b>1 atendimento e 3 serviços</b> (serviços em contagem unitária)."+
+    "<br>Cadeira e comissão são <b>prévia — nada oficial</b>. Se houver comanda aberta, trate os números do período como prévia; comandas abertas por unidade nesta foto: <b>não registrado</b> (foto de "+esc(DATA.capturedLabel)+").</p>";
+}
+/* Resultado COMPLETO de um recorte (rede, unidade ou barbeiro) no período.
+   Campo não coletado sai "não registrado", nunca estimado. */
+function periodSummaryHtml(s,p){
+  var pm=s.produtosMeta||s.prodMeta;
+  return '<div class="grid">'+
+   statBox("Atendimentos",s.clientes!=null?String(s.clientes):null,"clientes atendidos no período")+
+   statBox("Serviços",s.servicos!=null?String(s.servicos):null,s.servicos!=null?"contagem unitária":"não registrado neste período")+
+   statBox("Extras",s.extras+(s.extrasMeta?" / "+s.extrasMeta:""),s.extrasMeta?pctOf(s.extras||0,s.extrasMeta)+"% da meta do período":"sem meta registrada no período")+
+   statBox("Produtos",s.produtos+(pm?" / "+pm:""),pm?pctOf(s.produtos,pm)+"% da meta do período":"sem meta registrada no período")+
+   statBox("Sem clube",s.semClube!=null?String(s.semClube):null,s.semClube!=null?"atendimentos avulsos":"não registrado neste período")+
+   statBox("Assinaturas vendidas",s.assinaturas!=null?String(s.assinaturas):null,"vendidas por barbeiro no período")+
+   statBox("Cadeira",s.cadeira!=null?brl(s.cadeira):null,s.cadeira!=null?"prévia PUMP — nada oficial":"não registrado neste período")+
+   statBox("Comissão de serviços",s.comissao!=null?brl(s.comissao):null,s.comissao!=null?"prévia — nada oficial":"não registrado neste período")+
+   statBox("Faturamento de serviços",s.fatServ!=null?brl(s.fatServ):null,s.fatServ!=null?"serviços avulsos/extras do período":"não registrado neste período")+
+   statBox("Produtos em R$",s.produtosRs!=null?brl(s.produtosRs):null,s.produtosRs!=null?"venda de produtos do período":"não registrado neste período")+
+   "</div>";
 }
 function unitCard(u){
   var unit=DATA.UNITS[u],pace=DATA.PACE[u],sub=DATA.SUBTOTAL[state.period][u];
   var barbers=DATA.BARBERS.filter(function(b){return b.unidade===u});
   return '<section class="card"><h2><span class="dot '+unit.status+'"></span>'+esc(unit.nome)+" — "+esc(unit.statusLabel)+'</h2>'+
-   '<p class="dim">'+esc(unit.why)+"</p>"+
+   '<p class="dim"><b>Leitura da foto de '+esc(DATA.capturedLabel)+' (mês/hoje, não muda com o período):</b> '+esc(unit.why)+"</p>"+
    '<div class="big">'+pct1(pace.pct)+'</div><p class="dim">Pace de dezembro: '+brl(pace.valor)+" de "+brl0(pace.meta)+"</p>"+
    '<div class="bar"><i style="width:'+Math.min(100,pace.pct)+'%"></i></div>'+
    '<div class="grid">'+
    '<div class="stat"><span class="dim">Extras (mês)</span><b>'+unit.extrasMes.n+" / "+unit.extrasMes.meta+"</b>"+unit.extrasMes.pct+"% da meta"+(unit.extrasMes.nota?'<br><span class="dim">'+esc(unit.extrasMes.nota)+"</span>":"")+"</div>"+
    '<div class="stat"><span class="dim">Produtos (mês)</span><b>'+unit.produtosMes.n+" / "+unit.produtosMes.meta+"</b>"+unit.produtosMes.pct+"% da meta</div>"+
-   '<div class="stat"><span class="dim">Agenda de 29/12 (terça)</span><b>'+unit.agendaHoje.total+" clientes</b>"+unit.agendaHoje.clube+" clube · "+unit.agendaHoje.semClube+" sem clube</div>"+
-   '<div class="stat"><span class="dim">No período</span><b>'+(sub.clientes!=null?sub.clientes+" clientes":"—")+"</b>"+sub.extras+" extras · "+sub.produtos+" produtos"+
-   (sub.semClube!=null?"<br>"+sub.semClube+" sem clube"+(sub.assinaturas!=null?" · "+sub.assinaturas+" assinaturas vendidas por barbeiros da unidade":" · assinaturas vendidas não registrado"):"")+
-   (sub.cadeira!=null?"<br>Cadeira "+brl(sub.cadeira):"")+"</div></div>"+
+   '<div class="stat"><span class="dim">Agenda do próximo dia coletado · 29/12 (terça) — não é do período</span><b>'+unit.agendaHoje.total+" clientes</b>"+unit.agendaHoje.clube+" clube · "+unit.agendaHoje.semClube+" sem clube</div>"+
+   "</div>"+
+   "<h3>Resultado completo da unidade — "+esc(DATA.PERIOD_LABEL[state.period])+"</h3>"+
+   periodSummaryHtml(sub,state.period)+
    (unit.plan?'<h3>'+esc(unit.plan.titulo)+'</h3><p class="dim">'+esc(unit.plan.diagnostico)+"<br><b>Meta:</b> "+esc(unit.plan.meta)+"</p><ul>"+unit.plan.acoes.map(function(a){return "<li>"+esc(a)+"</li>"}).join("")+"</ul><p class='dim'>"+esc(unit.plan.acompanha)+"</p>":"")+
    "<h3>Barbeiros</h3>"+barbers.map(function(b){
      var st=barberStatus(b,state.period),s=b[state.period];
      return '<button class="item" style="width:100%;text-align:left;border:0" onclick="openBarber(\''+b.id+'\')">'+
       '<span class="dot '+st.status+'"></span><span class="t"><b>'+esc(b.nome)+(b.lider?" · líder":"")+'</b>'+
-      '<span class="dim">'+esc(st.label)+" · "+s.extras+" extras · "+s.produtos+" produtos"+(s.clientes!=null?" · "+s.clientes+" clientes":"")+(s.semClube!=null?" · "+s.semClube+" sem clube":"")+"</span></span><span>›</span></button>"}).join("")+
+      '<span class="dim">'+esc(st.label)+" · "+s.clientes+" atendimentos · "+(s.servicos!=null?s.servicos+" serviços":"serviços não registrado")+" · "+s.extras+" extras · "+s.produtos+" produtos"+(s.semClube!=null?" · "+s.semClube+" sem clube":" · sem clube não registrado")+"</span></span><span>›</span></button>"}).join("")+
    '<div style="height:10px"></div><button class="btn sec" onclick="goImagem(\''+u+'\')">🖼️ Gerar imagem desta unidade</button>'+
    "</section>";
 }
@@ -360,12 +496,14 @@ function leaderPanel(){
   var head='<section class="card"><h2>Central do líder — '+esc(unit.nome)+'</h2>'+
    '<p class="dim">Só operação para a sua reunião. Período: '+esc(DATA.PERIOD_LABEL[p])+' · foto de '+esc(DATA.capturedLabel)+'.</p>';
   if(state.role==="dono")head+='<div class="chips">'+["I","II","III"].map(function(x){
-    return '<button class="chip '+(u===x?"on":"")+'" onclick="state.leaderUnit=\''+x+'\';render()">Unidade '+x+'</button>'}).join("")+"</div>";
+    return '<button class="chip '+(u===x?"on":"")+'" onclick="state.leaderUnit=\''+x+'\';renderKeepScroll()">Unidade '+x+'</button>'}).join("")+"</div>";
   head+='<div class="leaderGrid">'+LEADER_ACTIONS.map(function(a){
-    return '<button class="leaderBtn '+(act===a[0]?"on":"")+'" onclick="state.leaderAction=\''+a[0]+'\';render()"><span>'+a[1]+'</span>'+a[2]+'</button>'}).join("")+"</div>";
+    return '<button class="leaderBtn '+(act===a[0]?"on":"")+'" onclick="state.leaderAction=\''+a[0]+'\';renderKeepScroll()"><span>'+a[1]+'</span>'+a[2]+'</button>'}).join("")+"</div>"+
+   "<h3>Resultado completo da unidade — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+periodSummaryHtml(sub,p);
   if(act==="agenda"){
-    body="<h3>Agenda e ocupação</h3><p class='dim'>Próximo dia coletado da unidade: "+unit.agendaHoje.total+" clientes ("+unit.agendaHoje.clube+" clube · "+unit.agendaHoje.semClube+" sem clube).</p>"+
-     bs.map(function(b){return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b><span class="dim">agenda do próximo dia coletado</span></span><b>'+b.agenda.n+" clientes · "+b.agenda.pct+"%</b></div>"}).join("")+
+    body="<h3>Agenda e ocupação — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+
+     "<p class='dim'>No período: "+sub.clientes+" atendimentos · "+(sub.servicos!=null?sub.servicos+" serviços":"serviços não registrado")+" na unidade. Agenda abaixo é do <b>próximo dia coletado (29/12)</b>, não do período: "+unit.agendaHoje.total+" clientes ("+unit.agendaHoje.clube+" clube · "+unit.agendaHoje.semClube+" sem clube).</p>"+
+     bs.map(function(b){var s=b[p];return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b><span class="dim">período: '+s.clientes+" atendimentos · "+(s.servicos!=null?s.servicos+" serviços":"serviços não registrado")+" · agenda 29/12</span></span><b>"+b.agenda.n+" clientes · "+b.agenda.pct+"%</b></div>"}).join("")+
      '<p class="dim">Horários livres por barbeiro: <b class="nr">não registrado</b> — a rotina ainda não coleta.</p>';
   }else if(act==="metas"){
     body="<h3>Metas extras e produtos — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+bs.map(function(b){var s=b[p];
@@ -373,38 +511,43 @@ function leaderPanel(){
   }else if(act==="ranking"){
     var rk=bs.slice().sort(function(a,b){return (b[p].extras+b[p].produtos)-(a[p].extras+a[p].produtos)});
     body="<h3>Ranking da unidade — "+esc(DATA.PERIOD_LABEL[p])+"</h3><p class='dim'>Por extras + produtos no período.</p>"+
-     rk.map(function(b,i){return '<div class="item"><span class="t"><b>'+(i+1)+"º "+esc(b.nome)+'</b><span class="dim">'+b[p].clientes+' atendimentos</span></span><b>'+b[p].extras+" extras · "+b[p].produtos+" produtos</b></div>"}).join("");
+     rk.map(function(b,i){return '<div class="item"><span class="t"><b>'+(i+1)+"º "+esc(b.nome)+'</b><span class="dim">'+b[p].clientes+" atendimentos · "+(b[p].servicos!=null?b[p].servicos+" serviços":"serviços não registrado")+'</span></span><b>'+b[p].extras+" extras · "+b[p].produtos+" produtos</b></div>"}).join("");
   }else if(act==="assinaturas"){
     body="<h3>Assinaturas vendidas — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+
-     bs.map(function(b){return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b></span><b>'+(b[p].assinaturas!=null?b[p].assinaturas:'<span class="nr">não registrado</span>')+"</b></div>"}).join("")+
+     bs.map(function(b){return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b><span class="dim">'+b[p].clientes+" atendimentos · "+(b[p].semClube!=null?b[p].semClube+" sem clube":"sem clube não registrado")+'</span></span><b>'+(b[p].assinaturas!=null?b[p].assinaturas:'<span class="nr">não registrado</span>')+"</b></div>"}).join("")+
      '<p class="dim">Total vendido pelos barbeiros da unidade no período: '+(sub.assinaturas!=null?sub.assinaturas:"não registrado")+".</p>";
   }else if(act==="semclube"){
     body="<h3>Sem clube para converter — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+
-     bs.map(function(b){return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b><span class="dim">atendimentos avulsos no período</span></span><b>'+(b[p].semClube!=null?b[p].semClube:'<span class="nr">não registrado</span>')+"</b></div>"}).join("")+
+     bs.map(function(b){return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b><span class="dim">atendimentos avulsos de '+b[p].clientes+" atendimentos no período</span></span><b>"+(b[p].semClube!=null?b[p].semClube:'<span class="nr">não registrado</span>')+"</b></div>"}).join("")+
      '<p class="dim">É atendimento avulso, não cliente distinto. Quem converter entra no clube.</p>';
   }else if(act==="faturamento"){
-    var dia=DATA.SUBTOTAL.ontem[u],sem=DATA.SUBTOTAL.semana[u],mes=DATA.SUBTOTAL.mes[u];
-    body="<h3>Faturamento da unidade</h3><div class='grid'>"+
-     statBox("Dia · "+DATA.PERIOD_LABEL.ontem,dia.cadeira!=null?brl(dia.cadeira):null,"cadeira, prévia PUMP")+
-     statBox("Semana · "+DATA.PERIOD_LABEL.semana,sem.cadeira!=null?brl(sem.cadeira):null,"cadeira, prévia PUMP")+
-     statBox("Mês · "+DATA.PERIOD_LABEL.mes,mes.cadeira!=null?brl(mes.cadeira):null,"cadeira, prévia PUMP")+
-     statBox("Pace do mês",pct1(pace.pct),brl(pace.valor)+" de "+brl0(pace.meta))+"</div>"+
+    body="<h3>Faturamento da unidade — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+periodSummaryHtml(sub,p)+
+     '<p class="dim">Cadeira e comissão são <b>prévia — nada oficial</b>; com comanda aberta, trate como prévia. Comparação entre períodos (cadeira da unidade):</p>'+
+     ["ontem","semana","fechada","passada","mes"].map(function(k){
+       var x=DATA.SUBTOTAL[k][u];
+       return '<div class="item"><span class="t"><b>'+esc(DATA.PERIOD_LABEL[k])+'</b><span class="dim">'+x.clientes+" atendimentos · "+(x.servicos!=null?x.servicos+" serviços":"serviços não registrado")+"</span></span><b>"+
+        (x.cadeira!=null?brl(x.cadeira):'<span class="nr">não registrado</span>')+"</b></div>"}).join("")+
+     '<div class="grid">'+statBox("Pace do mês (dezembro)",pct1(pace.pct),brl(pace.valor)+" de "+brl0(pace.meta))+"</div>"+
      '<p class="dim">Este é o máximo financeiro da Central do líder. Vencidas, atrasadas e cobrança não entram aqui.</p>';
   }else if(act==="recompra"){
-    body="<h3>Recompra vencida</h3>"+bs.map(function(b){return nrRow(b.nome,"recompra vencida por barbeiro/cliente")}).join("")+
-     '<p class="dim">A rotina ainda não coleta recompra por barbeiro. Sem número inventado.</p>';
+    body="<h3>Recompra vencida — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+bs.map(function(b){return nrRow(b.nome,"recompra vencida no período, por barbeiro/cliente")}).join("")+
+     '<p class="dim">A rotina ainda não coleta recompra por barbeiro nem por período. Sem número inventado.</p>';
   }else if(act==="clientes"){
-    body="<h3>Clientes novos e inativos</h3>"+bs.map(function(b){return nrRow(b.nome,"clientes novos no período")}).join("")+
+    body="<h3>Clientes novos e inativos — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+
+     "<p class='dim'>Atendimentos do período na unidade: "+sub.clientes+" · serviços: "+(sub.servicos!=null?sub.servicos:"não registrado")+". Atendimento não é cliente novo nem cliente distinto.</p>"+
+     bs.map(function(b){return nrRow(b.nome,"clientes novos no período ("+b[p].clientes+" atendimentos)")}).join("")+
      nrRow("Inativos e ex-assinantes da unidade","foto única antiga, fora do app")+
      '<p class="dim">A rotina ainda não coleta novos/inativos por unidade para o app.</p>';
   }else if(act==="skills"){
-    body="<h3>Skills da equipe — vídeos</h3>"+bs.map(function(b){var sk=skillsFor(b);
-      return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b>'+sk.aulas.map(function(a){
+    body="<h3>Skills da equipe — vídeos · "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+
+     '<p class="dim">Resultado do período por barbeiro abaixo; a indicação de aula usa a semana fechada e o mês, rotulados na análise de cada barbeiro.</p>'+
+     bs.map(function(b){var sk=skillsFor(b),s=b[p];
+      return '<div class="item"><span class="t"><b>'+esc(b.nome)+'</b><span class="dim">período: '+s.clientes+" atendimentos · "+s.extras+" extras · "+s.produtos+" produtos</span>"+sk.aulas.map(function(a){
         return '<span class="dim">🎬 '+esc(a[1])+' — viu ou não viu: <b class="nr">não registrado</b></span>'}).join("")+'</span></div>'}).join("")+
      '<p class="dim">Só os nomes dos vídeos. Quem viu ou não viu cada um fica <b class="nr">não registrado</b> até a rotina coletar a visualização no Cash Barber Skills — sem inventar.</p>';
   }else if(act==="comandas"){
-    body="<h3>Comandas abertas</h3>"+nrRow(unit.nome,"comandas abertas por unidade")+
-     '<p class="dim">Quando houver comanda aberta, os números do período são prévia. A rotina ainda não traz a lista por unidade.</p>';
+    body="<h3>Comandas abertas — "+esc(DATA.PERIOD_LABEL[p])+"</h3>"+nrRow(unit.nome,"comandas abertas por unidade neste período")+
+     '<p class="dim">Se houver comanda aberta, os números do período são <b>prévia</b>. Nesta foto ('+esc(DATA.capturedLabel)+') as comandas de segunda estavam fechadas; a lista de comandas abertas por unidade ainda não é coletada — fica <b>não registrado</b>, sem estimativa.</p>';
   }
   return head+body+"</section>";
 }
@@ -412,7 +555,10 @@ function renderGestao(){
   var html=header()+installBanner()+"<h1>Gestão</h1>"+periodChips();
   if(state.role==="dono"){
     var p=DATA.PACE;
-    html+='<section class="card"><h2>Rede Sir Mustache</h2><div class="big">'+pct1(p.rede.pct)+'</div>'+
+    var subRede=DATA.SUBTOTAL[state.period].rede;
+    html+='<section class="card"><h2>Rede Sir Mustache</h2>'+
+     "<h3>Resultado completo da rede — "+esc(DATA.PERIOD_LABEL[state.period])+"</h3>"+periodSummaryHtml(subRede,state.period)+
+     '<h3>Pace de dezembro (mês — não muda com o período)</h3><div class="big">'+pct1(p.rede.pct)+'</div>'+
      '<p class="dim">Pace de dezembro: '+brl(p.rede.valor)+" de "+brl0(p.rede.meta)+" · "+esc(p.composicao)+
      "<br>Projeção de fechamento: "+brl0(p.projecao)+" ("+pct1(p.projecaoPct)+" da meta) · hoje pede "+brl0(p.hojePede)+" · ainda caem "+brl0(p.aCair)+" · precisa de comanda "+brl0(p.faltaComandas)+
      "<br>Assinaturas vendidas hoje: "+DATA.EXTRA.assinaturasTotais.hoje.total+" no total da rede ("+DATA.EXTRA.assinaturasTotais.hoje.barbeiros+" por barbeiro · "+DATA.EXTRA.assinaturasTotais.hoje.outras+" outras origens/sem vendedor) · semana "+DATA.EXTRA.assinaturasTotais.semana.total+" ("+DATA.EXTRA.assinaturasTotais.semana.barbeiros+" por barbeiros · "+DATA.EXTRA.assinaturasTotais.semana.outras+" outras) · mês "+DATA.EXTRA.assinaturasTotais.mes.total+" ("+DATA.EXTRA.assinaturasTotais.mes.barbeiros+" por barbeiros · "+DATA.EXTRA.assinaturasTotais.mes.outras+" outras origens)"+
@@ -433,11 +579,16 @@ function statBox(label,value,sub){
 function barberStats(b,p){
   var s=b[p],pm=s.produtosMeta||s.prodMeta;
   return '<div class="grid">'+
-   statBox("Atendimentos",s.clientes!=null?String(s.clientes):null,s.servicos!=null?s.servicos+" serviços":"")+
+   statBox("Atendimentos",s.clientes!=null?String(s.clientes):null,"clientes atendidos no período")+
+   statBox("Serviços",s.servicos!=null?String(s.servicos):null,s.servicos!=null?"contagem unitária":"não registrado neste período")+
    statBox("Extras",s.extras+(s.extrasMeta?" / "+s.extrasMeta:""),s.extrasMeta?pctOf(s.extras||0,s.extrasMeta)+"% da meta":"")+
    statBox("Produtos",s.produtos+(pm?" / "+pm:""),pm?pctOf(s.produtos,pm)+"% da meta":"")+
    statBox("Sem clube",s.semClube!=null?String(s.semClube):null,s.semClube!=null?"atendimentos avulsos":"não registrado neste período")+
    statBox("Assinaturas vendidas",s.assinaturas!=null?String(s.assinaturas):null,"")+
+   statBox("Cadeira",s.cadeira!=null?brl(s.cadeira):null,s.cadeira!=null?"prévia PUMP — nada oficial":"não registrado neste período")+
+   statBox("Comissão de serviços",s.comissao!=null?brl(s.comissao):null,s.comissao!=null?"prévia — nada oficial":"não registrado neste período")+
+   statBox("Faturamento de serviços",s.fatServ!=null?brl(s.fatServ):null,s.fatServ!=null?"serviços avulsos/extras":"não registrado neste período")+
+   statBox("Produtos em R$",s.produtosRs!=null?brl(s.produtosRs):null,s.produtosRs!=null?"venda de produtos":"não registrado neste período")+
    "</div>"+
    (s.semClube!=null
      ?'<p class="dim">Sem clube = atendimentos avulsos no período. Parte é cliente de porta sem cadastro — é atendimento, não cliente distinto.</p>'
@@ -446,12 +597,17 @@ function barberStats(b,p){
 
 var META_DIA_EXTRAS={murilo:8,samuel:6,simas:3,redy:3,gabriel:5,juan:4,alexandre:2,rubilar:3,ozzy:3};
 function faltaMeta(s,meta){return meta==null?null:Math.max(0,meta-(s||0))}
-function barberMetas(b){
+function barberMetas(b,p){
   var md=META_DIA_EXTRAS[b.id],hoje=b.ontem,sem=b.semana,mes=b.mes;
   var diaHtml=md==null?'<b class="nr">não registrado</b>':
     hoje.extras+" de "+md+" extras ("+pctOf(hoje.extras,md)+"%) — "+(hoje.extras>=md?"bateu a meta do dia ✓":"faltam "+(md-hoje.extras)+" extras");
   function linha(rotulo,html){return '<div class="item"><span class="t"><b>'+rotulo+'</b></span><span>'+html+'</span></div>'}
-  return '<section class="card"><h2>Meta do dia e o que falta</h2>'+
+  var sel=b[p],selPm=sel.produtosMeta||sel.prodMeta;
+  return '<section class="card"><h2>Meta do período e o que falta</h2>'+
+   linha("Período selecionado · "+DATA.PERIOD_LABEL[p],
+     sel.clientes+" atendimentos · "+(sel.servicos!=null?sel.servicos+" serviços":"serviços não registrado")+"<br>"+
+     sel.extras+(sel.extrasMeta?"/"+sel.extrasMeta+" extras ("+pctOf(sel.extras,sel.extrasMeta)+"%) — faltam "+faltaMeta(sel.extras,sel.extrasMeta):" extras (meta do período não registrada)")+"<br>"+
+     sel.produtos+(selPm?"/"+selPm+" produtos ("+pctOf(sel.produtos,selPm)+"%) — faltam "+faltaMeta(sel.produtos,selPm):" produtos (meta do período não registrada)"))+
    linha("Hoje · "+DATA.PERIOD_LABEL.ontem,diaHtml+"<br><span class='dim'>produtos hoje: "+hoje.produtos+" (meta diária de produtos: não registrado)</span>")+
    linha("Dia seguinte",'<b class="nr">não registrado</b> <span class="dim">— ainda não aconteceu/coletado</span>')+
    linha("Terça",'<b class="nr">não registrado</b> <span class="dim">— sem coleta por dia da semana no app ainda</span>')+
@@ -473,7 +629,7 @@ function renderBarber(){
    '<button class="btn sec" onclick="state.barber=null;render()">‹ Voltar pra gestão</button>'+
    "<h1>"+esc(b.nome)+"</h1><p class='dim'>"+esc(DATA.UNITS[b.unidade].nome)+(b.lider?" · líder da unidade":"")+"</p>"+periodChips()+
    '<section class="card"><h2><span class="dot '+st.status+'"></span>'+esc(st.label)+'</h2><p class="dim">'+esc(st.why)+"</p>"+
-   barberStats(b,p)+barberMetas(b)+
+   barberStats(b,p)+barberMetas(b,p)+
    "<h3>O que fez</h3><ul>"+fd.fez.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"+
    "<h3>O que deixou de fazer</h3><ul>"+fd.deixou.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></section>"+
    '<section class="card"><h2>Plano estratégico da semana</h2><p><b>Foco:</b> '+esc(plan.foco)+"</p>"+
@@ -514,6 +670,7 @@ function arteRows(u,p){
     var meta=(s.extrasMeta&&pm)?(s.extras>=s.extrasMeta&&s.produtos>=pm):null;
     return {nome:b.id==="gabriel"?"Gabriel Nog.":firstName(b.nome),meta:meta,
       atend:s.clientes!=null?String(s.clientes):"não registrado",
+      serv:s.servicos!=null?String(s.servicos):"não registrado",
       extras:s.extras+(s.extrasMeta?"/"+s.extrasMeta:""),
       prod:s.produtos+(pm?"/"+pm:""),
       semClube:s.semClube!=null?String(s.semClube):"não registrado",
@@ -530,10 +687,11 @@ function fitText(ctx,text,x,y,maxW,size,weight,color,align){
 function drawArte(){
   var canvas=$("arte");if(!canvas)return;
   var u=imgUnit(),p=state.imgPeriod,rows=arteRows(u,p),info=IMG_PERIOD[p];
-  var temNaoReg=rows.some(function(r){return [r.atend,r.semClube,r.assin].indexOf("não registrado")>=0});
+  var temNaoReg=rows.some(function(r){return [r.atend,r.serv,r.semClube,r.assin].indexOf("não registrado")>=0});
   var temSemClube=rows.some(function(r){return r.semClube!=="não registrado"});
   var notas=[p==="ontem"?"Extras e produtos = só o feito do dia (ontem não tem meta registrada)."
       :"Extras e produtos = feito/meta do período. Meta batida = extras + produtos.",
+    "Atendimento ≠ serviço (unitário): cabelo + barba + sobrancelha = 1 atendimento e 3 serviços.",
     "Sem clube = atendimentos avulsos no período. Assinaturas = vendidas pelo barbeiro."];
   if(temSemClube)notas.push("Parte do sem clube é cliente de porta sem cadastro: atendimento avulso, não cliente distinto.");
   if(temNaoReg)notas.push("“não registrado” = esse recorte não foi coletado neste período, sem estimativa.");
@@ -545,7 +703,7 @@ function drawArte(){
   ctx.fillStyle=OR;ctx.fillRect(0,0,W,14);
   fitText(ctx,info.titulo,48,102,W-96,52,"800",WH,"left");
   fitText(ctx,"UNIDADE "+u+" · "+UNIT_BAIRRO[u]+" · "+info.quando,48,152,W-96,32,"400",OR,"left");
-  var cols=[["ATEND.",348],["EXTRAS",478],["PROD.",608],["SEM CLUBE",752],["ASSINATURAS",932]];
+  var cols=[["ATEND.",330],["SERVIÇOS",452],["EXTRAS",574],["PROD.",682],["SEM CLUBE",812],["ASSIN.",952]];
   var y=206;
   fitText(ctx,"BARBEIRO",60,y,240,22,"700",GR,"left");
   cols.forEach(function(c){fitText(ctx,c[0],c[1],y,150,21,"700",GR,"center")});
@@ -556,8 +714,8 @@ function drawArte(){
     fitText(ctx,r.nome,64,y+44,250,34,"800",WH,"left");
     fitText(ctx,r.meta===null?"meta não registrada":(r.meta?"META BATIDA ✓":"não bateu a meta"),
       64,y+80,250,21,"700",r.meta===null?GR:(r.meta?GREEN:RED),"left");
-    [r.atend,r.extras,r.prod,r.semClube,r.assin].forEach(function(v,i){
-      fitText(ctx,v,cols[i][1],y+60,138,36,"800",v==="não registrado"?GR:WH,"center")});
+    [r.atend,r.serv,r.extras,r.prod,r.semClube,r.assin].forEach(function(v,i){
+      fitText(ctx,v,cols[i][1],y+60,112,34,"800",v==="não registrado"?GR:WH,"center")});
     y+=112;
   });
   y+=22;
@@ -589,10 +747,10 @@ function compartilharArte(btn){
 function renderImagem(){
   var u=imgUnit();state.imgUnit=u;
   var html=header()+"<h1>Gerar imagem</h1>"+
-   '<p class="dim">Arte do resumo por unidade, pronta pra mandar pro líder. Escolhe o período e a unidade — os números são os mesmos da Gestão; recorte que não foi coletado sai como <b>não registrado</b>, sem estimativa.'+
+   '<p class="dim">Arte do resumo por unidade, pronta pra mandar pro líder. Escolha o período e a unidade — os números são os mesmos da Gestão; recorte que não foi coletado sai como <b>não registrado</b>, sem estimativa.'+
    (state.role==="lider"?" Você só gera a arte da sua unidade.":"")+"</p>"+
    '<div class="chips" role="group" aria-label="Período da imagem">'+Object.keys(PERIOD_LABELS).map(function(p){
-     return '<button class="chip '+(state.imgPeriod===p?"on":"")+'" onclick="state.imgPeriod=\''+p+'\';render()">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+calBox("img")+
+     return '<button type="button" class="chip '+(state.imgPeriod===p?"on":"")+'" aria-pressed="'+(state.imgPeriod===p)+'" onclick="setPeriod(\''+p+'\',\'img\')">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+calBox("img")+
    '<p class="dim">'+esc(DATA.PERIOD_LABEL[state.imgPeriod])+"</p>"+
    '<div class="chips" role="group" aria-label="Unidade da imagem">'+visibleUnits().map(function(x){
      return '<button class="chip '+(x===u?"on":"")+'" onclick="state.imgUnit=\''+x+'\';render()">'+esc(DATA.UNITS[x].nome)+"</button>"}).join("")+"</div>"+
@@ -600,7 +758,7 @@ function renderImagem(){
    '<div style="height:12px"></div><div class="row">'+
    '<button class="btn" onclick="baixarArte()">Baixar PNG</button>'+
    '<button class="btn sec" onclick="compartilharArte(this)">Compartilhar</button></div>'+
-   '<p class="dim">Sem clube = atendimentos avulsos (parte é cliente de porta sem cadastro — atendimento, não cliente distinto). Assinaturas na arte = vendidas pelos barbeiros da unidade; total da rede com outras origens: hoje 0 · semana 5 · mês 53.</p>';
+   '<p class="dim">Sem clube = atendimentos avulsos (parte é cliente de porta sem cadastro — atendimento, não cliente distinto). Atendimento ≠ serviço: serviços em contagem unitária. Assinaturas na arte = vendidas pelos barbeiros da unidade; total da rede com outras origens, só onde foi coletado: hoje '+DATA.EXTRA.assinaturasTotais.hoje.total+" · semana "+DATA.EXTRA.assinaturasTotais.semana.total+" · mês "+DATA.EXTRA.assinaturasTotais.mes.total+"; semana fechada e semana passada: total da rede <b>não registrado</b> (só o vendido por barbeiro).</p>";
   $("app").innerHTML=html;
   drawArte();
 }
@@ -768,7 +926,7 @@ function tvSelSummaryText(){
   var ids=Object.keys(state.tv.tvs),sel=tvSelectedIds();
   var names=function(l){return l.map(function(id){return state.tv.tvs[id].name}).join(", ")};
   var rest=ids.filter(function(id){return sel.indexOf(id)<0});
-  if(!sel.length)return "Nenhuma TV marcada. Marca pelo menos uma TV — a desmarcada não recebe nada.";
+  if(!sel.length)return "Nenhuma TV marcada. Marque pelo menos uma TV — a desmarcada não recebe nada.";
   return "Selecionadas ("+sel.length+" de "+ids.length+"): "+names(sel)+"."+
     (rest.length?" Não vai mexer em: "+names(rest)+" — fica exatamente como está.":"");
 }
@@ -787,7 +945,7 @@ function syncTvSelUI(){
   var btns=document.querySelectorAll(".tvPublishBtn");
   Array.prototype.forEach.call(btns,function(b){
     if(!tvPublishing){b.disabled=!sel.length;
-      b.textContent=sel.length?"Publicar nas TVs selecionadas ("+sel.length+")":"Marca uma TV pra publicar"}})
+      b.textContent=sel.length?"Publicar nas TVs selecionadas ("+sel.length+")":"Marque uma TV pra publicar"}})
 }
 function tvSelBoxesHtml(){
   var sel=tvSelectedIds();
@@ -802,13 +960,13 @@ function renderTvs(){
   loadTv();
   var html=header()+"<h1>TVs</h1>";
   if(!state.tv){$("app").innerHTML=html+'<p class="dim">Ligando as TVs…</p>';return}
-  if(state.tv.error){$("app").innerHTML=html+'<p role="alert">Não consegui ler a playlist das TVs agora ('+esc(state.tv.error)+'). Confere a internet e abre de novo.</p>';return}
+  if(state.tv.error){$("app").innerHTML=html+'<p role="alert">Não consegui ler a playlist das TVs agora ('+esc(state.tv.error)+'). Confira a internet e abra de novo.</p>';return}
   var tvs=state.tv.tvs,ids=Object.keys(tvs),sel=state.tvSel&&tvs[state.tvSel]?state.tvSel:ids[0],tv=tvs[sel];
   html+='<div class="notice">'+(state.tvEdited?
-    "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperta <b>Publicar</b> ali em cima, no card Postar nas TVs.":
+    "✏️ Você tem alterações nesta tela que ainda <b>não foram publicadas</b>. Aperte <b>Publicar</b> ali em cima, no card Postar nas TVs.":
     "✅ No ar · última publicação "+esc(new Date(state.tv.publishedAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo"})))+"</div>";
   html+='<section class="card"><h2>Postar nas TVs</h2>'+
-   '<p class="dim" style="margin-top:0">1) Escolhe a foto/vídeo ou cola o link &nbsp;·&nbsp; 2) Marca as TVs &nbsp;·&nbsp; 3) Aperta Publicar. Pronto — vai só nas marcadas, sem descer pra publicar a lista depois.</p>'+
+   '<p class="dim" style="margin-top:0">1) Escolha a foto/vídeo ou cole o link &nbsp;·&nbsp; 2) Marque as TVs &nbsp;·&nbsp; 3) Aperte Publicar. Pronto — vai só nas marcadas, sem descer pra publicar a lista depois.</p>'+
    '<p style="margin:0 0 2px"><b>1 · Foto ou vídeo do celular</b></p>'+
    '<label class="gallerybtn" for="tvfile">🖼️ Escolher foto ou vídeo da galeria</label>'+
    '<input id="tvfile" type="file" accept="image/*,video/*" onchange="addTvFile(this)">'+
@@ -816,7 +974,7 @@ function renderTvs(){
    '<label for="tvlink">Ou cola um link (Instagram, YouTube, Vimeo ou direto)</label>'+
    '<input id="tvlink" type="url" placeholder="Cola o link aqui" autocomplete="off">'+
    '<label for="tvtitle">Título</label><input id="tvtitle" type="text" placeholder="Ex.: Assinatura Club Mustache">'+
-   '<p style="margin:12px 0 4px"><b>2 · Entrar em quais TVs?</b> <span class="dim">Marca só as que vão receber. A desmarcada não recebe e fica exatamente como está.</span></p>'+tvSelBoxesHtml()+
+   '<p style="margin:12px 0 4px"><b>2 · Entrar em quais TVs?</b> <span class="dim">Marque só as que vão receber. A desmarcada não recebe e fica exatamente como está.</span></p>'+tvSelBoxesHtml()+
    '<div style="height:10px"></div>'+
    '<button class="btn tvPublishBtn" id="tvPublishBtn" onclick="publishTv()">Publicar nas TVs selecionadas ('+tvSelectedIds().length+')</button>'+
    '<p class="dim" id="tvPublishMsg" role="status" aria-live="polite"></p>'+
@@ -846,7 +1004,7 @@ function renderTvs(){
    "</section>";
   var seen={},lib=[];
   ids.forEach(function(id){tvs[id].items.forEach(function(it){var k=it.src||it.title;if(!seen[k]){seen[k]=1;lib.push(it)}})});
-  html+='<section class="card"><h2>Biblioteca</h2><p class="dim">Mídias que já estão nas TVs. Toca em + pra colocar na TV selecionada.</p>'+
+  html+='<section class="card"><h2>Biblioteca</h2><p class="dim">Mídias que já estão nas TVs. Toque em + pra colocar na TV selecionada.</p>'+
    lib.map(function(it,i){return '<div class="item">'+thumbHtml(it,"lib"+i)+'<span class="t"><b>'+esc(it.title)+'</b><span class="dim">'+esc(tvKindLabel(it)[1])+"</span></span>"+
      '<button class="iconbtn" aria-label="Adicionar na TV selecionada" onclick="libAdd('+i+')">+</button></div>'}).join("")+"</section>";
   window._lib=lib;
@@ -860,12 +1018,12 @@ function stagedTvHtml(){
   if(!st)return "";
   return '<div class="item" style="margin-top:10px">'+
    (st.preview?'<img src="'+st.preview+'" alt="" style="width:45px;height:80px;object-fit:cover;border-radius:10px;flex:0 0 45px">':'<span style="width:45px;height:80px;display:flex;align-items:center;justify-content:center;flex:0 0 45px">🎬</span>')+
-   '<span class="t"><b>'+esc(st.item.title)+'</b><span class="dim">pronta — marca as TVs e aperta Publicar</span></span>'+
+   '<span class="t"><b>'+esc(st.item.title)+'</b><span class="dim">pronta — marque as TVs e aperte Publicar</span></span>'+
    '<button class="iconbtn" aria-label="Tirar esta mídia" onclick="window._tvStaged=null;render()">✕</button></div>';
 }
 function addTvItem(item){
   var sel=tvSelectedIds();
-  if(!sel.length){var m=$("tvmsg");if(m)m.textContent="Marca pelo menos uma TV em “Entrar em quais TVs?” — nenhuma marcada, a mídia não entra em nenhuma.";return false}
+  if(!sel.length){var m=$("tvmsg");if(m)m.textContent="Marque pelo menos uma TV em “Entrar em quais TVs?” — nenhuma marcada, a mídia não entra em nenhuma.";return false}
   sel.forEach(function(id){state.tv.tvs[id].items.push(JSON.parse(JSON.stringify(item)))});
   state.tvEdited=true;
   return true;
@@ -897,14 +1055,14 @@ function addTvFile(input){
   var fname="app-"+Date.now().toString(36)+"."+ext.toLowerCase();
   function stage(dataB64,preview,kind,fileName){
     if(dataB64.length>5200000){
-      var m=$("tvmsg");if(m)m.textContent="Esse arquivo é grande demais pras TVs (limite ~4 MB). Escolhe um menor ou manda pro Mustachinho comprimir.";
+      var m=$("tvmsg");if(m)m.textContent="Esse arquivo é grande demais pras TVs (limite ~4 MB). Escolha um menor ou mande pro Mustachinho comprimir.";
       return;
     }
     if(!window._tvUploads)window._tvUploads={};
     window._tvUploads[fileName]=dataB64;
     window._tvStaged={item:{kind:kind,title:title,pending:{type:"upload",file:fileName}},preview:preview||""};
     render();
-    var m2=$("tvmsg");if(m2)m2.textContent="Foto pronta. Marca as TVs que vão receber e aperta Publicar.";
+    var m2=$("tvmsg");if(m2)m2.textContent="Foto pronta. Marque as TVs que vão receber e aperte Publicar.";
   }
   var reader=new FileReader();
   reader.onload=function(){
@@ -957,7 +1115,7 @@ function tvHasKey(){return !!tvKey()}
 function tvSaveKey(k){try{localStorage.setItem(TV_KEY_LS,k)}catch(e){}}
 function tvSaveOauth(o){try{localStorage.setItem(TV_OAUTH_LS,JSON.stringify(o))}catch(e){}}
 function tvClearKey(){try{localStorage.removeItem(TV_KEY_LS);localStorage.removeItem(TV_OAUTH_LS)}catch(e){}}
-function removeTvKey(){tvClearKey();render();tvMsg("Desconectado deste aparelho. Pra publicar de novo, toca em Conectar uma vez.")}
+function removeTvKey(){tvClearKey();render();tvMsg("Desconectado deste aparelho. Pra publicar de novo, toque em Conectar uma vez.")}
 function tvSaveTokens(t){
   var old=tvOauth()||{};
   tvSaveOauth({access_token:t.access_token,
@@ -1008,12 +1166,12 @@ function downloadPlaylistTv(){
 function publishTv(){
   if(tvPublishing)return;
   var sel=tvSelectedIds();
-  if(!sel.length){tvMsg("Marca pelo menos uma TV pra publicar. Nenhuma marcada = nada é publicado.",true);syncTvSelUI();return}
+  if(!sel.length){tvMsg("Marque pelo menos uma TV pra publicar. Nenhuma marcada = nada é publicado.",true);syncTvSelUI();return}
   window._tvPublishSel=sel.slice();
   /* mídia escolhida (foto/link) entra agora, só nas TVs marcadas */
   var linkItem=tvLinkItem();
   if(linkItem&&window._tvStaged){
-    tvMsg("Escolhe uma mídia por vez: ou a foto escolhida ou o link. Tira uma e aperta Publicar de novo.",true);return;
+    tvMsg("Escolha uma mídia por vez: ou a foto escolhida ou o link. Tire uma e aperte Publicar de novo.",true);return;
   }
   var staged=linkItem?{item:linkItem}:window._tvStaged;
   if(staged){
@@ -1065,7 +1223,7 @@ function openTvPublishModal(){
   var ov=document.createElement("div");ov.className="modal-overlay";ov.id="tvPublishModal";
   ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tvPublishTitle">'+
    '<h2 id="tvPublishTitle">Publicar em quais TVs?</h2>'+
-   '<p class="dim">Marca só as TVs que vão receber esta playlist. A que ficar desmarcada continua exatamente como está no canal — não muda nada nela.</p>'+
+   '<p class="dim">Marque só as TVs que vão receber esta playlist. A que ficar desmarcada continua exatamente como está no canal — não muda nada nela.</p>'+
    ids.map(function(id){
      var tv=state.tv.tvs[id],checked=saved.indexOf(id)>=0;
      return '<label class="pubtv'+(checked?" sel":"")+'"><input type="checkbox" data-tv-id="'+esc(id)+'" data-tvsel="'+esc(id)+'"'+(checked?" checked":"")+' onchange="setTvSelected(\''+id+'\',this.checked);updateTvPublishSummary()">'+
@@ -1103,7 +1261,7 @@ function confirmPublishTv(){
   var sel=updateTvPublishSummary();
   if(!sel.length){
     var err=$("tvPublishErr");
-    if(err){err.textContent="Marca pelo menos uma TV pra publicar. Nenhuma marcada = nada é publicado.";err.style.color="var(--red)";err.style.fontWeight="800"}
+    if(err){err.textContent="Marque pelo menos uma TV pra publicar. Nenhuma marcada = nada é publicado.";err.style.color="var(--red)";err.style.fontWeight="800"}
     return;
   }
   window._tvPublishSel=sel.slice();state.tvPublishSel=sel.slice();
@@ -1204,23 +1362,23 @@ function doPublishTv(key,selectedIds,jaRenovou){
         if(nova){doPublishTv(nova,sel,true)}
         else{tvPublishing=false;tvSetPublishing(false);
           tvClearKey();closeTvPublishModal();render();
-          tvMsg("A conexão venceu. Toca em Publicar e aprova uma vez — depois é só publicar.",true);}
+          tvMsg("A conexão venceu. Toque em Publicar e aprove uma vez — depois é só publicar.",true);}
       });
       return;
     }else if(e&&e.tvErr==="key"){
       tvClearKey();closeTvPublishModal();render();
-      tvMsg("A conexão venceu. Toca em Publicar e aprova uma vez — depois é só publicar.",true);
+      tvMsg("A conexão venceu. Toque em Publicar e aprove uma vez — depois é só publicar.",true);
       return;
     }else if(e&&e.tvErr==="conflict"){
-      text="Outra publicação entrou na frente e deu conflito. Confere a seleção e aperta Publicar de novo.";
+      text="Outra publicação entrou na frente e deu conflito. Confira a seleção e aperte Publicar de novo.";
     }else if(e&&e.tvErr==="noupload"){
-      text="A mídia “"+(e.title||"nova")+"” foi escolhida numa sessão anterior e o arquivo não tá mais neste aparelho. Remove ela da playlist, escolhe a foto de novo e aperta Publicar.";
+      text="A mídia “"+(e.title||"nova")+"” foi escolhida numa sessão anterior e o arquivo não tá mais neste aparelho. Remova ela da playlist, escolha a foto de novo e aperte Publicar.";
     }else if(e&&e.tvErr==="badchannel"){
-      text="Não consegui ler a playlist atual do canal — nada foi publicado, pra não sobrescrever nenhuma TV. Tenta de novo em instantes.";
+      text="Não consegui ler a playlist atual do canal — nada foi publicado, pra não sobrescrever nenhuma TV. Tente de novo em instantes.";
     }else if(e&&e.tvErr==="http"){
-      text="O canal das TVs recusou a publicação (erro "+e.status+"). Tenta de novo em instantes; se repetir, avisa o Mustachinho.";
+      text="O canal das TVs recusou a publicação (erro "+e.status+"). Tente de novo em instantes; se repetir, avisa o Mustachinho.";
     }else{
-      text="Sem internet ou conexão falhou — nada foi publicado. Confere a internet e tenta de novo.";
+      text="Sem internet ou conexão falhou — nada foi publicado. Confira a internet e tente de novo.";
     }
     if(!(e&&e.tvErr==="key")){
       var m=$("tvPublishErr");
@@ -1237,14 +1395,14 @@ function tvConnectMsg(text,isError){
 function tvInstallHtml(){
   return '<p class="dim">Se publicar der erro de acesso, o app precisa estar <b>instalado só no repo tv-sir-mustache-feed</b>: '+
    '<a target="_blank" rel="noopener" href="'+TV_APP_INSTALL_URL+'">instalar o app TV Sir Mustache Publicar</a> '+
-   '(escolhe <b>Only select repositories → tv-sir-mustache-feed</b>). Depois volta e conecta de novo.</p>';
+   '(escolha <b>Only select repositories → tv-sir-mustache-feed</b>). Depois volta e conecta de novo.</p>';
 }
 function openTvKeyModal(trocar){
   closeTvKeyModal();
   var ov=document.createElement("div");ov.className="modal-overlay";ov.id="tvKeyModal";
   ov.innerHTML='<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tvKeyTitle">'+
    '<h2 id="tvKeyTitle">'+(trocar?"Reconectar":"Conectar uma vez")+"</h2>"+
-   '<p class="dim">Sem gerar nem colar chave. Toca em <b>Conectar</b>, o app mostra um código de 8 letras, tu aprova no GitHub e pronto: depois é só marcar as TVs e publicar. Fica salvo só neste aparelho.</p>'+
+   '<p class="dim">Sem gerar nem colar chave. Toque em <b>Conectar</b>, o app mostra um código de 8 letras, você aprova no GitHub e pronto: depois é só marcar as TVs e publicar. Fica salvo só neste aparelho.</p>'+
    '<div id="tvConnectArea"><button class="btn" id="tvConnectBtn" onclick="startTvDeviceFlow()">Conectar</button></div>'+
    '<p class="dim" id="tvConnectMsg" role="status" aria-live="polite"></p>'+
    tvInstallHtml()+
@@ -1282,14 +1440,14 @@ function startTvDeviceFlow(){
     pollTvDevice(d.device_code,(d.interval||5)*1000,Date.now()+(d.expires_in||900)*1000);
   }).catch(function(){
     if(btn){btn.disabled=false;btn.textContent="Conectar"}
-    tvConnectMsg("Não consegui gerar o código neste navegador (o GitHub pode bloquear essa chamada direta). Tenta de novo; se repetir, usa o “Colar chave manualmente” aqui embaixo — ou manda pro Mustachinho publicar por ti.",true);
+    tvConnectMsg("Não consegui gerar o código neste navegador (o GitHub pode bloquear essa chamada direta). Tente de novo; se repetir, use o “Colar chave manualmente” aqui embaixo — ou mande pro Mustachinho publicar por você.",true);
   });
 }
 function pollTvDevice(deviceCode,intervalMs,deadline){
   if(tvDeviceTimer)clearTimeout(tvDeviceTimer);
   tvDeviceTimer=setTimeout(function(){
     if(!$("tvKeyModal"))return; /* cancelou */
-    if(Date.now()>deadline){tvConnectMsg("O código expirou. Toca em Conectar pra gerar outro.",true);
+    if(Date.now()>deadline){tvConnectMsg("O código expirou. Toque em Conectar pra gerar outro.",true);
       var a=$("tvConnectArea");if(a)a.innerHTML='<button class="btn" id="tvConnectBtn" onclick="startTvDeviceFlow()">Conectar</button>';return}
     tvFormPost("https://tv-connect-proxy.vercel.app/api/github-device?step=token",{
       client_id:TV_CLIENT_ID,device_code:deviceCode,
@@ -1299,9 +1457,9 @@ function pollTvDevice(deviceCode,intervalMs,deadline){
       var err=t&&t.error;
       if(err==="authorization_pending"){pollTvDevice(deviceCode,intervalMs,deadline);return}
       if(err==="slow_down"){pollTvDevice(deviceCode,intervalMs+5000,deadline);return}
-      if(err==="expired_token"){tvConnectMsg("O código expirou. Toca em Conectar pra gerar outro.",true);return}
-      if(err==="access_denied"){tvConnectMsg("Aprovação negada no GitHub. Se foi sem querer, toca em Conectar e aprova.",true);return}
-      tvConnectMsg("O GitHub respondeu: "+(err||"erro desconhecido")+". Tenta conectar de novo.",true);
+      if(err==="expired_token"){tvConnectMsg("O código expirou. Toque em Conectar pra gerar outro.",true);return}
+      if(err==="access_denied"){tvConnectMsg("Aprovação negada no GitHub. Se foi sem querer, toque em Conectar e aprove.",true);return}
+      tvConnectMsg("O GitHub respondeu: "+(err||"erro desconhecido")+". Tente conectar de novo.",true);
     }).catch(function(){pollTvDevice(deviceCode,intervalMs,deadline)});
   },intervalMs);
 }
@@ -1314,7 +1472,7 @@ function finishTvConnect(t){
       tvConnectMsg("Conectou, mas o app ainda não tem acesso ao canal. Instala o app só no repo tv-sir-mustache-feed pelo link aqui embaixo e conecta de novo.",true);
       return null;
     }
-    if(!r.ok){tvConnectMsg("Conectou, mas a conferência deu erro "+r.status+". Tenta publicar; se falhar, instala o app no repo pelo link abaixo.",true);return null}
+    if(!r.ok){tvConnectMsg("Conectou, mas a conferência deu erro "+r.status+". Tente publicar; se falhar, instale o app no repo pelo link abaixo.",true);return null}
     return r.json();
   }).then(function(repo){
     if(repo&&repo.permissions&&repo.permissions.push===false){
@@ -1322,7 +1480,7 @@ function finishTvConnect(t){
     }
     if(repo){closeTvKeyModal();render();publishTv()}
   }).catch(function(){
-    tvConnectMsg("Conectou, mas não deu pra conferir agora. Tenta publicar; se falhar, instala o app no repo pelo link abaixo.",true);
+    tvConnectMsg("Conectou, mas não deu pra conferir agora. Tente publicar; se falhar, instale o app no repo pelo link abaixo.",true);
   });
 }
 function closeTvKeyModal(){if(tvDeviceTimer){clearTimeout(tvDeviceTimer);tvDeviceTimer=null}var m=$("tvKeyModal");if(m)m.remove()}
@@ -1335,9 +1493,9 @@ function saveTvKeyAndPublish(){
   if(btn){btn.disabled=true;btn.textContent="Conferindo a chave…"}
   if(err)err.textContent="";
   fetch(TV_REPO_API,{headers:ghHeaders(key)}).then(function(r){
-    if(r.status===401){fail("Chave inválida — o GitHub recusou. Confere se colou a chave inteira, sem espaço, e tenta de novo. Nada foi salvo.");return null}
+    if(r.status===401){fail("Chave inválida — o GitHub recusou. Confira se você colou a chave inteira, sem espaço, e tente de novo. Nada foi salvo.");return null}
     if(r.status===403||r.status===404){fail("Essa chave não tem acesso ao canal das TVs. Gera de novo escolhendo Only select repositories → tv-sir-mustache-feed e Contents: Read and write — ou instala o app nesse repo e usa o Conectar. Nada foi salvo.");return null}
-    if(!r.ok){fail("O GitHub respondeu erro "+r.status+". Tenta de novo em instantes. Nada foi salvo.");return null}
+    if(!r.ok){fail("O GitHub respondeu erro "+r.status+". Tente de novo em instantes. Nada foi salvo.");return null}
     return r.json();
   }).then(function(repo){
     if(!repo)return;
@@ -1346,7 +1504,7 @@ function saveTvKeyAndPublish(){
     }
     tvSaveKey(key);closeTvKeyModal();render();publishTv();
   }).catch(function(){
-    fail("Sem internet ou conexão falhou — não deu pra conferir a chave. Confere a internet e tenta de novo. Nada foi salvo.");
+    fail("Sem internet ou conexão falhou — não deu pra conferir a chave. Confira a internet e tente de novo. Nada foi salvo.");
   });
 }
 /* ---------- Rádio sincronizada (playlist da equipe, padrão sem login, resiliente) ---------- */
@@ -1798,7 +1956,7 @@ function updateRadioNow() {
     btnEl.textContent = radioIntent ? "❚❚" : "▶";
     btnEl.setAttribute("aria-label", radioIntent ? "Pausar a playlist" : "Tocar a playlist ao vivo");
   }
-  if (statusEl) statusEl.textContent = radioIntent ? "Tocando a playlist no ponto ao vivo" : "Toca pra entrar na playlist ao vivo — sem login";
+  if (statusEl) statusEl.textContent = radioIntent ? "Tocando a playlist no ponto ao vivo" : "Toque pra entrar na playlist ao vivo — sem login";
   if (radioMsg) radioSetMsg(radioMsg);
 }
 /* ---------- Minha playlist (Spotify) — OPÇÃO, nunca o padrão ---------- */
@@ -2345,7 +2503,7 @@ function plRender() {
       loginText = "Spotify não respondeu aqui — a playlist sincronizada (sem login) tá tocando no lugar. Nada pra fazer: volta sozinho quando ele responder.";
       loginClass += " warn";
     } else if (plPreview) {
-      loginText = "⚠ Só prévia de 30 segundos neste navegador: sem Premium logado aqui a sincronia não se mantém. Entra no Premium pelo botão acima e aperta “Ressincronizar agora” — ou volta pra “Playlist sincronizada”, que não pede login nenhum.";
+      loginText = "⚠ Só prévia de 30 segundos neste navegador: sem Premium logado aqui a sincronia não se mantém. Entre no Premium pelo botão acima e aperte “Ressincronizar agora” — ou volte pra “Playlist sincronizada”, que não pede login nenhum.";
       loginClass += " warn";
     } else if (plFullTrackOk) {
       loginText = "✓ Música inteira neste navegador (Premium ok): sincronizado pelo relógio com as outras unidades.";
@@ -2761,7 +2919,7 @@ function plOnPlaybackUpdate(d) {
     }
     if (!plPreviewWarned && plSyncWanted) {
       plPreviewWarned = true;
-      plStatus("Aqui o Spotify tá tocando só prévia de 30 segundos (sem Premium logado neste navegador), então a sincronia não se mantém. Aperta “Entrar no Spotify Premium neste navegador”, entra sem dar play lá, volta e aperta “Ressincronizar agora”.");
+      plStatus("Aqui o Spotify tá tocando só prévia de 30 segundos (sem Premium logado neste navegador), então a sincronia não se mantém. Aperte “Entrar no Spotify Premium neste navegador”, entre sem dar play lá, volta e aperta “Ressincronizar agora”.");
     }
   } else if (plCurrent && plLastDurationMs > 35000 &&
       plLastDurationMs >= (plCurrent.durSec - 15) * 1000) {
@@ -2837,7 +2995,7 @@ function spotifyPanelHtml() {
     '<p class="dim"><b style="color:var(--red)">●</b> MINHA PLAYLIST · SPOTIFY (OPÇÃO)</p>' +
     '<p class="dim" id="plNowLabel">No ar agora • só dar play pra entrar junto</p>' +
     '<div style="font-size:26px;font-weight:900" id="plNowTitle">Mistura aleatória das 4 playlists</div>' +
-    '<p class="dim" id="plNowMeta">Aperta o play: entra na música e no ponto que já tão tocando nas outras unidades.</p>' +
+    '<p class="dim" id="plNowMeta">Aperte o play: você entra na música e no ponto que já tão tocando nas outras unidades.</p>' +
     '<div class="pl-actions">' +
       '<button type="button" class="btn" id="plPlayBtn" onclick="plTogglePlay()">▶ Dar play — entrar sincronizado</button>' +
       '<button type="button" class="btn sec" id="plSyncBtn" onclick="plResyncNow()">Ressincronizar agora</button>' +
@@ -2872,12 +3030,12 @@ function renderRadio() {
     '<div class="bar"><i id="radiobar" style="width:' + Math.min(100, r.offset / r.slot.slotSec * 100) + '%"></i></div>' +
     '<p class="dim" id="radionext">A seguir: ' + esc(next.title) + "</p>" +
     '<button class="play" id="radioplaybtn" aria-label="' + (radioIntent ? "Pausar a playlist" : "Tocar a playlist ao vivo") + '" onclick="toggleRadio()">' + (radioIntent ? "❚❚" : "▶") + "</button>" +
-    '<p><b id="radiostatus">' + (radioIntent ? "Tocando a playlist no ponto ao vivo" : "Toca pra entrar na playlist ao vivo — sem login") + "</b></p>" +
+    '<p><b id="radiostatus">' + (radioIntent ? "Tocando a playlist no ponto ao vivo" : "Toque pra entrar na playlist ao vivo — sem login") + "</b></p>" +
     '<p class="dim" id="radiomsg">' + esc(radioMsg) + "</p>" +
     '<label>Volume <input type="range" min="0" max="1" step="0.05" value="' + radioVolume + '" style="width:180px;vertical-align:middle" oninput="radioVolume=Number(this.value);radioApplyVolume()"></label>' +
     '<p class="dim">Playlist sincronizada da equipe · ' + musicas + " músicas + vinhetas a cada ~18 min · loop de " + Math.round(g.loopSec / 360) / 10 + "h sincronizado pelo relógio, igual ao link da equipe. <b>Aperta o play e pronto — sem login nenhum.</b> Vinheta do Barato do Dia troca sozinha pelo dia da semana. Se cair, ela volta sozinha no ponto ao vivo. <b>Bloqueia a tela do celular que ela continua tocando</b> — dá pra pausar e voltar pela tela de bloqueio (rev. 22/12).</p></section>" + spotifyPanelHtml();
   html += '<section id="gradeEditor" class="card' + (radioMode !== "grade" ? " hidden" : "") + '"><details><summary style="font-weight:800;cursor:pointer">Playlist completa (' + g.slots.length + " itens)</summary>" +
-    (state.radioEdited ? '<div class="notice">✏️ Alterações nesta lista ainda <b>não publicadas</b> — a rádio tocando segue a playlist da equipe. Aperta <b>Publicar a playlist</b> pra gerar o arquivo pronto.</div>' : "") +
+    (state.radioEdited ? '<div class="notice">✏️ Alterações nesta lista ainda <b>não publicadas</b> — a rádio tocando segue a playlist da equipe. Aperte <b>Publicar a playlist</b> pra gerar o arquivo pronto.</div>' : "") +
     state.radio.slots.map(function (s, i) {
       return '<div class="item"><span class="t"><b>' + esc(s.title) + '</b><span class="dim">' + esc(s.kind) + (s.artist ? " · " + esc(s.artist) : "") + " · " + Math.round(s.slotSec) + "s</span></span>" +
         '<button class="iconbtn" aria-label="Subir" onclick="moveSlot(' + i + ',-1)">↑</button>' +
@@ -2908,14 +3066,14 @@ function publishRadio() {
 /* ---------- instalar / render ---------- */
 function renderInstalar(){
   $("app").innerHTML=header()+"<h1>Instalar no iPhone</h1>"+
-   (isStandalone()?'<div class="notice">✅ Já tá instalado: tu abriu pelo ícone da tela inicial, em tela cheia, igual aplicativo.</div>':"")+
+   (isStandalone()?'<div class="notice">✅ Já tá instalado: você abriu pelo ícone da tela inicial, em tela cheia, igual aplicativo.</div>':"")+
    '<section class="card"><h2>Pelo Safari (igual aplicativo)</h2><ol style="line-height:1.7">'+
-   "<li>Abre este link no <b>Safari</b> do iPhone.</li>"+
-   "<li>Toca em <b>Compartilhar</b> (quadradinho com seta pra cima).</li>"+
-   "<li>Toca em <b>Adicionar à Tela de Início</b>.</li>"+
-   "<li>Confere o nome <b>Sir Mustache</b> e toca em <b>Adicionar</b>.</li></ol>"+
-   '<p class="dim">Pronto: vira ícone na tela inicial, clica e abre em tela cheia, sem barra de site. Atualiza sozinho quando a versão nova for publicada — não precisa baixar de novo.</p></section>'+
-   '<section class="card"><h2>Android</h2><p class="dim">Abre o link no Chrome → menu ⋮ → <b>Adicionar à tela inicial</b> / <b>Instalar app</b>.</p></section>'+
+   "<li>Abra este link no <b>Safari</b> do iPhone.</li>"+
+   "<li>Toque em <b>Compartilhar</b> (quadradinho com seta pra cima).</li>"+
+   "<li>Toque em <b>Adicionar à Tela de Início</b>.</li>"+
+   "<li>Confira o nome <b>Sir Mustache</b> e toque em <b>Adicionar</b>.</li></ol>"+
+   '<p class="dim">Pronto: vira ícone na tela inicial, você toca e abre em tela cheia, sem barra de site. Atualiza sozinho quando a versão nova for publicada — não precisa baixar de novo.</p></section>'+
+   '<section class="card"><h2>Android</h2><p class="dim">Abra o link no Chrome → menu ⋮ → <b>Adicionar à tela inicial</b> / <b>Instalar app</b>.</p></section>'+
    '<section class="card"><h2>Quem usa esta versão</h2><p class="dim">Dono vê tudo e edita TV/Rádio. Murilo só a Unidade I e Gabriel Nogueira só a Unidade II, pra usar relatório, plano e Skills na reunião. Unidade III sem líder: só o dono. Barbeiro não tem acesso. Nesta versão o PIN é trava de tela; login de verdade no servidor é o próximo passo.</p></section>';
 }
 function render(){

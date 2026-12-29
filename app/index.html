@@ -11,6 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sir Mustache">
 <meta name="theme-color" content="#ff6634">
+<meta name="app-build" content="2026-12-29-periodo-fixo-1">
+<meta http-equiv="Cache-Control" content="no-cache">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
@@ -120,6 +122,18 @@ body.light .leaderBtn.on{background:#ff6a00;color:#111}
 .cal-day:active{opacity:.8}
 .cal-blank{min-height:52px}
 .cal-err{background:var(--surface2);border:1px solid var(--red);border-radius:14px;padding:12px;margin:12px 0;line-height:1.5}
+/* Seletor de periodo SEMPRE visivel: fixo no topo da Gestao/Central do lider,
+   acima das acoes e do resultado, sem precisar rolar no celular. */
+.periodBar{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:40;background:var(--surface);border:2px solid var(--accent);border-radius:18px;padding:10px;margin:0 0 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.periodBar .pb-top{display:flex;align-items:center;gap:8px;margin:0 2px 8px}
+.periodBar .pb-title{flex:1;min-width:0;font-weight:900;font-size:15px;line-height:1.3}
+.periodBar .pb-title small{display:block;color:var(--dim);font-weight:700;font-size:13px}
+.pb-update{flex:0 0 auto;width:auto;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:900}
+.periodBtns{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr;gap:8px}
+.periodBtn{min-height:58px;border-radius:14px;border:2px solid var(--border);background:var(--surface2);color:var(--text);font-size:17px;font-weight:900;padding:8px 4px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.periodBtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.periodBtn.cal{font-size:15px}
+@media(max-width:380px){.periodBtn{font-size:15px}.periodBtn.cal{font-size:13px}}
 </style>
 </head>
 <body>
@@ -312,7 +326,7 @@ function header(){
    '<div class="row"><button class="btn sec" onclick="document.body.classList.toggle(\'light\')">Tema laranja/preto ⇄ laranja/branco</button>'+
    '<button class="btn sec" onclick="state.role=null;state.pin=\'\';render()">Sair</button></div>';
 }
-var PERIOD_LABELS={ontem:"Hoje",semana:"Semana",fechada:"Semana fechada",passada:"Semana passada",mes:"Mês"};
+var PERIOD_LABELS={ontem:"Dia",semana:"Semana",fechada:"Semana fechada",passada:"Semana passada",mes:"Mês"};
 
 /* ---------- Calendário próprio (dia / semana / mês) ----------
    Abre e FICA aberto até você escolher um dia com dado ou tocar em
@@ -379,6 +393,8 @@ function calKey(e){if(e.key==="Escape")closeCal()}
 function openCal(alvo){
   closeCal();
   calView.alvo=alvo||"gestao";calView.erro="";
+  var atualCal=calView.alvo==="img"?state.imgPeriod:state.period;
+  state.calMode=atualCal==="ontem"?"dia":atualCal==="mes"?"mes":"semana";
   var base=state.calDate||DATA.periodRanges.ontem.from;
   calView.ano=+base.slice(0,4);calView.mes=+base.slice(5,7)-1;
   var ov=document.createElement("div");
@@ -428,9 +444,47 @@ function calBox(alvo){
    '<button type="button" class="chip" aria-haspopup="dialog" onclick="openCal(\''+alvo+'\')">📅 Calendário — escolher dia, semana ou mês</button>'+
    (state.calMsg?'<span class="dim" aria-live="polite">'+esc(state.calMsg)+"</span>":"")+"</div>";
 }
+var APP_BUILD="2026-12-29-periodo-fixo-1";
+function atualizarApp(){location.replace(location.pathname+"?v="+Date.now())}
+/* Se a versao publicada for mais nova que a aberta (cache do icone/PWA),
+   avisa com um botao de um toque, sem voce precisar fechar e reabrir. */
+function checkNovaVersao(){
+  try{
+    if(!/^https?:$/.test(location.protocol)||$("novaVersao"))return;
+    fetch(location.pathname+"?check="+Date.now(),{cache:"no-store"})
+      .then(function(r){return r.text()})
+      .then(function(txt){
+        var m=txt.match(/name="app-build" content="([^"]+)"/);
+        if(m&&m[1]!==APP_BUILD&&!$("novaVersao")){
+          var d=document.createElement("div");
+          d.id="novaVersao";d.className="notice";d.setAttribute("role","alert");
+          d.style.margin="12px";
+          d.innerHTML="<b>Tem versão nova do app.</b> Toque para atualizar e ver os dados mais recentes."+
+            '<button type="button" class="btn" style="margin-top:8px" onclick="atualizarApp()">↻ Atualizar agora</button>';
+          document.body.insertBefore(d,document.body.firstChild);
+        }
+      }).catch(function(){});
+  }catch(e){}
+}
+function shortPeriodLabel(p){return DATA.PERIOD_LABEL[p].split(" (")[0].replace(/^Hoje/,"Dia")}
+/* Barra fixa (sticky) no topo: Dia | Semana | Mes | Calendario, sempre
+   visivel acima das acoes e do resultado, inclusive rolando ate a
+   Central do lider. Tocar troca o resultado completo na hora, mantendo
+   unidade e acao. Semana fechada/passada continuam no Calendario. */
 function periodChips(){
-  return '<div class="chips" role="group" aria-label="Período">'+Object.keys(PERIOD_LABELS).map(function(p){
-    return '<button type="button" class="chip '+(state.period===p?"on":"")+'" aria-pressed="'+(state.period===p)+'" onclick="setPeriod(\''+p+'\')">'+PERIOD_LABELS[p]+"</button>"}).join("")+"</div>"+calBox("gestao")+
+  var semanaAtiva=["semana","fechada","passada"].indexOf(state.period)>=0;
+  var botoes=[["ontem","Dia"],["semana","Semana"],["mes","Mês"]];
+  return '<div class="periodBar" role="group" aria-label="Seletor de período: dia, semana, mês ou calendário">'+
+    '<div class="pb-top"><div class="pb-title">Período: '+esc(shortPeriodLabel(state.period))+
+    "<small>Você toca em Dia, Semana ou Mês e troca na hora.</small></div>"+
+    '<button type="button" class="pb-update" onclick="atualizarApp()" aria-label="Atualizar o app para a versão mais nova">↻ Atualizar</button></div>'+
+    '<div class="periodBtns">'+botoes.map(function(b){
+      var on=b[0]===state.period||(b[0]==="semana"&&semanaAtiva);
+      return '<button type="button" class="periodBtn '+(on?"on":"")+'" aria-pressed="'+on+
+        '" onclick="setPeriod(\''+b[0]+'\')">'+b[1]+"</button>"}).join("")+
+    '<button type="button" class="periodBtn cal" aria-haspopup="dialog" onclick="openCal(\'gestao\')">📅 Calendário</button></div>'+
+    (state.calDate&&state.calMsg?'<p class="dim" aria-live="polite" style="margin:8px 2px 0">'+esc(state.calMsg)+"</p>":"")+
+    "</div>"+
     '<p class="dim"><b>Período mostrado em tudo abaixo:</b> '+esc(DATA.PERIOD_LABEL[state.period])+
     (state.period==="fechada"?" · sem clube conferido no Cash Barber (Histórico de agendamentos, Acesso ao clube = Não)"
       :" · dados Cash Barber de "+esc(DATA.capturedLabel))+
@@ -494,7 +548,8 @@ function leaderPanel(){
   var bs=DATA.BARBERS.filter(function(b){return b.unidade===u});
   var sub=DATA.SUBTOTAL[p][u],act=state.leaderAction||"agenda",body="";
   var head='<section class="card"><h2>Central do líder — '+esc(unit.nome)+'</h2>'+
-   '<p class="dim">Só operação para a sua reunião. Período: '+esc(DATA.PERIOD_LABEL[p])+' · foto de '+esc(DATA.capturedLabel)+'.</p>';
+   '<p class="dim">Só operação para a sua reunião. Período: '+esc(DATA.PERIOD_LABEL[p])+' · foto de '+esc(DATA.capturedLabel)+'.</p>'+
+   '<p class="dim">Para trocar o período, você usa os botões <b>Dia | Semana | Mês | 📅 Calendário</b> fixos no topo da tela — eles ficam visíveis enquanto você rola, acima das ações e do resultado. Acesso do líder só em janeiro/2027, com login de verdade no servidor.</p>';
   if(state.role==="dono")head+='<div class="chips">'+["I","II","III"].map(function(x){
     return '<button class="chip '+(u===x?"on":"")+'" onclick="state.leaderUnit=\''+x+'\';renderKeepScroll()">Unidade '+x+'</button>'}).join("")+"</div>";
   head+='<div class="leaderGrid">'+LEADER_ACTIONS.map(function(a){
@@ -552,7 +607,7 @@ function leaderPanel(){
   return head+body+"</section>";
 }
 function renderGestao(){
-  var html=header()+installBanner()+"<h1>Gestão</h1>"+periodChips();
+  var html=periodChips()+header()+installBanner()+"<h1>Gestão</h1>";
   if(state.role==="dono"){
     var p=DATA.PACE;
     var subRede=DATA.SUBTOTAL[state.period].rede;
@@ -625,9 +680,9 @@ function renderBarber(){
   if(!b){state.barber=null;return renderGestao()}
   var p=state.period,st=barberStatus(b,p),fd=fezDeixou(b,p),plan=strategicPlan(b),sk=skillsFor(b);
   var msg=barberMessage(b,p),num=DATA.WHATSAPP[b.id];
-  $("app").innerHTML=header()+
+  $("app").innerHTML=periodChips()+header()+
    '<button class="btn sec" onclick="state.barber=null;render()">‹ Voltar pra gestão</button>'+
-   "<h1>"+esc(b.nome)+"</h1><p class='dim'>"+esc(DATA.UNITS[b.unidade].nome)+(b.lider?" · líder da unidade":"")+"</p>"+periodChips()+
+   "<h1>"+esc(b.nome)+"</h1><p class='dim'>"+esc(DATA.UNITS[b.unidade].nome)+(b.lider?" · líder da unidade":"")+"</p>"+
    '<section class="card"><h2><span class="dot '+st.status+'"></span>'+esc(st.label)+'</h2><p class="dim">'+esc(st.why)+"</p>"+
    barberStats(b,p)+barberMetas(b,p)+
    "<h3>O que fez</h3><ul>"+fd.fez.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul>"+
@@ -3072,7 +3127,7 @@ function renderInstalar(){
    "<li>Toque em <b>Compartilhar</b> (quadradinho com seta pra cima).</li>"+
    "<li>Toque em <b>Adicionar à Tela de Início</b>.</li>"+
    "<li>Confira o nome <b>Sir Mustache</b> e toque em <b>Adicionar</b>.</li></ol>"+
-   '<p class="dim">Pronto: vira ícone na tela inicial, você toca e abre em tela cheia, sem barra de site. Atualiza sozinho quando a versão nova for publicada — não precisa baixar de novo.</p></section>'+
+   '<p class="dim">Pronto: vira ícone na tela inicial, você toca e abre em tela cheia, sem barra de site. Atualiza sozinho quando a versão nova for publicada — não precisa baixar de novo. Se você abrir e os dados parecerem antigos, toque em <b>↻ Atualizar</b> no topo da Gestão: um toque e ele busca a versão mais nova.</p></section>'+
    '<section class="card"><h2>Android</h2><p class="dim">Abra o link no Chrome → menu ⋮ → <b>Adicionar à tela inicial</b> / <b>Instalar app</b>.</p></section>'+
    '<section class="card"><h2>Quem usa esta versão</h2><p class="dim">Dono vê tudo e edita TV/Rádio. Murilo só a Unidade I e Gabriel Nogueira só a Unidade II, pra usar relatório, plano e Skills na reunião. Unidade III sem líder: só o dono. Barbeiro não tem acesso. Nesta versão o PIN é trava de tela; login de verdade no servidor é o próximo passo.</p></section>';
 }
@@ -3086,6 +3141,8 @@ function render(){
   else renderInstalar();
 }
 render();
+checkNovaVersao();
+setInterval(checkNovaVersao,300000);
 setInterval(function(){if(state.role&&state.tab==="radio")updateRadioNow()},5000);
 </script>
 </body>

@@ -3153,14 +3153,14 @@ var ANUAL={
  2023:[15239,16231,19273,14423,13881,17590,19711,22137,24519,23931,24874,35528],
  2024:[25589,29716,32353,28582,28746,27057,30661,36623,35099,36111,36375,45655],
  2025:[33970,37466,44492,41948,51297,45145,49395,48999,48660,51531,53215,65863],
- 2026:[53684,55316,76921,60322,64883,72439,83660,75776,73731,82474,74517,null]};
-var ANUAL_TOTAIS={2021:76125,2022:141770,2023:247337,2024:392567,2025:571980,2026:773720};
+ 2026:[53684,55316,76921,60322,64883,72439,83660,75776,73731,82474,74517,82020]};
+var ANUAL_TOTAIS={2021:76125,2022:141770,2023:247337,2024:392567,2025:571980,2026:855740};
 function brl0(v){return "R$ "+Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".")}
 function pct1(v){return (v>=0?"+":"")+v.toFixed(1).replace(".",",")+"%"}
 function renderAnual(){
   var anos=[2021,2022,2023,2024,2025,2026],max=ANUAL_TOTAIS[2026];
-  var cresc={2022:"+0,8% jun–dez vs jun–dez/2021",2023:"+74,5% vs 2022",2024:"+58,7% vs 2023",2025:"+45,7% vs 2024",2026:"+52,9% jan–nov vs jan–nov/2025"};
-  var rotulo={2021:"jun–dez · parcial",2026:"jan–nov · parcial, falta dezembro"};
+  var cresc={2022:"+0,8% jun–dez vs jun–dez/2021",2023:"+74,5% vs 2022",2024:"+58,7% vs 2023",2025:"+45,7% vs 2024",2026:"+69,1% jan–28/12 vs jan–nov/2025 · +49,6% vs 2025 inteiro"};
+  var rotulo={2021:"jun–dez · parcial",2026:"jan–28/12 · dezembro parcial/prévia"};
   var bars=anos.map(function(a){
     var h=Math.max(4,Math.round(ANUAL_TOTAIS[a]/max*130));
     return '<div class="anual-bar'+((a===2021||a===2026)?" partial":"")+'"><small>'+brl0(ANUAL_TOTAIS[a])+'</small><i style="height:'+h+'px"></i><b>'+a+'</b><small>'+(rotulo[a]||"ano cheio")+'</small></div>'}).join("");
@@ -3175,8 +3175,8 @@ function renderAnual(){
       return '<td>'+brl0(v)+sub+'</td>'}).join("");
     return '<tr><td>'+m+'</td>'+tds+'</tr>'}).join("");
   $("app").innerHTML='<div class="wrap">'+header()+
-   '<h1>📈 Faturamento anual</h1><p class="dim">Recebimentos brutos, 2021 a nov/2026. Só você vê esta aba. 2021 começa em junho e 2026 vai até novembro: os dois são parciais, marcados com listras no gráfico. Dezembro/2026 ainda não entrou — quando fechar, a rotina alimenta aqui e o % final do ano aparece.</p>'+
-   '<div class="card"><h2>Meta 2026: R$ 800 mil</h2><p style="font-size:26px;font-weight:900;margin:6px 0">'+brl0(773720)+' <small class="dim">jan–nov · 96,7% da meta</small></p><div class="meta-track"><div class="meta-fill" style="width:96.7%"></div></div><p style="font-weight:900">Faltam '+brl0(26280)+' — dezembro ainda entra.</p><p class="dim">Nov/2026: '+brl0(74517)+' (-9,6% vs out, +40,0% vs nov/2025).</p></div>'+
+   '<h1>📈 Faturamento anual</h1><p class="dim">Recebimentos brutos, 2021 a 28/12/2026. Só você vê esta aba. 2021 começa em junho e 2026 está parcial: dezembro entrou até 28/12 (prévia do Cash Barber, comandas de 28/12 fechadas, falta fechar 29–31/12). Os dois parciais estão marcados com listras no gráfico.</p>'+
+   '<div class="card"><h2>Meta 2026: R$ 800 mil</h2><p style="font-size:26px;font-weight:900;margin:6px 0">'+brl0(855740)+' <small class="dim">jan–28/12 · 107,0% da meta — meta batida</small></p><div class="meta-track"><div class="meta-fill" style="width:100%"></div></div><p style="font-weight:900">Passou '+brl0(55740)+' da meta, e ainda falta fechar 29–31/12.</p><p class="dim">Dez/2026 até 28/12 (prévia): '+brl0(82020)+' — comandas avulsas R$ 37.225 + assinaturas R$ 38.107 + assinaturas novas R$ 6.688. Nov/2026: '+brl0(74517)+'.</p></div>'+
    '<div class="card"><h2>Total por ano</h2><div class="anual-bars">'+bars+'</div></div>'+cards+
    '<div class="card"><h2>Mês a mês, ano contra ano</h2><p class="dim">Embaixo de cada valor, a variação contra o mesmo mês do ano anterior. * parcial. Unidade nova abriu em dez/2025 e outra em jul/2026. Em 2026 soma sistema antigo (Unidade 1 + 2) + Cash a partir de mai/2026.</p><div class="anual-scroll"><table class="anual-table">'+head+rows+'</table></div></div>'+
    '</div>';

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "publishedAt": "2026-12-21T20:28:26Z",
+ "publishedAt": "2027-01-01T00:09:57Z",
  "tvs": {
   "1": {
    "defaultSeconds": 10,
@@ -268,6 +268,11 @@
      "kind": "image",
      "title": "0C4E66AE-263B-441C-9079-008593673761",
      "src": "media/media-19.png.b64"
+    },
+    {
+     "kind": "image",
+     "src": "media/feliz-ano-novo-2027.jpg.b64",
+     "title": "Feliz Ano Novo — Recesso 01 a 05/01, retornamos 06/01"
     }
    ],
    "name": "Unidade III · Cordeiros",

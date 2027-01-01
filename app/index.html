@@ -3159,7 +3159,7 @@ function brl0(v){return "R$ "+Math.round(v).toString().replace(/\B(?=(\d{3})+(?!
 function pct1(v){return (v>=0?"+":"")+v.toFixed(1).replace(".",",")+"%"}
 function renderAnual(){
   var anos=[2021,2022,2023,2024,2025,2026],max=ANUAL_TOTAIS[2026];
-  var cresc={2022:"+0,8% jun–dez vs jun–dez/2021",2023:"+74,5% vs 2022",2024:"+58,7% vs 2023",2025:"+45,7% vs 2024",2026:"+51,6% vs 2025 inteiro"};
+  var cresc={2022:"+0,8% jun–dez vs jun–dez/2021",2023:"+74,5% vs 2022",2024:"+58,7% vs 2023",2025:"+45,7% vs 2024",2026:"+51,7% vs 2025 inteiro"};
   var rotulo={2021:"jun–dez · parcial",2026:"ano fechado"};
   var bars=anos.map(function(a){
     var h=Math.max(4,Math.round(ANUAL_TOTAIS[a]/max*130));
@@ -3176,7 +3176,7 @@ function renderAnual(){
     return '<tr><td>'+m+'</td>'+tds+'</tr>'}).join("");
   $("app").innerHTML='<div class="wrap">'+header()+
    '<h1>📈 Faturamento anual</h1><p class="dim">Recebimentos brutos, 2021 a 2026. Só você vê esta aba. 2021 começa em junho. 2026 fechado em 31/12/2026 (coleta das 20h45, Pace do Cash Barber com as comandas de 31/12 fechadas).</p>'+
-   '<div class="card"><h2>Meta 2026: R$ 800 mil</h2><p style="font-size:26px;font-weight:900;margin:6px 0">'+brl0(867471)+' <small class="dim">ano fechado · 108,4% da meta — meta batida</small></p><div class="meta-track"><div class="meta-fill" style="width:100%"></div></div><p style="font-weight:900">Passou '+brl0(67471)+' da meta. Crescimento de +51,6% sobre 2025 inteiro ('+brl0(571980)+').</p><p class="dim">Dez/2026 fechado: '+brl0(93751)+' — comandas R$ 46.354 + assinaturas R$ 47.397 (Pace das 20h45, comandas de 31/12 fechadas). Nov/2026: '+brl0(74517)+'.</p></div>'+
+   '<div class="card"><h2>Meta 2026: R$ 800 mil</h2><p style="font-size:26px;font-weight:900;margin:6px 0">'+brl0(867471)+' <small class="dim">ano fechado · 108,4% da meta — meta batida</small></p><div class="meta-track"><div class="meta-fill" style="width:100%"></div></div><p style="font-weight:900">Passou '+brl0(67471)+' da meta. Crescimento de +51,7% sobre 2025 inteiro ('+brl0(571980)+').</p><p class="dim">Dez/2026 fechado: '+brl0(93751)+' — comandas R$ 46.354 + assinaturas R$ 47.397 (Pace das 20h45, comandas de 31/12 fechadas). Nov/2026: '+brl0(74517)+'.</p></div>'+
    '<div class="card"><h2>Total por ano</h2><div class="anual-bars">'+bars+'</div></div>'+cards+
    '<div class="card"><h2>Mês a mês, ano contra ano</h2><p class="dim">Embaixo de cada valor, a variação contra o mesmo mês do ano anterior. * 2021 parcial. Unidade nova abriu em dez/2025 e outra em jul/2026. Em 2026 soma sistema antigo (Unidade 1 + 2) + Cash a partir de mai/2026.</p><div class="anual-scroll"><table class="anual-table">'+head+rows+'</table></div></div>'+
    '</div>';
